@@ -13,3 +13,11 @@
 /steam_workshop_uploader.txt
 /update mod.txt
 /steam_appid.txt
+/_build
+/Directory.Build.user.props
+/obj
+/bin
+/supporting modules/**/bin
+/supporting modules/**/obj
+/supporting modules/**/x64
+/x64

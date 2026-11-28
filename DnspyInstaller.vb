@@ -2,7 +2,7 @@
 Imports System.IO
 Imports System.Net
 Imports System.Threading
-Imports Ionic.Zip
+Imports System.IO.Compression
 
 Public Class DnspyInstaller
     Public ReadOnly Url As String =
@@ -50,11 +50,13 @@ Public Class DnspyInstaller
                 AddHandler downloader.DownloadFileCompleted,
                 Sub(o As Object, evt As AsyncCompletedEventArgs)
                     If evt.Error Is Nothing Then
-                        If Not Directory.Exists(DnspyDir) Then Directory.CreateDirectory(DnspyDir)
-                        Dim filezip = ZipFile.Read(PathToDownload)
-                        For Each f In filezip.Entries
-                            f.Extract(DnspyDir, ExtractExistingFileAction.OverwriteSilently)
-                        Next
+                        Try
+                            ExtractZip(PathToDownload, DnspyDir)
+                        Catch ex As Exception
+                            workerThread = Nothing
+                            callbackError(ex)
+                            Exit Sub
+                        End Try
                         callbackComplete()
                     Else
                         callbackError(evt.Error)
@@ -64,5 +66,28 @@ Public Class DnspyInstaller
                 downloader.DownloadFileAsync(New Uri(Url), PathToDownload)
             End Sub)
         workerThread.Start()
+    End Sub
+
+    ''' <summary>
+    ''' Extracts every entry of <paramref name="zipPath"/> into <paramref name="destDir"/>, overwriting existing files.
+    ''' Rejects entries whose path would land outside <paramref name="destDir"/> (zip-slip / directory traversal).
+    ''' </summary>
+    Private Shared Sub ExtractZip(zipPath As String, destDir As String)
+        Dim root = Path.GetFullPath(destDir).TrimEnd(Path.DirectorySeparatorChar) & Path.DirectorySeparatorChar
+        Directory.CreateDirectory(root)
+        Using archive = ZipFile.OpenRead(zipPath)
+            For Each entry In archive.Entries
+                Dim target = Path.GetFullPath(Path.Combine(root, entry.FullName))
+                If Not target.StartsWith(root, StringComparison.OrdinalIgnoreCase) Then
+                    Throw New IOException("Zip entry points outside the target directory: " & entry.FullName)
+                End If
+                If String.IsNullOrEmpty(entry.Name) Then
+                    Directory.CreateDirectory(target) ' directory entry
+                Else
+                    Directory.CreateDirectory(Path.GetDirectoryName(target))
+                    entry.ExtractToFile(target, True)
+                End If
+            Next
+        End Using
     End Sub
 End Class

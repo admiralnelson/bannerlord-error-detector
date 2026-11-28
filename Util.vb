@@ -269,7 +269,7 @@ Public Module Util
         Dim currentpath = Directory.GetCurrentDirectory()
         PsBannerlord.Arguments = "/C cd """ & currentpath &
                          """ && ping 127.0.0.1 -n 2 && " &
-                         "start TaleWorlds.MountAndBlade.Launcher.exe --disablebew && " &
+                         "start TaleWorlds.MountAndBlade.Launcher.exe --disablebew " & NoWatchdogArg & " && " &
                          " ping 127.0.0.1 -n 3 && " &
                          """" & Path.GetFullPath(DnspyDir) & "dnSpy.exe"" --process-name TaleWorlds.MountAndBlade.Launcher.exe --settings-file " &
                          """" & Path.GetFullPath(BewTemp & "dnSpy.settings.1.xml") & """"
@@ -281,6 +281,11 @@ Public Module Util
     End Sub
     Public Sub AttachDnspy()
         WriteNewDnspySettings()
+        ' The watchdog is a native debugger; dnSpy cannot attach while it is still attached.
+        DisableWatchdog()
+        If Not WaitForWatchdogDetached(5000) Then
+            Print("Watchdog / native debugger is still attached, dnSpy may fail to attach")
+        End If
         Dim PsDnspy As New ProcessStartInfo()
         Dim pid = Process.GetCurrentProcess().Id
         Dim currentpath = Directory.GetCurrentDirectory()

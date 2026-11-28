@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Shared paths for every project in this repo.
+  Override per machine by either:
+    * setting environment variables with the same names (e.g. BannerlordDir), or
+    * creating Directory.Build.user.props next to this file (gitignored).
+-->
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)Directory.Build.user.props" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.user.props')" />
+
+  <PropertyGroup>
+    <SteamDir Condition="'$(SteamDir)' == ''">D:\Steam</SteamDir>
+    <BannerlordDir Condition="'$(BannerlordDir)' == ''">$(SteamDir)\steamapps\common\Mount &amp; Blade II Bannerlord</BannerlordDir>
+    <WorkshopContentDir Condition="'$(WorkshopContentDir)' == ''">$(SteamDir)\steamapps\workshop\content\261550</WorkshopContentDir>
+
+    <!-- Dependencies (Steam Workshop items) -->
+    <HarmonyModuleDir Condition="'$(HarmonyModuleDir)' == ''">$(WorkshopContentDir)\2859188632</HarmonyModuleDir>
+    <McmModuleDir Condition="'$(McmModuleDir)' == ''">$(WorkshopContentDir)\2859238197</McmModuleDir>
+
+    <!-- Where the module gets installed (Debug builds output here directly). -->
+    <WorkshopItemId Condition="'$(WorkshopItemId)' == ''">2875478172</WorkshopItemId>
+    <ModuleInstallDir Condition="'$(ModuleInstallDir)' == ''">$(WorkshopContentDir)\$(WorkshopItemId)</ModuleInstallDir>
+  </PropertyGroup>
+</Project>

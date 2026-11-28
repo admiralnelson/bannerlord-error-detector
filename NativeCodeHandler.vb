@@ -40,7 +40,7 @@ Public Class NativeCodeHandler
 
     Private Sub New()
         InstallVectoredExceptionHandler()
-        TaleWorlds.Engine.Utilities.DetachWatchdog()
+        DisableWatchdog()
         WriteGracefulHandlerIntoGameLauncher()
     End Sub
 
