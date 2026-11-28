@@ -56,7 +56,7 @@
   <string id="htmlXXinnerException" text="内部の例外"/>
   <string id="htmlXXcallstacks" text="コールスタック"/>
   <string id="htmlXXprotip" text="プロチップ:"/>
-  <string id="htmlXXprotip1" text="&lt;a href='https://github.com/dnSpy/dnSpy'&gt;dnSpy&lt;/a&gt;や&lt;a href='https://visualstudio.microsoft.com/'&gt;Visual studio&lt;/a&gt;などのデバッガを使用して1文ごとにプログラムを実行し、エラーの発生元を追跡します。"/>
+  <string id="htmlXXprotip1" text="&lt;a href='https://github.com/dnSpyEx/dnSpy'&gt;dnSpy&lt;/a&gt;や&lt;a href='https://visualstudio.microsoft.com/'&gt;Visual studio&lt;/a&gt;などのデバッガを使用して1文ごとにプログラムを実行し、エラーの発生元を追跡します。"/>
   <string id="htmlXXprotip2" text='&lt;a href="#dnspy" onclick="OpenTroubleshootSection()"&gt;dnSpyを接続して再起動します。.&lt;/a&gt;'/>
   <string id="htmlXXinnerExceptionCallStack" text="内部の例外コールスタック:"/>
   <string id="htmlXXouterExceptionCallStack" text="外部の例外コールスタック:"/>
@@ -85,7 +85,7 @@
   <string id="htmlXXemergencySave" text="緊急セーブです。&lt;br /&gt;進行中のゲームデータを強制的に保存します。この操作を実行できない場合もあることに注意してください。"/>
   <string id="htmlXXemergencySaveButton" text="ゲームデータを保存する"/>
   <!-- dnspy install & debug mode -->
-  <string id="htmlXXdnspyInstall" text='プログラムをデバッグモードで再起動します。&lt;br /&gt;dnSpyデバッガで再起動し、デコンパイラを接続します。問題のあるmodにソースコードがなくとも、デバッグしてパッチを作成できる可能性があります。&lt;a href="https://github.com/dnSpy/dnSpy"&gt;dnSpyについてはこちら&lt;/a&gt;&lt;br /&gt;ゲームを再起動するまで、BetterExceptionWindowは一時的に無効になります。'/>
+  <string id="htmlXXdnspyInstall" text='プログラムをデバッグモードで再起動します。&lt;br /&gt;dnSpyデバッガで再起動し、デコンパイラを接続します。問題のあるmodにソースコードがなくとも、デバッグしてパッチを作成できる可能性があります。&lt;a href="https://github.com/dnSpyEx/dnSpy"&gt;dnSpyについてはこちら&lt;/a&gt;&lt;br /&gt;ゲームを再起動するまで、BetterExceptionWindowは一時的に無効になります。'/>
   <string id="htmlXXdnspyReason" text="dnSpyはインストールされていません"/>
   <string id="htmlXXdnspyInstallButton" text="dnSpyをインストールする"/>
   <string id="htmlXXdnspyProgressBar" text="インストール中…(0000000K/000000K)"/>

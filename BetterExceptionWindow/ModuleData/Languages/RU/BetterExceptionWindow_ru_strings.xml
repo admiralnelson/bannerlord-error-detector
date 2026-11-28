@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base>
+ <tags>
+  <tag language="English"/>
+ </tags>
+ <strings>
+   <!-- BewConfigurationUserInterface.vb -->
+
+<string id="AllowInDebugger" text="Разрешить в отладчике"/>
+<string id="AllowInDebuggerHint" text="Better Exception Window будет срабатывать при подключенном отладчике"/>
+<string id="EnableStdoutConsole" text="Включить консоль Stdout/Stdin"/>
+<string id="EnableStdoutConsoleHint" text="При включении этой опции появится окно консоли."/>
+<string id="DisableBewButterlibException" text="Отключить исключение BewButterlib"/>
+<string id="DisableBewButterlibExceptionHint" text="Снимите этот флажок, если хотите восстановить старое поведение: сначала исключение Butterlib, затем окно BEW. Перезапустите игру, чтобы изменения вступили в силу."/>
+<string id="EnableNative2Managed" text="Включить обработчик исключений из Native кода в Managed код"/>
+<string id="CatchNative2ManagedHint" text="Это добавит обработчики исключений в процедуры перехода из Native кода в Managed код. Отключите, если испытываете замедления в миссиях или боях."/>
+<string id="InstallDnspyLabel" text="Установить Dnspy сейчас"/>
+<string id="InstallDnspyButton" text="Установить сейчас"/>
+<string id="AttachNowLabel" text="Присоединить dnSpy сейчас"/>
+<string id="AttachNowButton" text="Присоединить сейчас"/>
+<string id="AttachHint" text="Присоединить отладчик Dnspy сейчас"/>
+<string id="RestartDnspyLabel" text="Перезапустить с присоединенным dnSpy"/>
+<string id="RestartButton" text="Перезапустить"/>
+<string id="RestartDebuggerHint" text="Перезапустить игру с присоединенным отладчиком"/>
+<string id="CrashTest" text="Тест на сбой: Вызвать исключение"/>
+<string id="TestItNow" text="Протестировать сейчас"/>
+<string id="TestItNowHint" text="Это приведет к сбою вашей игры!"/>
+<string id="CrashTestCode" text="Тест на сбой: Вызвать исключение в Native коде"/>
+<string id="AboutBewLabel" text="О BetterExceptionWindow"/>
+<string id="AboutButton" text="О программе..."/>
+<string id="AboutHint" text="Информация о программе."/>
+<string id="FeedbackLabel" text="Отправить анонимный отзыв"/>
+<string id="FeedbackButton" text="Отправить отзыв..."/>
+<string id="FeedbackHint" text="Отправьте свои мысли и отзывы о текущем состоянии Better Exception Window через онлайн-форму. Это займет менее минуты."/>
+
+<!-- ErrorWindow.vb -->
+<string id="BewShowButterlib" text="&lt;a href=&apos;#&apos; onclick=&apos;window.external.ShowButterlibException()&apos;&gt;Нажмите здесь&lt;/a&gt;, чтобы показать исключение Butterlib.&lt;br /&gt;&lt;br /&gt;"/>
+<string id="BewNoInnterException" text="Внутреннее исключение не было вызвано"/>
+
+<!-- html localisation -->
+<!-- title section -->
+<string id="htmlXXtitle" text="Произошло необработанное исключение!" />
+<string id="htmlXXattemptToContinueButton" text="Попытаться продолжить" />
+<string id="htmlXXcloseProgramButton" text="Закрыть программу" />
+<string id="htmlXXsavePageButton" text="Сохранить эту страницу" />
+
+<!-- header section -->
+<string id="htmlXXheader1" text="Bannerlord столкнулся с проблемой и должен быть закрыт. Приносим извинения за неудобства." />
+<string id="htmlXXheader2" text="Если вы были в процессе игры, прогресс может быть потерян." />
+<string id="htmlXXheader3" text="Если вы нажмете 'Попытаться продолжить', программа проигнорирует эту ошибку и продолжит работу, однако есть риск, что игра окажется в поврежденном состоянии." />
+<string id="htmlXXheader4" text="Эта ошибка может быть вызвана неисправными XML, манифестом (submodule.xml), поврежденным сохранением, модулем или ошибками в программировании." />
+<string id="htmlXXheader5" text="Если это происходит постоянно, сохраните отчет об ошибке и отправьте его авторам модуля или выполните &lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;диагностику&lt;/a&gt;, чтобы решить проблему." />
+<string id="htmlXXheader6" text="Вы можете настроить поведение Better Exception Window, отредактировав &lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt; в папке подмодуля BetterExceptionWindow." />
+
+<!-- exception section -->
+<string id="htmlXXreasons" text="Причины" />
+<string id="htmlXXsource" text="Источник:" />
+<string id="htmlXXinnerException" text="Внутреннее исключение" />
+<string id="htmlXXcallstacks" text="Стек вызовов" />
+<string id="htmlXXprotip" text="Совет:" />
+<string id="htmlXXprotip1" text="Используйте отладчик, например &lt;a href=&apos;https://github.com/dnSpy/dnSpy&apos;&gt;dnSpy&lt;/a&gt; или &lt;a href=&apos;https://visualstudio.microsoft.com/&apos;&gt;Visual Studio&lt;/a&gt;, чтобы отследить источник ошибки, шаг за шагом выполняя программу."/>
+<string id="htmlXXprotip2" text="&lt;a href=&quot;#dnspy&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;Вы можете перезапустить игру с присоединенным dnSpy.&lt;/a&gt;" />
+<string id="htmlXXinnerExceptionCallStack" text="Стек вызовов внутреннего исключения:"/>
+<string id="htmlXXouterExceptionCallStack" text="Стек вызовов внешнего исключения:"/>
+
+<!-- installed mods section -->
+<string id="htmlXXinstalledMods" text="Установленные моды"/>
+<string id="htmlXXhideTaleworldsMods" text="Скрыть моды Taleworlds"/>
+<string id="htmlXXhideUnloadedMods" text="Скрыть незагруженные моды"/>
+
+<!-- dll enumeration section -->
+<string id="htmlXXloadedDlls" text="Загруженные DLL"/>
+<string id="htmlXXhideTaleworldsDlls" text="Скрыть DLL Taleworlds"/>
+
+<!-- game log section -->
+<string id="htmlXXgameEngineLog" text="Логи игрового движка"/>
+<string id="htmlXXrecorededLogFromTheGame" text="Записанные логи игрового движка (RGL). Взяты в (logtime)"/>
+
+<!-- harmony patch section -->
+<string id="htmlXXharmonyPatches" text="Патчи Harmony"/>
+
+<!-- troubleshoot section -->
+<string id="htmlXXtroubleshoot" text="Диагностика"/>
+<string id="htmlXXtroubleshootTip" text="Вы можете попробовать несколько вариантов диагностики ниже."/>
+
+<!-- xml checker -->
+<string id="htmlXXcheckForXml" text="Проверьте XML на опечатки, если ошибка вызвана неисправными XML. Нажмите кнопку справа, чтобы проверить их."/>
+<string id="htmlXXcheckXmlButton" text="Проверить XML"/>
+
+<!-- disable mods -->
+<string id="htmlXXdisableMods" text="Попытайтесь отключить неисправные моды. Эта опция может работать только с оригинальным лаунчером Taleworlds."/>
+<string id="htmlXXdisableModsButton" text="Отключить их"/>
+
+<!-- emergency save -->
+<string id="htmlXXemergencySave" text="Экстренное сохранение. &lt;br /&gt; Принудительно сохранить игру. Учтите, что в некоторых случаях это невозможно."/>
+<string id="htmlXXemergencySaveButton" text="Сохранить игру"/>
+
+<!-- dnspy install & debug mode -->
+<string id="htmlXXdnspyInstall" text="Перезапустить программу в режиме отладки. &lt;br /&gt;Перезапустите программу с присоединенным отладчиком и декомпилятором dnSpy. Это может помочь вам отладить и даже исправить неисправный мод без исходного кода. &lt;a href=&quot;https://github.com/dnSpy/dnSpy&quot;&gt;Что такое dnSpy?&lt;/a&gt; &lt;br /&gt;BetterExceptionWindow будет временно отключен до следующего перезапуска игры."/>
+<string id="htmlXXdnspyReason" text="Dnspy не установлен"/>
+<string id="htmlXXdnspyInstallButton" text="Установить dnSpy"/>
+<string id="htmlXXdnspyProgressBar" text="Установка...(0000000K/000000K)"/>
+<string id="htmlXXdnspyRestartButton" text="Перезапустить программу с присоединенным dnSpy"/>
+
+<!-- screenshot attach -->
+<string id="htmlXXscreenshotAttach" text="Прикрепить скриншот. &lt;br /&gt;Сделайте скриншот текущего состояния игры и прикрепите его к этому отчету об ошибке.&lt;br /&gt;"/>
+<string id="htmlXXscreenshotAttachStatus" text="Скриншот не был прикреплен к этому отчету."/>
+<string id="htmlXXscreenshotAttachButton" text="Сделать скриншот"/>
+
+<!-- save attach -->
+<string id="htmlXXsavegameAttach" text="Прикрепить последнее сохранение к этому отчету об ошибке. &lt;br /&gt;Вы можете извлечь сохранение, открыв этот отчет в браузере.&lt;br /&gt;"/>
+<string id="htmlXXsavegameAttachButton" text="Нажмите, чтобы прикрепить"/>
+<string id="htmlXXsavegameAttachDownloadButton" text="Скачать данные сохранения"/>
+
+<!-- dump memory -->
+<string id="htmlXXdumpMemory" text="Сделать дамп памяти. &lt;br /&gt; Это сохранит содержимое памяти программы в файл для последующего анализа.&lt;br /&gt; Дамп памяти может быть довольно большим, поэтому BEW сохранит его отдельно. &lt;br /&gt;"/>
+<string id="htmlXXdumpMemoryCheckbox" text="Дамп всей памяти"/>
+<string id="htmlXXdumpMemoryButton" text="Сделать дамп сейчас"/>
+
+<!-- other html string -->
+<string id="htmlXXgoToTop" text="Вернуться в начало" />
+
+<!-- javscript localisations -->
+<!-- TEXT MUST BE IN SINGLE LINE! DO NOT NEW LINE THE TEXT -->
+
+<!-- function validateXML(e) {... -->
+<string id="javascriptXXcheckingFile" text="Проверка файла..." />
+
+<!-- function doneScanning() {... -->
+<string id="javascriptXXxmlChecksDone" text="Проверка XML завершена." />
+
+<!-- function saveEmergencyCampaign() { -->
+<string id="javascriptXXemergencySaveConfirm" text="В зависимости от сбоя, сохраненный файл может быть в недопустимом состоянии.\nИспользуйте это только если сбой не связан с данными игрока (например, сбой вызван ошибками интерфейса, а не данными игрока или состоянием ИИ).\nПродолжить принудительное сохранение игры?" />
+<string id="javascriptXXemergencySaveAs" text="Сохранить как" />
+<string id="javascriptXXemergencySaveInvalidName" text="Недопустимое имя!" />
+<string id="javascriptXXemergencySaveOk" text="Игра сохранена как: " />
+
+<!--  function DisplayModulesReport(data) { -->
+<string id="javascriptXXworkshop" text="(Workshop)" />
+<string id="javascriptXXmodLoadedYes" text="Мод загружен: ДА" />
+<string id="javascriptXXmodLoadedNo" text="Мод загружен: НЕТ" />
+<string id="javascriptXXmodId" text="ID мода:" />
+<string id="javascriptXXmodVersion" text="Версия мода:" />
+<string id="javascriptXXmodLocation" text="Расположение мода:" />
+<string id="javascriptXXmodManifestData" text="Данные манифеста мода:" />
+<string id="javascriptXXmodManifestLocation" text="Расположение манифеста мода:" />
+<string id="javascriptXXdependsOn" text="Зависит от:" />
+<string id="javascriptXXsubmodules" text="Подмодули:" />
+<string id="javascriptXXsteamworkshopUrl" text="URL Steam Workshop:" />
+<string id="javascriptXXdoesntDependWithOtherModule" text="Не зависит от других модулей" />
+<string id="javascriptXXdoesntContainDll" text="Не содержит DLL модулей" />
+<string id="javascriptXXnotLoadedInMemory" text="(Не загружен в память)" />
+
+<!--  function DisplayHarmonyRerport(methodName, data) { -->
+<string id="javascriptXXprefixes" text="Префиксы" />
+<string id="javascriptXXpostfixes" text="Постфиксы" />
+<string id="javascriptXXfinalisers" text="Финализаторы" />
+<string id="javascriptXXtranspilers" text="Транспиляторы" />
+
+<!--  function SavePage() { -->
+<string id="javascriptXXpageSavedAs" text="Файл сохранен как" />
+
+<!--  function OpenTroubleshootSection() { -->
+<string id="javascriptXXtroubleshoot" text="Диагностика" />
+
+<!--  function CheckDnspy() { -->
+<string id="javascriptXXdnspyNotAvailable" text="dnSpy недоступен, так как программа уже запущена под отладчиком." />
+
+<!--  function InstallDnspy() { -->
+<string id="javascriptXXinstallDnspy" text="Хотите установить dnSpy?" />
+<string id="javascriptXXdownload0percent" text="Загрузка...0K/0K" />
+
+<!--  function StartDnspy() { -->
+<string id="javascriptXXdnspyRestart" text="Вы уверены, что хотите перезапустить программу? Несохраненные данные и логи ошибок могут быть потеряны!" />
+
+<!--  Callback_InstallDnspyProgress(currentPercentage, downloadedTotal, totalSize)  -->
+<string id="javascriptXXdnspyIsBeingDownloaded" text="dnSpy загружается..." />
+<string id="javascriptXXdownloading" text="Загрузка..." />
+
+<!--  Callback_InstallDnspyComplete(success, errorMessage) -->
+<string id="javascriptXXinstallSuccess" text="dnSpy успешно загружен и установлен." />
+<string id="javascriptXXerrorInstalling" text="Ошибка установки dnspy. Причина:" />
+
+<!-- function CheckCampaignIsRunning() { and function SaveGameAttachement() {  -->
+<string id="javascriptXXgameIsNotRunningCampaign" text="Эта опция недоступна, так как игра не запущена в режиме кампании." />
+
+<!-- function SaveGameAttachement() {  and function AttachSaveGame() { -->
+<string id="javascriptXXgameIsRunning" text="Сохранение не было прикреплено." />
+<string id="javascriptXXnoSavegame" text="Сохранение не было прикреплено." />
+<string id="javascriptXXattachedSave" text="Сохранение прикреплено к этому отчету" />
+
+<!-- function AttachSaveGame() { -->
+<string id="javascriptXXattachSaveGameOk" text="Сохранение успешно прикреплено к этому отчету об ошибке." />
+<string id="javascriptXXpathDoesntExist" text="Произошла ошибка при прикреплении сохранения, возможно, путь к сохранению не существует!" />
+
+<!-- function Screenshot() { -->
+<string id="javascriptXXscreenshotHasBeenAttached" text="Скриншот сделан и прикреплен к этому отчету об ошибке" />
+
+<!-- function DumpMemory() { -->
+<string id="javascriptXXdumpSuccess" text="Дамп памяти выполнен" />
+<string id="javascriptXXdumpFail" text="Не удалось сделать дамп памяти" />
+
+<!-- function CloseProgram() {  and function AttemptToContinue() { -->
+<string id="javascriptXXdiscardReport" text="Вы прикрепили скриншот или сохранение.\nХотите отменить их?" />
+
+ </strings>
+</base>

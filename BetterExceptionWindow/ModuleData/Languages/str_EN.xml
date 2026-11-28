@@ -10,12 +10,17 @@
   <string id="AllowInDebuggerHint" text="Better Exception Window will trigger when debugger is attached"/>
   <string id="EnableStdoutConsole" text="Enable Stdout/Stdin console"/>
   <string id="EnableStdoutConsoleHint" text="Checking this will spawn console window. The game engine log (rgl_log) is shown there live."/>
+  <string id="StreamGameLog" text="Stream game engine log live"/>
+  <string id="StreamGameLogHint" text="Capture rgl_log directly from the engine while the game runs, instead of reading the log file after a crash. Also shown live in the console. Restart the game to take effect."/>
+  <string id="CaptureVerboseLog" text="Capture verbose managed log"/>
+  <string id="CaptureVerboseLogHint" text="Record every Debug.Print from the game and mods at all log levels, including messages the engine does not write to rgl_log. Added to the error report."/>
   <string id="DisableBewButterlibException" text="Disable BewButterlib Exception"/>
   <string id="DisableBewButterlibExceptionHint" text="Uncheck this options if you want to restore the old behaviour, Butterlib exception then followed by BEW window. Restart the game to take effect."/>
   <string id="EnableNative2Managed" text="Enable Native code to Managed code exception handler"/>
   <string id="CatchNative2ManagedHint" text="This will put exception handlers in Native code to Managed code procedures. Uncheck this if you're experiencing slowdowns in mission or battles."/>
   <string id="InstallDnspyLabel" text="Install / update dnSpy"/>
   <string id="InstallDnspyButton" text="Install / update"/>
+  <string id="InstallDnspyHint" text="Install dnSpy (dnSpyEx), or update it to the latest release"/>
   <string id="AttachNowLabel" text="Attach dnSpy now"/>
   <string id="AttachNowButton" text="Attach now"/>
   <string id="AttachHint" text="Attach Dnspy debugger now"/>
@@ -58,7 +63,7 @@
   <string id="htmlXXinnerException" text="Inner Exception" />
   <string id="htmlXXcallstacks" text="Callstacks" />
   <string id="htmlXXprotip" text="Protip:" />
-  <string id="htmlXXprotip1" text="Use a debugger like &lt;a href=&apos;https://github.com/dnSpy/dnSpy&apos;&gt;dnSpy&lt;/a&gt; or&lt;a href=&apos;https://visualstudio.microsoft.com/&apos;&gt;Visual studio&lt;/a&gt; to trace the source of error, by stepping the program line by line."/>
+  <string id="htmlXXprotip1" text="Use a debugger like &lt;a href=&apos;https://github.com/dnSpyEx/dnSpy&apos;&gt;dnSpy&lt;/a&gt; or&lt;a href=&apos;https://visualstudio.microsoft.com/&apos;&gt;Visual studio&lt;/a&gt; to trace the source of error, by stepping the program line by line."/>
   <string id="htmlXXprotip2" text="&lt;a href=&quot;#dnspy&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;You can restart with dnSpy attached.&lt;/a&gt;" />
   <string id="htmlXXinnerExceptionCallStack" text="Inner exception callstack:"/>
   <string id="htmlXXouterExceptionCallStack" text="Outer exception callstack:"/>

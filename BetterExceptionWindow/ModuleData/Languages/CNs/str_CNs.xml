@@ -62,7 +62,7 @@
   <string id="htmlXXinnerException" text="内部异常" />
   <string id="htmlXXcallstacks" text="调用堆栈" />
   <string id="htmlXXprotip" text="专业提示：" />
-  <string id="htmlXXprotip1" text="可使用调试器（如&lt;a href=&apos;https://github.com/dnSpy/dnSpy&apos;&gt;dnSpy&lt;/a&gt;或&lt;a href=&apos;https://visualstudio.microsoft.com/&apos;&gt;Visual Studio&lt;/a&gt;）逐行调试程序，追踪错误来源。或彻底移除故障mod等待作者更新解决。"/>
+  <string id="htmlXXprotip1" text="可使用调试器（如&lt;a href=&apos;https://github.com/dnSpyEx/dnSpy&apos;&gt;dnSpy&lt;/a&gt;或&lt;a href=&apos;https://visualstudio.microsoft.com/&apos;&gt;Visual Studio&lt;/a&gt;）逐行调试程序，追踪错误来源。或彻底移除故障mod等待作者更新解决。"/>
   <string id="htmlXXprotip2" text="&lt;a href=&quot;#dnspy&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;您可添加DnSpy后重启程序。&lt;/a&gt;" />
   <string id="htmlXXinnerExceptionCallStack" text="内部异常调用堆栈："/>
   <string id="htmlXXouterExceptionCallStack" text="外部异常调用堆栈："/>
@@ -91,7 +91,7 @@
    <string id="htmlXXemergencySave" text="紧急存档。&lt;br /&gt;强制保存当前游戏进度。请注意，在部分情况下可能无法执行此操作。"/>
    <string id="htmlXXemergencySaveButton" text="保存游戏"/>
    <!-- dnSpy安装与调试模式 -->
-   <string id="htmlXXdnspyInstall" text="以调试模式重启程序。&lt;br /&gt;通过DnSpy调试器重启，并连接反编译器。此操作可帮助您调试甚至为存在问题的模组打补丁（无需源代码）。&lt;a href=&quot;https://github.com/dnSpy/dnSpy&quot;&gt;什么是DnSpy？&lt;/a&gt; &lt;br /&gt;在游戏重启前，BetterExceptionWindow将暂时禁用。"/>
+   <string id="htmlXXdnspyInstall" text="以调试模式重启程序。&lt;br /&gt;通过DnSpy调试器重启，并连接反编译器。此操作可帮助您调试甚至为存在问题的模组打补丁（无需源代码）。&lt;a href=&quot;https://github.com/dnSpyEx/dnSpy&quot;&gt;什么是DnSpy？&lt;/a&gt; &lt;br /&gt;在游戏重启前，BetterExceptionWindow将暂时禁用。"/>
    <string id="htmlXXdnspyReason" text="未安装DnSpy"/>
    <string id="htmlXXdnspyInstallButton" text="安装DnSpy"/>
    <string id="htmlXXdnspyProgressBar" text="正在安装...(0000000K/000000K)"/>
