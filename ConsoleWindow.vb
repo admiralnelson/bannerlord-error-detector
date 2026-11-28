@@ -31,7 +31,21 @@ Public Module ConsoleWindow
 
         ' Wrap (not replace) the game's debug manager so rgl_log keeps receiving managed logs.
         InstallManagedTee()
-        AddHandler LineCaptured, AddressOf WriteCapturedLine
+        ' The console always shows the engine log (rgl_log) live, whether or not StreamGameLog is on.
+        If IsEngineStreamActive Then
+            ' Already capturing: replay what was logged before the console existed.
+            For Each line In GetEngineLog().Split({vbCrLf, vbLf}, StringSplitOptions.None)
+                WriteCapturedLine("engine", line, TaleWorlds.Library.Debug.DebugColor.White)
+            Next
+            AddHandler LineCaptured, AddressOf WriteCapturedLine
+        Else
+            AddHandler LineCaptured, AddressOf WriteCapturedLine
+            Try
+                EngineLogHook.Install() ' seeds from rgl_log on disk, so the history is printed too
+            Catch ex As Exception
+                Console.WriteLine("BetterExceptionWindow: engine log stream unavailable: " & ex.Message)
+            End Try
+        End If
         loggerStarted = True
         consoleSpawned = True
     End Sub

@@ -60,7 +60,7 @@ Public Module BewConfigurationUserInterface
                     End Sub),
                     Function(boolBuilder)
                         Return boolBuilder _
-                               .SetHintText("{=EnableStdoutConsoleHint}Checking this will spawn console window.")
+                               .SetHintText("{=EnableStdoutConsoleHint}Checking this will spawn console window. The game engine log (rgl_log) is shown there live.")
                     End Function) _
                 .AddBool(
                     "StreamGameLog",

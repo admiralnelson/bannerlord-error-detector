@@ -9,7 +9,7 @@
    <string id="AllowInDebugger" text="Allow In Debugger"/>
   <string id="AllowInDebuggerHint" text="Better Exception Window will trigger when debugger is attached"/>
   <string id="EnableStdoutConsole" text="Enable Stdout/Stdin console"/>
-  <string id="EnableStdoutConsoleHint" text="Checking this will spawn console window."/>
+  <string id="EnableStdoutConsoleHint" text="Checking this will spawn console window. The game engine log (rgl_log) is shown there live."/>
   <string id="DisableBewButterlibException" text="Disable BewButterlib Exception"/>
   <string id="DisableBewButterlibExceptionHint" text="Uncheck this options if you want to restore the old behaviour, Butterlib exception then followed by BEW window. Restart the game to take effect."/>
   <string id="EnableNative2Managed" text="Enable Native code to Managed code exception handler"/>

@@ -11,8 +11,8 @@ Imports TaleWorlds.Library
 ''' Live capture of the game's logs, instead of re-reading rgl_log_*.txt from disk when a crash happens.
 '''
 ''' Engine stream (StreamGameLog):
-'''   The native engine (TaleWorlds.Native.dll) writes rgl_log_&lt;pid&gt;.txt through kernel32!WriteFile.
-'''   We patch that one import-table slot of TaleWorlds.Native.dll only, forward every call to the real WriteFile,
+'''   The native engine (TaleWorlds.Native.dll) writes rgl_log_&lt;pid&gt;.txt with CRT fputs/fwrite, which end in WriteFile
+'''   inside ucrtbase.dll. We patch the WriteFile import slot of the engine and of ucrtbase, forward every call to the real WriteFile,
 '''   and copy the bytes that go to the rgl_log file. This is exactly the file content, in real time,
 '''   for this process only. Messages below the engine's log_level are dropped by the engine before they
 '''   reach any sink, so they cannot be captured here.
@@ -137,8 +137,8 @@ Public Module LogCapture
 End Module
 
 ''' <summary>
-''' Import-address-table hook of kernel32!WriteFile inside TaleWorlds.Native.dll.
-''' Only that module's calls are affected; managed code (Console, FileStream) calls kernel32 directly.
+''' Import-address-table hook of WriteFile inside TaleWorlds.Native.dll and ucrtbase.dll (see HookedModules).
+''' Only calls made through those modules are affected; managed code (Console, FileStream) calls kernel32 directly.
 ''' </summary>
 Friend Module EngineLogHook
     <UnmanagedFunctionPointer(CallingConvention.Winapi, SetLastError:=True)>
@@ -179,8 +179,20 @@ Friend Module EngineLogHook
     Private Const PAGE_READWRITE As UInteger = &H4
     Private ReadOnly RglLogName As New Regex("^rgl_log_\d+\.txt$", RegexOptions.IgnoreCase)
 
-    Private iatSlot As IntPtr = IntPtr.Zero
-    Private originalPtr As IntPtr = IntPtr.Zero
+    <DllImport("kernel32.dll", CharSet:=CharSet.Ansi, SetLastError:=True, BestFitMapping:=False)>
+    Private Function GetProcAddress(hModule As IntPtr, lpProcName As String) As IntPtr
+    End Function
+
+    ''' <summary>
+    ''' Modules whose WriteFile import gets patched:
+    '''  * TaleWorlds.Native.dll : the engine's direct WriteFile calls
+    '''  * ucrtbase.dll          : the CRT. The engine writes rgl_log with fputs/fwrite/fflush
+    '''                            (api-ms-win-crt-stdio -> ucrtbase), and ucrtbase is what finally calls WriteFile.
+    ''' The CLR uses its own private CRT (ucrtbase_clr0400.dll), so managed code is never routed through the hook.
+    ''' </summary>
+    Private ReadOnly HookedModules As String() = {"TaleWorlds.Native.dll", "ucrtbase.dll"}
+
+    Private ReadOnly patchedSlots As New List(Of KeyValuePair(Of IntPtr, IntPtr)) ' slot -> value before patching
     Private original As WriteFileFn
     Private hook As WriteFileFn ' kept alive for the lifetime of the process
     Private ReadOnly installLock As New Object()
@@ -194,44 +206,60 @@ Friend Module EngineLogHook
 
     Public ReadOnly Property IsInstalled As Boolean
         Get
-            Return iatSlot <> IntPtr.Zero
+            SyncLock installLock
+                Return patchedSlots.Count > 0
+            End SyncLock
         End Get
     End Property
 
     Public Sub Install()
-        Install("TaleWorlds.Native.dll", seedFile:=True)
+        Install(HookedModules, seedFile:=True)
     End Sub
 
-    ''' <summary>Hooks WriteFile in <paramref name="moduleName"/>. The module name is a parameter only so the hook can be tested outside the game.</summary>
-    Friend Sub Install(moduleName As String, seedFile As Boolean)
+    ''' <summary>Hooks WriteFile in the given modules. Parameterised only so the hook can be tested outside the game.</summary>
+    Friend Sub Install(moduleNames As IEnumerable(Of String), seedFile As Boolean)
         SyncLock installLock
-            If IsInstalled Then Exit Sub
-            Dim moduleBase = GetModuleHandleW(moduleName)
-            If moduleBase = IntPtr.Zero Then Throw New InvalidOperationException(moduleName & " is not loaded")
-            Dim slot = FindImportSlot(moduleBase, "kernel32.dll", "WriteFile")
-            If slot = IntPtr.Zero Then Throw New InvalidOperationException("WriteFile import not found in " & moduleName)
+            If patchedSlots.Count > 0 Then Exit Sub
 
-            originalPtr = Marshal.ReadIntPtr(slot)
-            original = CType(Marshal.GetDelegateForFunctionPointer(originalPtr, GetType(WriteFileFn)), WriteFileFn)
+            ' Every patched slot calls the real kernel32!WriteFile, whichever DLL name the module imported it through.
+            Dim realWriteFile = GetProcAddress(GetModuleHandleW("kernel32.dll"), "WriteFile")
+            If realWriteFile = IntPtr.Zero Then Throw New InvalidOperationException("kernel32!WriteFile not found")
+            original = CType(Marshal.GetDelegateForFunctionPointer(realWriteFile, GetType(WriteFileFn)), WriteFileFn)
             hook = AddressOf HookedWriteFile
 
-            consumer = New Thread(AddressOf ConsumeLoop) With {.IsBackground = True, .Name = "BEW engine log stream"}
-            consumer.Start()
+            Dim slots As New List(Of IntPtr)
+            Dim missing As New List(Of String)
+            For Each name In moduleNames
+                Dim moduleBase = GetModuleHandleW(name)
+                Dim slot = If(moduleBase = IntPtr.Zero, IntPtr.Zero, FindImportSlot(moduleBase, "WriteFile"))
+                If slot = IntPtr.Zero Then missing.Add(name) Else slots.Add(slot)
+            Next
+            If slots.Count = 0 Then Throw New InvalidOperationException("WriteFile import not found in " & String.Join(", ", missing))
+            If missing.Count > 0 Then Console.WriteLine("BetterExceptionWindow: engine log stream: no WriteFile import in " & String.Join(", ", missing))
+
+            If consumer Is Nothing Then
+                consumer = New Thread(AddressOf ConsumeLoop) With {.IsBackground = True, .Name = "BEW engine log stream"}
+                consumer.Start()
+                AddHandler AppDomain.CurrentDomain.ProcessExit, Sub() Uninstall()
+            End If
 
             ' The engine logged a lot before BEW was loaded; seed the buffer with what is already on disk.
             ' (A line written between this read and the patch below can be missed; there is no way to close that gap.)
             If seedFile Then SeedFromFile()
-            WriteSlot(slot, Marshal.GetFunctionPointerForDelegate(hook))
-            iatSlot = slot
-            AddHandler AppDomain.CurrentDomain.ProcessExit, Sub() Uninstall()
+            Dim hookPtr = Marshal.GetFunctionPointerForDelegate(hook)
+            For Each slot In slots
+                patchedSlots.Add(New KeyValuePair(Of IntPtr, IntPtr)(slot, Marshal.ReadIntPtr(slot)))
+                WriteSlot(slot, hookPtr)
+            Next
         End SyncLock
     End Sub
 
     Public Sub Uninstall()
         SyncLock installLock
-            If Not IsInstalled Then Exit Sub
-            WriteSlot(iatSlot, originalPtr)
-            iatSlot = IntPtr.Zero
+            For Each p In patchedSlots
+                WriteSlot(p.Key, p.Value)
+            Next
+            patchedSlots.Clear()
         End SyncLock
     End Sub
 
@@ -315,8 +343,11 @@ Friend Module EngineLogHook
         Next
     End Sub
 
-    ''' <summary>Returns the address of the IAT entry for dllName!functionName in the loaded module.</summary>
-    Private Function FindImportSlot(moduleBase As IntPtr, dllName As String, functionName As String) As IntPtr
+    ''' <summary>
+    ''' Returns the address of the IAT entry for functionName in the loaded module, whatever DLL it is imported from
+    ''' (kernel32.dll, api-ms-win-core-file-l1-1-0.dll, ...).
+    ''' </summary>
+    Private Function FindImportSlot(moduleBase As IntPtr, functionName As String) As IntPtr
         Dim peOffset = Marshal.ReadInt32(moduleBase, &H3C)
         Dim optionalHeader = peOffset + 24
         If Marshal.ReadInt16(moduleBase, optionalHeader) <> &H20B Then Throw New NotSupportedException("not a PE32+ image")
@@ -329,12 +360,11 @@ Friend Module EngineLogHook
             Dim nameRva = Marshal.ReadInt32(moduleBase, descriptor + 12)
             Dim firstThunk = Marshal.ReadInt32(moduleBase, descriptor + 16)
             If nameRva = 0 Then Exit While
-            Dim name = Marshal.PtrToStringAnsi(moduleBase + nameRva)
-            If String.Equals(name, dllName, StringComparison.OrdinalIgnoreCase) Then
-                Dim lookup = If(originalFirstThunk <> 0, originalFirstThunk, firstThunk)
+            ' Without an OriginalFirstThunk the names are gone once the loader has filled the IAT; skip.
+            If originalFirstThunk <> 0 Then
                 Dim i = 0
                 While True
-                    Dim thunk = Marshal.ReadInt64(moduleBase, lookup + i * 8)
+                    Dim thunk = Marshal.ReadInt64(moduleBase, originalFirstThunk + i * 8)
                     If thunk = 0 Then Exit While
                     If thunk > 0 Then ' high bit clear = import by name
                         Dim importName = Marshal.PtrToStringAnsi(moduleBase + CInt(thunk And &H7FFFFFFF) + 2)
