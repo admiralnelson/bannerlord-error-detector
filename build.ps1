@@ -151,7 +151,12 @@ function Invoke-Install {
     }
     New-Item -ItemType Directory -Force $dest | Out-Null
     # Overwrite, but never delete: dnspy\ and Temp\ in the install dir hold runtime data.
-    Copy-Item (Join-Path $StageDir '*') $dest -Recurse -Force
+    # config.json holds the user's settings (written by the MCM menu), so only copy it on a fresh install.
+    $userConfig = Join-Path $dest 'config.json'
+    $keepConfig = Test-Path -LiteralPath $userConfig
+    Get-ChildItem $StageDir | Where-Object { -not ($keepConfig -and $_.Name -eq 'config.json') } |
+        Copy-Item -Destination $dest -Recurse -Force
+    if ($keepConfig) { Write-Host '  kept existing config.json (user settings)' }
     # Files that older versions shipped but the current build no longer produces.
     foreach ($obsolete in 'DotNetZip.dll', 'DotNetZip.pdb', 'DotNetZip.xml') {
         $f = Join-Path $dest "bin\Win64_Shipping_Client\$obsolete"

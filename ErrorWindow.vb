@@ -262,20 +262,38 @@ Public Class ErrorWindow
         Process.Start(p)
     End Sub
     Private Function GetGameLog()
-        Dim dataPath = GetBanenrlordProgramDataPath() + "\logs\"
-        Dim temptFile = New DirectoryInfo(dataPath).EnumerateFiles() _
-                                                     .Where(Function(x)
-                                                                Dim reg = New Regex("rgl_log_([0-9])*\.txt")
-                                                                Return reg.Match(x.Name).Success
-                                                            End Function) _
-                                                     .OrderByDescending(Function(x) x.LastWriteTimeUtc) _
-                                                     .FirstOrDefault()
-        If temptFile IsNot Nothing Then
-            Dim filestrm As New FileStream(temptFile.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)
-            Dim txtreader As New StreamReader(filestrm)
-            Return txtreader.ReadToEnd()
+        Dim log As String
+        If IsEngineStreamActive Then
+            log = GetEngineLog()
+        Else
+            log = ReadRglLogFile()
         End If
-        Return ""
+        If CaptureVerboseLog Then
+            Dim managed = GetManagedLog()
+            If managed <> "" Then
+                log &= vbNewLine & "===== Managed debug output (all log levels) =====" & vbNewLine & managed
+            End If
+        End If
+        Return Net.WebUtility.HtmlEncode(log) ' rendered inside <pre>; the log contains "<###...>" lines
+    End Function
+    Private Function FindRglLogFile() As FileInfo
+        ' Prefer this process' own log; fall back to the most recently written one.
+        Dim own As New FileInfo(CurrentRglLogPath())
+        If own.Exists Then Return own
+        Dim dataPath = GetBanenrlordProgramDataPath() + "\logs\"
+        Dim reg = New Regex("^rgl_log_([0-9])*\.txt$")
+        Return New DirectoryInfo(dataPath).EnumerateFiles() _
+                                          .Where(Function(x) reg.IsMatch(x.Name)) _
+                                          .OrderByDescending(Function(x) x.LastWriteTimeUtc) _
+                                          .FirstOrDefault()
+    End Function
+    Private Function ReadRglLogFile() As String
+        Dim logFile = FindRglLogFile()
+        If logFile Is Nothing Then Return ""
+        Using filestrm As New FileStream(logFile.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite),
+              txtreader As New StreamReader(filestrm)
+            Return txtreader.ReadToEnd()
+        End Using
     End Function
     Private Class HarmonyPatchInformation
         Public Finalisers As List(Of Patch)
@@ -300,11 +318,7 @@ Public Class ErrorWindow
         Return JsonConvert.SerializeObject(listOfPatches)
     End Function
     Private Function GetGameLogDateTime()
-        Dim dataPath = GetBanenrlordProgramDataPath() + "\logs\"
-        Dim biggestFile = New DirectoryInfo(dataPath).EnumerateFiles() _
-                                                     .Where(Function(x) x.Name.StartsWith("rgl_log_")) _
-                                                     .OrderByDescending(Function(x) x.LastWriteTimeUtc) _
-                                                     .FirstOrDefault()
+        Dim biggestFile = FindRglLogFile()
         If biggestFile IsNot Nothing Then
             Return biggestFile.LastWriteTime.ToString("yyyy-MM-dd HH:mm : ss 'GMT'z")
         End If

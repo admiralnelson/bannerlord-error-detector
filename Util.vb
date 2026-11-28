@@ -32,23 +32,37 @@ Public Module Util
     Public EnableStdoutConsole As Boolean = False
     Public EnableLogger As Boolean = True
     Public ShowHardCrashPrompt As Boolean = False
+    ''' <summary>Capture rgl_log live from the engine instead of reading the file at crash time.</summary>
+    Public StreamGameLog As Boolean = False
+    ''' <summary>Record every managed Debug.Print (all log levels, incl. ones the engine filters out).</summary>
+    Public CaptureVerboseLog As Boolean = False
 
     Public Sub ReadConfig()
         Try
             Dim data = File.ReadAllText(BewConfigPath)
-            Dim configData = JsonConvert.DeserializeObject(data)
-            AllowInDebugger = configData("AllowInDebugger")
-            CatchOnApplicationTick = configData("CatchOnApplicationTick")
-            CatchOnMissionScreenTick = configData("CatchOnMissionScreenTick")
-            CatchOnFrameTick = configData("CatchOnFrameTick")
-            CatchTick = configData("CatchTick")
-            CatchComponentBehaviourTick = configData("CatchComponentBehaviourTick")
-            CatchGlobalTick = configData("CatchGlobalTick")
-            CatchNative2Managed = configData("CatchNative2Managed")
-            IsFirstTime = configData("IsFirstTime")
-            DisableBewButterlibException = configData("DisableBewButterlibException")
-            EnableStdoutConsole = configData("EnableStdoutConsole")
-            EnableLogger = configData("EnableLogger")
+            Dim configData = Newtonsoft.Json.Linq.JObject.Parse(data)
+            ' Missing keys keep their default instead of silently becoming False.
+            Dim readBool = Function(key As String, current As Boolean) As Boolean
+                               Dim token = configData(key)
+                               If token Is Nothing OrElse token.Type <> Newtonsoft.Json.Linq.JTokenType.Boolean Then Return current
+                               Return CBool(token)
+                           End Function
+            AllowInDebugger = readBool("AllowInDebugger", AllowInDebugger)
+            CatchOnApplicationTick = readBool("CatchOnApplicationTick", CatchOnApplicationTick)
+            CatchOnMissionScreenTick = readBool("CatchOnMissionScreenTick", CatchOnMissionScreenTick)
+            CatchOnFrameTick = readBool("CatchOnFrameTick", CatchOnFrameTick)
+            CatchTick = readBool("CatchTick", CatchTick)
+            CatchComponentBehaviourTick = readBool("CatchComponentBehaviourTick", CatchComponentBehaviourTick)
+            CatchGlobalTick = readBool("CatchGlobalTick", CatchGlobalTick)
+            CatchNative2Managed = readBool("CatchNative2Managed", CatchNative2Managed)
+            IsFirstTime = readBool("IsFirstTime", IsFirstTime)
+            DisableBewButterlibException = readBool("DisableBewButterlibException", DisableBewButterlibException)
+            ' Saved as "EnableConsole"; older code read "EnableStdoutConsole".
+            EnableStdoutConsole = readBool("EnableConsole", readBool("EnableStdoutConsole", EnableStdoutConsole))
+            EnableLogger = readBool("EnableLogger", EnableLogger)
+            ShowHardCrashPrompt = readBool("ShowHardCrashPrompt", ShowHardCrashPrompt)
+            StreamGameLog = readBool("StreamGameLog", StreamGameLog)
+            CaptureVerboseLog = readBool("CaptureVerboseLog", CaptureVerboseLog)
         Catch ex As Exception
             Console.WriteLine("unable to read the config. It's ok")
         End Try
@@ -68,6 +82,9 @@ Public Module Util
             config.Add("DisableBewButterlibException", DisableBewButterlibException)
             config.Add("EnableConsole", EnableStdoutConsole)
             config.Add("EnableLogger", EnableLogger)
+            config.Add("ShowHardCrashPrompt", ShowHardCrashPrompt)
+            config.Add("StreamGameLog", StreamGameLog)
+            config.Add("CaptureVerboseLog", CaptureVerboseLog)
             File.WriteAllText(BewConfigPath, ToJson(config))
         Catch ex As Exception
             Console.WriteLine("cannot write config " & ex.Message)

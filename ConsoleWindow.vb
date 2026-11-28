@@ -29,9 +29,51 @@ Public Module ConsoleWindow
 
         Trace.Listeners.Clear()
 
-        TaleWorlds.Library.Debug.DebugManager = New DebugManager()
+        ' Wrap (not replace) the game's debug manager so rgl_log keeps receiving managed logs.
+        InstallManagedTee()
+        AddHandler LineCaptured, AddressOf WriteCapturedLine
         loggerStarted = True
         consoleSpawned = True
+    End Sub
+
+    Private ReadOnly consoleLock As New Object()
+    Private ReadOnly ColorMap As New Dictionary(Of TaleWorlds.Library.Debug.DebugColor, ConsoleColor) From {
+        {TaleWorlds.Library.Debug.DebugColor.White, ConsoleColor.White},
+        {TaleWorlds.Library.Debug.DebugColor.Red, ConsoleColor.Red},
+        {TaleWorlds.Library.Debug.DebugColor.Blue, ConsoleColor.Blue},
+        {TaleWorlds.Library.Debug.DebugColor.Green, ConsoleColor.Green},
+        {TaleWorlds.Library.Debug.DebugColor.Yellow, ConsoleColor.Yellow},
+        {TaleWorlds.Library.Debug.DebugColor.Cyan, ConsoleColor.Cyan},
+        {TaleWorlds.Library.Debug.DebugColor.Magenta, ConsoleColor.Magenta},
+        {TaleWorlds.Library.Debug.DebugColor.Purple, ConsoleColor.Magenta},
+        {TaleWorlds.Library.Debug.DebugColor.BrightWhite, ConsoleColor.White},
+        {TaleWorlds.Library.Debug.DebugColor.DarkRed, ConsoleColor.DarkRed},
+        {TaleWorlds.Library.Debug.DebugColor.DarkBlue, ConsoleColor.DarkBlue},
+        {TaleWorlds.Library.Debug.DebugColor.DarkGreen, ConsoleColor.DarkGreen},
+        {TaleWorlds.Library.Debug.DebugColor.DarkCyan, ConsoleColor.DarkCyan},
+        {TaleWorlds.Library.Debug.DebugColor.DarkYellow, ConsoleColor.DarkYellow}
+    }
+
+    ''' <summary>
+    ''' Engine stream active: show the engine lines (managed logs already flow through it), plus managed lines
+    ''' tagged [managed] when verbose capture is on. Engine stream off: show managed lines as before.
+    ''' </summary>
+    Private Sub WriteCapturedLine(channel As String, line As String, color As TaleWorlds.Library.Debug.DebugColor)
+        Dim engineActive = IsEngineStreamActive
+        Dim text = line
+        Dim fg As ConsoleColor
+        If channel = "engine" Then
+            fg = If(line.Contains("ERROR"), ConsoleColor.Red, If(line.Contains("WARNING"), ConsoleColor.Yellow, ConsoleColor.Gray))
+        Else
+            If engineActive AndAlso Not CaptureVerboseLog Then Exit Sub
+            If engineActive Then text = "[managed] " & line : fg = ConsoleColor.DarkGray
+            If Not engineActive Then fg = If(ColorMap.ContainsKey(color), ColorMap(color), ConsoleColor.White)
+        End If
+        SyncLock consoleLock
+            Console.ForegroundColor = fg
+            Console.WriteLine(text)
+            Console.ResetColor()
+        End SyncLock
     End Sub
 End Module
 

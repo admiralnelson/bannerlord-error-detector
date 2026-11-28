@@ -62,6 +62,38 @@ Public Module BewConfigurationUserInterface
                         Return boolBuilder _
                                .SetHintText("{=EnableStdoutConsoleHint}Checking this will spawn console window.")
                     End Function) _
+                .AddBool(
+                    "StreamGameLog",
+                    "{=StreamGameLog}Stream game engine log live",
+                    New ProxyRef(Of Boolean)(
+                    Function() As Boolean
+                        Return StreamGameLog
+                    End Function,
+                    Sub(o As Boolean)
+                        StreamGameLog = o
+                        ShowRestartMessageBox()
+                        SaveSettings()
+                    End Sub),
+                    Function(boolBuilder)
+                        Return boolBuilder _
+                               .SetHintText("{=StreamGameLogHint}Capture rgl_log directly from the engine while the game runs, instead of reading the log file after a crash. Also shown live in the console. Restart the game to take effect.")
+                    End Function) _
+                .AddBool(
+                    "CaptureVerboseLog",
+                    "{=CaptureVerboseLog}Capture verbose managed log",
+                    New ProxyRef(Of Boolean)(
+                    Function() As Boolean
+                        Return CaptureVerboseLog
+                    End Function,
+                    Sub(o As Boolean)
+                        CaptureVerboseLog = o
+                        If CaptureVerboseLog Then InstallManagedTee()
+                        SaveSettings()
+                    End Sub),
+                    Function(boolBuilder)
+                        Return boolBuilder _
+                               .SetHintText("{=CaptureVerboseLogHint}Record every Debug.Print from the game and mods at all log levels, including messages the engine does not write to rgl_log. Added to the error report.")
+                    End Function) _
                     .AddBool(
                     "DisableBewButterlibException",
                     "{=DisableBewButterlibException}Disable BewButterlib Exception",

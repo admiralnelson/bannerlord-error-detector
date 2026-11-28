@@ -254,7 +254,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ConsoleWindow.vb" />
-    <Compile Include="DebugManager.vb" />
     <Compile Include="DnspyInstaller.vb" />
     <Compile Include="ErrorWindow.Designer.vb">
       <DependentUpon>ErrorWindow.vb</DependentUpon>
@@ -268,6 +267,7 @@
     <Compile Include="FrmXmlVerifier.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="LogCapture.vb" />
     <Compile Include="Main.vb" />
     <Compile Include="MemoryDumper.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />

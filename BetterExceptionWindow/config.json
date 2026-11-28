@@ -1,4 +1,4 @@
-{
+﻿{
 	"AllowInDebugger": true,
 	"CatchOnApplicationTick": true,
 	"CatchOnMissionScreenTick": true,
@@ -10,5 +10,7 @@
 	"EnableConsole": false,
 	"DisableBewButterlibException": true,
 	"CatchNative2Managed": true,
-	"ShowHardCrashPrompt": false	
+	"ShowHardCrashPrompt": false,
+	"StreamGameLog": false,
+	"CaptureVerboseLog": false
 }

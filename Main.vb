@@ -74,6 +74,7 @@ Namespace Global.BetterExceptionWindow
             ' BEW handles crashes itself; the watchdog would steal them and block debugger attach.
             DisableWatchdogAndReport()
             ReadConfig()
+            StartLogCapture()
             If EnableStdoutConsole Then SpawnConsole() Else StartLogger()
             DownloadExceptionDefinitions()
             InitPatch()
