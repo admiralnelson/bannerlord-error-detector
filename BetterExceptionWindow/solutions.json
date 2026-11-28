@@ -1,5 +1,149 @@
 [
   {
+    "Keywords": [ "0x80131515" ],
+    "Reason": "<b>Blocked mod DLL.</b> Windows marked a mod's DLL files as downloaded from the internet, so .NET refuses to load them. This happens with mods downloaded as .zip (e.g. from Nexus), not with Steam Workshop mods. Fix: right-click the .dll files in Modules\\&lt;mod&gt;\\bin\\Win64_Shipping_Client, choose Properties and tick <i>Unblock</i>, or run this in PowerShell: <code>Get-ChildItem -Recurse \"&lt;Bannerlord folder&gt;\\Modules\" | Unblock-File</code>"
+  },
+  {
+    "Keywords": [ "load an assembly from a network location" ],
+    "Reason": "<b>Blocked mod DLL.</b> Windows marked a mod's DLL files as downloaded from the internet, so .NET refuses to load them. This happens with mods downloaded as .zip (e.g. from Nexus), not with Steam Workshop mods. Fix: right-click the .dll files in Modules\\&lt;mod&gt;\\bin\\Win64_Shipping_Client, choose Properties and tick <i>Unblock</i>, or run this in PowerShell: <code>Get-ChildItem -Recurse \"&lt;Bannerlord folder&gt;\\Modules\" | Unblock-File</code>"
+  },
+  {
+    "Keywords": [ "Could not load file or assembly '0Harmony" ],
+    "Reason": "<b>Harmony is missing.</b> A mod needs <i>Harmony</i> (Bannerlord.Harmony, Steam Workshop id 2859188632). Install it, enable it in the launcher and put it at the <b>top</b> of the load order."
+  },
+  {
+    "Keywords": [ "Could not load file or assembly 'Bannerlord.ButterLib" ],
+    "Reason": "<b>ButterLib is missing.</b> A mod needs <i>ButterLib</i> (Bannerlord.ButterLib, Steam Workshop id 2859232415). Install and enable it. Load order: Harmony, ButterLib, UIExtenderEx, MCM, then the official modules, then other mods."
+  },
+  {
+    "Keywords": [ "Could not load file or assembly 'Bannerlord.UIExtenderEx" ],
+    "Reason": "<b>UIExtenderEx is missing.</b> A mod needs <i>UIExtenderEx</i> (Bannerlord.UIExtenderEx, Steam Workshop id 2859222409). Install and enable it. Load order: Harmony, ButterLib, UIExtenderEx, MCM, then the official modules, then other mods."
+  },
+  {
+    "Keywords": [ "Could not load file or assembly 'MCMv5" ],
+    "Reason": "<b>Mod Configuration Menu (MCM) is missing.</b> A mod needs <i>MCM v5</i> (Bannerlord.MBOptionScreen, Steam Workshop id 2859238197). Install and enable it. Load order: Harmony, ButterLib, UIExtenderEx, MCM, then the official modules, then other mods."
+  },
+  {
+    "Keywords": [ "FileNotFoundException", "Could not load file or assembly" ],
+    "Reason": "<b>A DLL a mod depends on is missing.</b> The name of the missing file is in the error message above. Usually it belongs to a dependency mod that is not installed, not enabled in the launcher, or loaded <i>after</i> the mod that needs it. Install/enable it and move it above that mod. If the missing DLL is part of the mod itself, reinstall the mod."
+  },
+  {
+    "Keywords": [ "FileLoadException", "Could not load file or assembly" ],
+    "Reason": "<b>A mod DLL was found but could not be loaded.</b> Usually two mods ship different versions of the same library, or the file is blocked/corrupted. Update the mods involved, reinstall the one named in the message, and make sure its files are unblocked (Properties &gt; Unblock)."
+  },
+  {
+    "Keywords": [ "MissingMethodException" ],
+    "Reason": "<b>Version mismatch.</b> A mod calls a method that does not exist in your game version (or in the version of a dependency mod you have). The mod was most likely built for a different Bannerlord version. Compare the mod's supported game version with yours and update the mod; if the missing method belongs to another mod (e.g. ButterLib, MCM, UIExtenderEx), update that one too."
+  },
+  {
+    "Keywords": [ "MissingFieldException" ],
+    "Reason": "<b>Version mismatch.</b> A mod uses a field that does not exist in your game version (or in your version of a dependency mod). Update the mod to a release made for your Bannerlord version, and update its dependencies."
+  },
+  {
+    "Keywords": [ "System.TypeLoadException" ],
+    "Reason": "<b>Version mismatch.</b> A mod refers to a class that does not exist (or changed) in your game version or in a dependency mod. Update the mod to a release made for your Bannerlord version, and update its dependencies."
+  },
+  {
+    "Keywords": [ "ReflectionTypeLoadException" ],
+    "Reason": "<b>A mod could not load its types.</b> This almost always means the mod was built for a different game version, or one of its dependency mods is missing or outdated. Check the inner/loader errors in this report for the exact assembly, then update or install it."
+  },
+  {
+    "Keywords": [ "Patching exception in method" ],
+    "Reason": "<b>A Harmony patch failed.</b> A mod tried to patch a game method that changed after a game update, or that another mod already patches in an incompatible way. The patched method is named in the message. Update the mod responsible; if it is up to date, disable other mods that change the same feature to find the conflict."
+  },
+  {
+    "Keywords": [ "InvalidProgramException", "HarmonyLib" ],
+    "Reason": "<b>Conflicting Harmony patches.</b> Two or more mods rewrote (transpiled) the same game method and the result is invalid. Update the mods involved; if that does not help, disable mods that change the same feature until the crash stops."
+  },
+  {
+    "Keywords": [ "System.Xml.XmlException" ],
+    "Reason": "<b>Broken XML file.</b> A mod's XML file (usually in Modules\\&lt;mod&gt;\\ModuleData) is not valid XML. The line and position are in the error message. Reinstall or update that mod. If you edited the file yourself, check for a missing closing tag, quote or a stray &amp; / &lt; character."
+  },
+  {
+    "Keywords": [ "XmlSchemaValidationException" ],
+    "Reason": "<b>XML does not match the game's format.</b> A mod's XML uses elements or attributes your game version does not accept. The mod was probably made for a different Bannerlord version; update it."
+  },
+  {
+    "Keywords": [ "TWXmlLoadException" ],
+    "Reason": "<b>XML has the wrong structure.</b> The game rejected a mod's XML file because its layout is wrong (see the message for details). Update or reinstall the mod that provides it."
+  },
+  {
+    "Keywords": [ "MBInvalidReferenceException" ],
+    "Reason": "<b>Malformed object reference in XML.</b> A mod's XML refers to an object in the wrong format; references must look like <code>Type.id</code> (e.g. <code>Item.sword_1</code>). The bad value is in the message. Update or reinstall the mod that provides it."
+  },
+  {
+    "Keywords": [ "MBCanNotCreatePresumedObjectException" ],
+    "Reason": "<b>XML refers to an object that does not exist.</b> A mod references an item, troop, culture, etc. that is not loaded. Usually the mod that defines it is missing, disabled, outdated, or loaded after the mod that uses it. Check the mod's requirements and load order."
+  },
+  {
+    "Keywords": [ "An item with the same key has already been added" ],
+    "Reason": "<b>Duplicate entry.</b> Something was registered twice. Common causes: the same mod installed twice (e.g. a Steam Workshop copy <i>and</i> a copy in the Modules folder), two mods defining the same id, or a mod that does not support being loaded with another one. Remove duplicates first."
+  },
+  {
+    "Keywords": [ "KeyNotFoundException" ],
+    "Reason": "<b>Something was looked up by id and not found.</b> Often caused by a removed or updated mod whose objects are still referenced (by another mod or by your save). Re-enable mods you removed recently, or check that all mods are for the same game version."
+  },
+  {
+    "Keywords": [ "TaleWorlds.SaveSystem.Load" ],
+    "Reason": "<b>Failed to load a save.</b> The save was most likely made with a different set or version of mods. Re-enable exactly the mods (and versions) used when the save was made. Removing mods in the middle of a campaign often breaks saves permanently."
+  },
+  {
+    "Keywords": [ "TaleWorlds.SaveSystem.Save" ],
+    "Reason": "<b>Failed to save the game.</b> Usually a mod stores data the save system cannot handle. Do not overwrite your last good save; save to a new slot instead, and update or report the mod that is in the stack trace."
+  },
+  {
+    "Keywords": [ "UnauthorizedAccessException", "Mount and Blade II Bannerlord" ],
+    "Reason": "<b>Access to the Bannerlord documents folder was denied.</b> Usually Windows <i>Controlled folder access</i> (ransomware protection) or OneDrive is blocking the game from writing to Documents\\Mount and Blade II Bannerlord. Allow Bannerlord.exe and TaleWorlds.MountAndBlade.Launcher.exe in Controlled folder access, or exclude the folder from OneDrive, and make sure it is not read-only."
+  },
+  {
+    "Keywords": [ "IOException", "being used by another process" ],
+    "Reason": "<b>A file is locked by another program.</b> Antivirus, cloud sync (OneDrive, Google Drive) or a second running instance of the game is holding the file. Close the other program or add the game folders to its exclusions."
+  },
+  {
+    "Keywords": [ "OutOfMemoryException" ],
+    "Reason": "<b>The game ran out of memory.</b> Lower texture quality, close other programs, make sure the Windows page file is enabled (system managed), and reduce large texture/model mods."
+  },
+  {
+    "Keywords": [ "DllNotFoundException" ],
+    "Reason": "<b>A native DLL is missing.</b> A mod is incomplete, or the Microsoft Visual C++ Redistributable (x64, 2015-2022) is not installed. Reinstall the mod named in the message and install/repair the VC++ Redistributable."
+  },
+  {
+    "Keywords": [ "BadImageFormatException" ],
+    "Reason": "<b>A DLL is corrupted or of the wrong type.</b> Reinstall the mod named in the message. If it is a game file, verify the game files in Steam (Properties &gt; Installed Files &gt; Verify integrity)."
+  },
+  {
+    "Keywords": [ "TypeInitializationException" ],
+    "Reason": "<b>A class failed to initialise.</b> The real cause is in the inner exception further down in this report. Usually a mod failed to start because a dependency is missing or the mod is built for another game version."
+  },
+  {
+    "Keywords": [ "InitializeMixinsForVMInstance", "GauntletOptionsScreen" ],
+    "Reason": "<b>MCM's \"Mod Options\" tab crashed the Options screen.</b> MCM adds its tab to the game's Options menu through a UIExtenderEx mixin (OptionsVMMixin). MCM ships one build per game version; when it has none for your version it silently falls back to the newest one it has (for example game v1.5.7 with an MCM that only goes up to v1.5.5), and that build breaks when the Options screen opens. Fix: update <i>Mod Configuration Menu v5</i> to a release that supports your game version. Until one exists, disable MCM and the mods that require it, or switch the game to the previous version in Steam (Properties &gt; Betas)."
+  },
+  {
+    "Keywords": [ "InitializeMixinsForVMInstance" ],
+    "Reason": "<b>A mod's UI extension failed while a game screen was opening.</b> UIExtenderEx creates every mod's \"mixin\" for that screen; one of them threw an error in its constructor. The mixin belongs to another mod (not to UIExtenderEx), and it is usually built for a different game version. The innermost exception in this report names the mod; update it, or disable mods that change this screen one by one."
+  },
+  {
+    "Keywords": [ "Bannerlord.UIExtenderEx" ],
+    "Reason": "<b>UIExtenderEx is involved.</b> A UI mod that extends game screens failed. When UIExtenderEx cannot apply a mod's UI patch it does not crash right away: it shows a red <i>UIExtenderEx: ...</i> message in the game's message log, and the crash comes later when the half-patched screen is opened. Look for that red message (it names the screen/movie), update UIExtenderEx and the UI mods that use it, and check for two mods changing the same screen."
+  },
+  {
+    "Keywords": [ "Bannerlord.ModuleLoader" ],
+    "Reason": "<b>A BUTR mod could not pick an implementation for your game version.</b> Mods such as MCM ship one DLL per game version and choose the right one at start-up. If none matches your Bannerlord version, the mod is silently not loaded (for MCM: the Mod Options menu is missing) or crashes here. Update MCM (and ButterLib, UIExtenderEx, Harmony) to a release that supports your game version."
+  },
+  {
+    "Keywords": [ "TaleWorlds.GauntletUI.PrefabSystem" ],
+    "Reason": "<b>UI layout (prefab) error.</b> A UI file of the game or a mod could not be built, often because a UI mod is outdated after a game update or two UI mods replace the same screen. Update UI mods; disable them one by one to find the culprit."
+  },
+  {
+    "Keywords": [ "MCM.Abstractions" ],
+    "Reason": "<b>Mod Configuration Menu (MCM) is involved.</b> Update MCM and the mod whose settings caused the error. Corrupted settings can be reset by deleting that mod's folder in Documents\\Mount and Blade II Bannerlord\\Configs\\ModSettings."
+  },
+  {
+    "Keywords": [ "NullReferenceException" ],
+    "Reason": "<b>Null reference (a bug in code).</b> Code tried to use something that does not exist. The module at the top of the call stack (and the <i>Source</i> shown above) is the most likely culprit. Make sure that mod is up to date and made for your game version; if it is, report the crash to its author with this report."
+  },
+  {
     "Keywords": [ "ScreenManager.Update" ],
     "Reason": "Because the crash is UI related, it is possible to attempt program execution, however your milage may vary."
   },
@@ -11,5 +155,4 @@
     "Keywords": [ "MissionState.TickMission" ],
     "Reason": "Because the crash occurs in Mission tick, you can continue the program execution, however agents or mission triggers probably not behaving as expected (subtle or obvious)."
   }
-  
 ]

@@ -118,30 +118,56 @@ Public Class ErrorWindow
         End If
         Try
             Dim text = File.ReadAllText(BewBasePath() & "\solutions.json")
-            Dim jsonData = JsonConvert.DeserializeObject(text)
-            For Each x In jsonData
-                If IsNothing(x("Keywords")) Then Continue For
-                If IsNothing(x("Reason")) Then Continue For
-                Dim foundReasonOnOuterException = True
-                With exceptionData.InnerException.StackTrace
-                    For Each y In x("Keywords")
-                        foundReasonOnOuterException = foundReasonOnOuterException And .Contains(y)
-                    Next
-                End With
-                Dim foundReasonOnInnerException = True
-                With exceptionData.StackTrace
-                    For Each y In x("Keywords")
-                        foundReasonOnInnerException = foundReasonOnInnerException And .Contains(y)
-                    Next
-                End With
-                If foundReasonOnOuterException Or foundReasonOnInnerException Then
-                    Return x("Reason")
+            Dim entries = Newtonsoft.Json.Linq.JArray.Parse(text)
+            Dim haystack = BuildExceptionHaystack(exceptionData)
+            Dim reasons As New List(Of String)
+            ' An entry matches when ALL of its keywords appear somewhere in the exception chain
+            ' (type names, messages, stack traces). Every matching entry is shown, in file order.
+            For Each entry In entries
+                Dim keywords = entry("Keywords")
+                Dim reason = entry("Reason")?.ToString()
+                If keywords Is Nothing OrElse String.IsNullOrEmpty(reason) Then Continue For
+                Dim words = keywords.Select(Function(k) k.ToString()).Where(Function(k) k <> "").ToList()
+                If words.Count = 0 Then Continue For
+                If words.All(Function(k) haystack.Contains(k)) AndAlso Not reasons.Contains(reason) Then
+                    reasons.Add(reason)
                 End If
             Next
+            Return String.Join("<br /><br />", reasons)
         Catch ex As Exception
             Print("Error parsing solution.json (ignore this error)")
         End Try
         Return ""
+    End Function
+
+    ''' <summary>Type name + message + stack trace of the exception and everything nested inside it.</summary>
+    Private Shared Function BuildExceptionHaystack(root As Exception) As String
+        Dim sb As New System.Text.StringBuilder()
+        Dim pending As New Stack(Of Exception)
+        Dim seen As New HashSet(Of Exception)
+        If root IsNot Nothing Then pending.Push(root)
+        While pending.Count > 0
+            Dim ex = pending.Pop()
+            If ex Is Nothing OrElse Not seen.Add(ex) Then Continue While
+            sb.AppendLine(ex.GetType().FullName)
+            sb.AppendLine(ex.Message)
+            sb.AppendLine(ex.StackTrace)
+            If ex.InnerException IsNot Nothing Then pending.Push(ex.InnerException)
+            ' The useful detail ("Could not load file or assembly X") lives in these:
+            Dim typeLoad = TryCast(ex, ReflectionTypeLoadException)
+            If typeLoad IsNot Nothing AndAlso typeLoad.LoaderExceptions IsNot Nothing Then
+                For Each inner In typeLoad.LoaderExceptions
+                    pending.Push(inner)
+                Next
+            End If
+            Dim aggregate = TryCast(ex, AggregateException)
+            If aggregate IsNot Nothing Then
+                For Each inner In aggregate.InnerExceptions
+                    pending.Push(inner)
+                Next
+            End If
+        End While
+        Return sb.ToString()
     End Function
     Public Sub ShowButterlibException()
         'HtmlBuilder.BuildAndShow(new CrashReport(__exception))
