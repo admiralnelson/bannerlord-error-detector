@@ -61,7 +61,23 @@ Public Module Patches
         End Try
     End Sub
     Public Sub Unpatch()
-        harmony_.UnpatchAll()
+        ' UnpatchAll() without an id removes every mod's Harmony patches, not just ours.
+        If harmony_ IsNot Nothing Then harmony_.UnpatchAll(harmony_.Id)
+    End Sub
+
+    ''' <summary>
+    ''' Hands exceptions over to an attached debugger: removes BEW's Harmony finalizers and unhandled-exception
+    ''' handlers, and ButterLib's handler, so nothing catches the exception before the debugger does.
+    ''' </summary>
+    Public Sub DisableExceptionHandlersForDebugger()
+        If bIsPatched Then
+            Unpatch()
+            RemoveHandler Application.ThreadException, AddressOf AppDomain_UnhandledExceptionThr
+            RemoveHandler AppDomain.CurrentDomain.UnhandledException, AddressOf AppDomain_UnhandledException
+            patches = Nothing
+            bIsPatched = False
+        End If
+        If CheckIsAssemblyLoaded("Bannerlord.ButterLib.dll") Then DisableButterlibException()
     End Sub
     Private Sub AppDomain_UnhandledException(o As Object, __exception As UnhandledExceptionEventArgs)
         If CatchTick Then

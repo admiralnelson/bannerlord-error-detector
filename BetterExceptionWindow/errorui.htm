@@ -1182,7 +1182,19 @@
             if (window.external.IsdnSpyAvailable()) {
                 dnspyMsg.style.display = "none";
                 dnspyButton.disabled = false;
+                ShowDnspyUpdate();
+                setTimeout(ShowDnspyUpdate, 5000); // the latest release is looked up in the background
             }
+        }
+
+        function ShowDnspyUpdate() {
+            var update = window.external.GetDnspyUpdateInfo();
+            if (!update) {
+                return;
+            }
+            document.getElementById("dnspyInstall").style.display = "block";
+            document.getElementById("dnspyReason").innerText = "{javascriptXXdnspyUpdateAvailable} " + update;
+            document.getElementById("dnspyInstallLink").innerText = "{javascriptXXupdateDnspy}";
         }
 
         function InstallDnspy() {
@@ -1192,6 +1204,8 @@
             }
             var dnspyInstallLink = document.getElementById("dnspyInstallLink"),
                 dnspyProgressBar = document.getElementById("dnspyProgressbar");
+            // dnSpy's files are replaced while installing/updating: no restart-with-dnSpy until it is done.
+            document.getElementById("dnspyButton").disabled = true;
             window.external.InstallDnspy();
             dnspyProgressBar.style.width = "0%";
             dnspyProgressBar.style.backgroundColor = "darkgreen";
@@ -1237,7 +1251,10 @@
             }
             dnspyReason.innerHTML = "{javascriptXXerrorInstalling} <br />" + "<pre>" + errorMessage + "</pre>";
             dnspyInstallLink.style.display = "block";
+            dnspyProgressBar.style.display = "none";
             dnspy.style.backgroundColor = "lightgoldenrodyellow";
+            // A failed update leaves the previous dnSpy untouched, so it can still be used.
+            dnspyButton.disabled = !window.external.IsdnSpyAvailable();
         }
 
         function CheckCampaignIsRunning() {

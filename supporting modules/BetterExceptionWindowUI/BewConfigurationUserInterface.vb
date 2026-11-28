@@ -14,7 +14,6 @@ Public Module BewConfigurationUserInterface
     End Sub
 
     Public Sub BuildUI()
-        Dim isDownloading = False
         dontshowMessageBox = True
 
         If registered Then Exit Sub
@@ -132,24 +131,39 @@ Public Module BewConfigurationUserInterface
                     Return builder _
                    .AddButton(
                     "InstallDnspy",
-                    "{=InstallDnspyLabel}Install Dnspy now",
+                    "{=InstallDnspyLabel}Install / update dnSpy",
                     New ProxyRef(Of Action)(
                         Function() As Action
                             Return Sub()
-                                If isDownloading Then Exit Sub
-                                If IsDnspyAvailable() Then
-                                           Print("Dnspy already installed", False)
-                                           Exit Sub
+                                If DnspyInstaller.IsInstalling Then
+                                    Print("dnSpy is already being installed, please wait", False)
+                                    Exit Sub
                                 End If
-                                       MsgBoxBannerlord("Install Dnspy", "Do you want to install Dnspy now?",
+                                Dim latest = DnspyInstaller.GetLatestRelease() ' user clicked: a short network wait is fine
+                                Dim latestText = If(latest IsNot Nothing, latest.Tag, "the latest version")
+                                Dim question As String
+                                If DnspyInstaller.IsInstalled() Then
+                                    Dim update = DnspyInstaller.GetUpdateDescription()
+                                    If update Is Nothing Then
+                                        If latest Is Nothing Then
+                                            Print("Could not reach GitHub to check for dnSpy updates. Installed: " & DnspyInstaller.GetInstalledVersion(), False)
+                                        Else
+                                            Print("dnSpy " & DnspyInstaller.GetInstalledVersion() & " is up to date", False)
+                                        End If
+                                        Exit Sub
+                                    End If
+                                    question = "Update dnSpy (" & update & ")?" &
+                                               If(DnspyInstaller.IsLegacyInstall(), vbNewLine & "The original dnSpy is no longer maintained; this installs dnSpyEx, its maintained fork.", "")
+                                Else
+                                    question = "Do you want to install dnSpy (dnSpyEx " & latestText & ") now?"
+                                End If
+                                       MsgBoxBannerlord("dnSpy", question,
                                        Sub()
-                                           Print("Installing Dnspy...")
+                                           Print("Downloading dnSpy...")
                                            Dim dnspyInstall As New DnspyInstaller
-                                           isDownloading = True
                                            dnspyInstall.Download(
                                                Sub()
-                                                   MsgBoxBannerlord("Dnspy install", "...is completed!")
-                                                   isDownloading = False
+                                                   MsgBoxBannerlord("dnSpy", "dnSpy " & DnspyInstaller.GetInstalledVersion() & " is installed.")
                                                End Sub,
                                                Sub(prog As DnspyInstaller.Progress)
                                                    Print($"Downloading...({Math.Round(prog.PercentageDownload)}%) {CInt(prog.TotalDownloadedInByte / 1000)}K/{CInt(prog.SizeInByte / 1000)}K")
@@ -157,7 +171,6 @@ Public Module BewConfigurationUserInterface
                                                Sub(ex As Exception)
                                                    MsgBoxBannerlord("An error occured", $"Installation progress was interrupted. Reason: {ex.Message}")
                                                    Print($"Installation progress was interrupted. Reason: {ex.Message}")
-                                                   isDownloading = False
                                                End Sub
                                            )
                                        End Sub,
@@ -169,10 +182,10 @@ Public Module BewConfigurationUserInterface
                     Sub(o As Action)
 
                     End Sub),
-                    "{=InstallDnspyButton}Install now",
+                    "{=InstallDnspyButton}Install / update",
                     Function(boolBuilder)
                         Return boolBuilder _
-                            .SetHintText("{=InstallDnspyHint}Install Dnspy debugger")
+                            .SetHintText("{=InstallDnspyHint}Install dnSpy (dnSpyEx), or update it to the latest release")
                     End Function) _
                     .AddButton(
                     "AttachDnspy",
@@ -184,10 +197,13 @@ Public Module BewConfigurationUserInterface
                                            Print("The game is running under debugger already")
                                            Exit Sub
                                        End If
+                                       If DnspyInstaller.IsInstalling Then
+                                           Print("dnSpy is still being installed, please wait until it finishes", False)
+                                           Exit Sub
+                                       End If
                                        If IsDnspyAvailable() Then
                                            Print("Please wait... Don't spam this button", False)
-                                           AttachDnspy()
-                                           Unpatch()
+                                           AttachDnspy() ' also removes BEW's own handlers (and only BEW's)
                                            Exit Sub
                                        End If
                                        Print("Dnspy is not installed in BetterExceptionWindow", False)
@@ -209,6 +225,10 @@ Public Module BewConfigurationUserInterface
                             Return Sub()
                                        If Debugger.IsAttached Then
                                            Print("The game is running under debugger already")
+                                           Exit Sub
+                                       End If
+                                       If DnspyInstaller.IsInstalling Then
+                                           Print("dnSpy is still being installed, please wait until it finishes", False)
                                            Exit Sub
                                        End If
                                        If IsDnspyAvailable() Then

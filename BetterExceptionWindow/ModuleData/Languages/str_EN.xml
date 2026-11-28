@@ -14,8 +14,8 @@
   <string id="DisableBewButterlibExceptionHint" text="Uncheck this options if you want to restore the old behaviour, Butterlib exception then followed by BEW window. Restart the game to take effect."/>
   <string id="EnableNative2Managed" text="Enable Native code to Managed code exception handler"/>
   <string id="CatchNative2ManagedHint" text="This will put exception handlers in Native code to Managed code procedures. Uncheck this if you're experiencing slowdowns in mission or battles."/>
-  <string id="InstallDnspyLabel" text="Install Dnspy now"/>
-  <string id="InstallDnspyButton" text="Install now"/>
+  <string id="InstallDnspyLabel" text="Install / update dnSpy"/>
+  <string id="InstallDnspyButton" text="Install / update"/>
   <string id="AttachNowLabel" text="Attach dnSpy now"/>
   <string id="AttachNowButton" text="Attach now"/>
   <string id="AttachHint" text="Attach Dnspy debugger now"/>
@@ -87,7 +87,7 @@
    <string id="htmlXXemergencySave" text="Emergency save. &lt;br /&gt; Forcefully to save the game. Keep in mind there are some cases where this is not possible to do."/>
    <string id="htmlXXemergencySaveButton" text="Save the game"/>
    <!-- dnspy install & debug mode -->
-   <string id="htmlXXdnspyInstall" text="Restart the program in debug mode. &lt;br /&gt;Restart the program with dnSpy debugger and decompiler attached. This may helps you debug and even made patches to a faulty mod without a source code. &lt;a href=&quot;https://github.com/dnSpy/dnSpy&quot;&gt;What is dnSpy?&lt;/a&gt; &lt;br /&gt;It will disable BetterExceptionWindow temporarily until the next game restart."/>
+   <string id="htmlXXdnspyInstall" text="Restart the program in debug mode. &lt;br /&gt;Restart the program with dnSpy debugger and decompiler attached. This may helps you debug and even made patches to a faulty mod without a source code. &lt;a href=&quot;https://github.com/dnSpyEx/dnSpy&quot;&gt;What is dnSpy?&lt;/a&gt; &lt;br /&gt;It will disable BetterExceptionWindow temporarily until the next game restart."/>
    <string id="htmlXXdnspyReason" text="Dnspy is not installed"/>
    <string id="htmlXXdnspyInstallButton" text="Install dnSpy"/>
    <string id="htmlXXdnspyProgressBar" text="Installing...(0000000K/000000K)"/>
@@ -157,7 +157,9 @@
    <string id="javascriptXXdnspyNotAvailable" text="dnSpy is not available, because the program is already running under debugger." />
 
    <!--  function InstallDnspy() { -->
-   <string id="javascriptXXinstallDnspy" text="Do you want to install dnSpy?" />
+   <string id="javascriptXXinstallDnspy" text="Do you want to download and install the latest dnSpy (dnSpyEx)?" />
+   <string id="javascriptXXdnspyUpdateAvailable" text="A newer dnSpy is available:" />
+   <string id="javascriptXXupdateDnspy" text="Update dnSpy" />
    <string id="javascriptXXdownload0percent" text="Downloading...0K/0K" />
 
    <!--  function StartDnspy() { -->

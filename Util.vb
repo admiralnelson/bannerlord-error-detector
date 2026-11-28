@@ -221,8 +221,24 @@ Public Module Util
                                                callbackCancel()
                                            End Sub))
     End Sub
+    ''' <summary>
+    ''' bin\Win64_Shipping_Client of a module, or Nothing if it cannot be found.
+    ''' ModuleHelper only knows the modules enabled in the launcher (GetModuleFullPath throws KeyNotFoundException
+    ''' for the others), so fall back to the physical Modules\&lt;id&gt; folder.
+    ''' </summary>
     Public Function GetBinFolderOfModule(modId As String) As String
-        Return Path.GetFullPath(ModuleHelper.GetModuleFullPath(modId) & "\bin\Win64_Shipping_Client")
+        Dim info = ModuleHelper.GetModuleInfo(modId)
+        Dim moduleDir = If(info IsNot Nothing, info.FolderPath, Path.Combine(BaseDir, "..\..\Modules", modId))
+        Dim bin = Path.GetFullPath(Path.Combine(moduleDir, "bin\Win64_Shipping_Client"))
+        Return If(Directory.Exists(bin), bin, Nothing)
+    End Function
+
+    ''' <summary>Fills a module placeholder in the dnSpy settings, or drops its lines when the module is not installed.</summary>
+    Private Function ReplaceModulePlaceholder(xml As String, placeholder As String, modId As String) As String
+        Dim bin = GetBinFolderOfModule(modId)
+        If bin IsNot Nothing Then Return xml.Replace(placeholder, HttpUtility.HtmlEncode(bin))
+        Dim kept = xml.Split({vbCrLf, vbLf}, StringSplitOptions.None).Where(Function(line) Not line.Contains(placeholder))
+        Return String.Join(vbCrLf, kept)
     End Function
     Public Function GetListOfBannerlordDllModules() As List(Of String)
         Dim nativeModules = {"Native", "SandBoxCore", "CustomBattle", "StoryMode"}
@@ -262,13 +278,13 @@ Public Module Util
             Directory.CreateDirectory(Path.GetFullPath(BewDir & "\temp\"))
         End If
         xml = xml.Replace("{BANNERLORD_MAIN_BIN}", HttpUtility.HtmlEncode(Path.GetFullPath(BaseDir)))
-        xml = xml.Replace("{BANNERLORD_MODULE_NATIVE_BIN}", HttpUtility.HtmlEncode(GetBinFolderOfModule("Native")))
-        If Not IsNothing(ModuleHelper.GetModuleInfo("DedicatedCustomServerHelper")) Then xml = xml.Replace("{BANNERLORD_MODULE_DEDICATED_SERVER_BIN}", HttpUtility.HtmlEncode(GetBinFolderOfModule("DedicatedCustomServerHelper")))
-        xml = xml.Replace("{BANNERLORD_MODULE_BIRTH_AND_DEATH_BIN}", HttpUtility.HtmlEncode(GetBinFolderOfModule("BirthAndDeath")))
-        xml = xml.Replace("{BANNERLORD_MODULE_CUSTOM_BATTLE_BIN}", HttpUtility.HtmlEncode(GetBinFolderOfModule("CustomBattle")))
-        xml = xml.Replace("{BANNERLORD_MODULE_SANBOX_BIN}", HttpUtility.HtmlEncode(GetBinFolderOfModule("Sandbox")))
-        xml = xml.Replace("{BANNERLORD_MODULE_STORY_MODE_BIN}", HttpUtility.HtmlEncode(GetBinFolderOfModule("StoryMode")))
-        xml = xml.Replace("{BANNERLORD_MODULE_STORY_MODE_BIN}", HttpUtility.HtmlEncode(GetBinFolderOfModule("StoryMode")))
+        ' Official modules may be disabled in the launcher or not installed (e.g. BirthAndDeath, DedicatedCustomServerHelper).
+        xml = ReplaceModulePlaceholder(xml, "{BANNERLORD_MODULE_NATIVE_BIN}", "Native")
+        xml = ReplaceModulePlaceholder(xml, "{BANNERLORD_MODULE_DEDICATED_SERVER_BIN}", "DedicatedCustomServerHelper")
+        xml = ReplaceModulePlaceholder(xml, "{BANNERLORD_MODULE_BIRTH_AND_DEATH_BIN}", "BirthAndDeath")
+        xml = ReplaceModulePlaceholder(xml, "{BANNERLORD_MODULE_CUSTOM_BATTLE_BIN}", "CustomBattle")
+        xml = ReplaceModulePlaceholder(xml, "{BANNERLORD_MODULE_SANBOX_BIN}", "Sandbox")
+        xml = ReplaceModulePlaceholder(xml, "{BANNERLORD_MODULE_STORY_MODE_BIN}", "StoryMode")
 
         Dim thirdPartiesDll = GetListOfBannerlordDllModules()
         Dim section = ""
@@ -280,7 +296,33 @@ Public Module Util
 
         FileSystem.WriteAllText(Path.GetFullPath(BewDir & "\temp\dnSpy.settings.1.xml"), xml, False)
     End Sub
+    ''' <summary>
+    ''' Called from the error window's HTML (window.external) and from the MCM menu; both swallow exceptions
+    ''' silently, so report failures here instead of "nothing happens".
+    ''' </summary>
+    Private Sub RunDnspyAction(actionName As String, action As Action)
+        Try
+            action()
+        Catch ex As Exception
+            Debug.Print("BetterExceptionWindow: " & actionName & " failed: " & ex.ToString())
+            MsgBox(actionName & " failed:" & vbNewLine & vbNewLine & ex.Message, MsgBoxStyle.Exclamation, "BetterExceptionWindow")
+        End Try
+    End Sub
     Public Sub RestartAndAttachDnspy()
+        If DnspyIsBeingInstalled() Then Exit Sub
+        RunDnspyAction("Restart with dnSpy", AddressOf RestartAndAttachDnspyCore)
+    End Sub
+    Public Sub AttachDnspy()
+        If DnspyIsBeingInstalled() Then Exit Sub
+        RunDnspyAction("Attach dnSpy", AddressOf AttachDnspyCore)
+    End Sub
+    ''' <summary>dnSpy's files are being replaced during an install/update; starting it now could run a half-installed copy.</summary>
+    Private Function DnspyIsBeingInstalled() As Boolean
+        If Not DnspyInstaller.IsInstalling Then Return False
+        Print("dnSpy is still being installed, please wait until it finishes", False)
+        Return True
+    End Function
+    Private Sub RestartAndAttachDnspyCore()
         WriteNewDnspySettings()
         Dim PsBannerlord As New ProcessStartInfo()
         Dim currentpath = Directory.GetCurrentDirectory()
@@ -296,7 +338,7 @@ Public Module Util
         Process.Start(PsBannerlord)
         KillGame()
     End Sub
-    Public Sub AttachDnspy()
+    Private Sub AttachDnspyCore()
         WriteNewDnspySettings()
         ' The watchdog is a native debugger; dnSpy cannot attach while it is still attached.
         DisableWatchdog()
@@ -313,61 +355,18 @@ Public Module Util
         PsDnspy.CreateNoWindow = True
         PsDnspy.FileName = "cmd.exe"
         Process.Start(PsDnspy)
+        ' From now on exceptions should stop in dnSpy, not in the BEW window.
+        DisableExceptionHandlersForDebugger()
+        Print("dnSpy is attaching; BetterExceptionWindow handed exception handling over to the debugger for this session")
     End Sub
     Public Sub KillGame()
         Dim pid = Process.GetCurrentProcess().Id
         Dim proc As Process = Process.GetProcessById(pid)
         proc.Kill()
     End Sub
-    <JsonObject>
-    Private Class DnsSpyStructure
-        Public Url As String
-        Public Files As List(Of File)
-        <JsonObject>
-        Public Class File
-            Public Name As String
-            Public Children As List(Of File)
-            Public IsAvailable = False
-        End Class
-        Public Shared Function SetFileAvailability(ByRef files As List(Of File), fileName As String, isAvail As Boolean) As Boolean
-            For Each f In files
-                If f.Name = fileName Then
-                    f.IsAvailable = isAvail
-                    Return True
-                End If
-            Next
-            Return False
-        End Function
-    End Class
-    Private Function CheckDnspyManifest(path As String, ByRef files As List(Of DnsSpyStructure.File)) As Boolean
-        TraverseDnspyManifestRecursively(path, files)
-        Return CheckDnspyManifestRecursively(files)
-    End Function
-    Private Function CheckDnspyManifestRecursively(files As List(Of DnsSpyStructure.File)) As Boolean
-        For Each f In files
-            If Not f.IsAvailable Then Return False
-            Return CheckDnspyManifestRecursively(f.Children)
-        Next
-        Return True
-    End Function
-    Private Sub TraverseDnspyManifestRecursively(path As String, ByRef files As List(Of DnsSpyStructure.File))
-        For Each f In files
-            Dim isDirectory = Directory.Exists(path & f.Name)
-            Dim isFile = File.Exists(path & f.Name)
-            If isDirectory Then
-                DnsSpyStructure.SetFileAvailability(files, f.Name, True)
-                TraverseDnspyManifestRecursively(path & "\" & f.Name & "\", f.Children)
-            End If
-            If isFile Then DnsSpyStructure.SetFileAvailability(files, f.Name, True)
-        Next
-    End Sub
+    ''' <summary>dnSpy (dnSpyEx) is installed in the BEW folder. See DnspyInstaller for version / update info.</summary>
     Public Function IsDnspyAvailable()
-        Dim DnspyManifestFile = File.ReadAllText(DnspyManifest)
-        Dim DnspyManifestStruct = JsonConvert.DeserializeObject(Of DnsSpyStructure)(DnspyManifestFile)
-        Dim Files = DnspyManifestStruct.Files
-        If Not Directory.Exists(DnspyDir) Then Return False
-        If Not File.Exists(DnspyDir & "dnSpy.exe") Then Return False
-        Return CheckDnspyManifest(DnspyDir & "\bin\", Files)
+        Return DnspyInstaller.IsInstalled()
     End Function
     Private Function GetEncoderInfo(mimeType As String) As ImageCodecInfo
         Dim j As Integer
@@ -406,8 +405,6 @@ Public Module Util
     Public ReadOnly Commit As String = My.Resources.CurrentCommit
     Public ReadOnly DnspyDir As String =
         BewBasePath() & "\bin\Win64_Shipping_Client\dnspy\"
-    Public ReadOnly DnspyManifest As String =
-        BewBasePath() & "\dnSpyManifest.json"
     Public ReadOnly BewDir As String =
         BewBasePath()
     Public ReadOnly BaseDir As String =
@@ -422,7 +419,13 @@ Public Module Util
         BewBasePath() & "\solutions.json"
     Public ReadOnly DefinitionsDownloadUrl As String =
         "https://raw.githubusercontent.com/admiralnelson/bannerlord-error-detector/master/BetterExceptionWindow/solutions.json"
-    Public ReadOnly IsDebuggedByDnspy = Debugger.IsAttached And Environment.GetCommandLineArgs.Contains("--disablebew")
+    ''' <summary>
+    ''' True when the game was started with --disablebew ("Restart with dnSpy attached", or F5 from Visual Studio).
+    ''' Deliberately not tied to Debugger.IsAttached: dnSpy attaches a few seconds after the launcher starts,
+    ''' which can be after this module is loaded.
+    ''' </summary>
+    Public ReadOnly IsDebuggedByDnspy As Boolean =
+        Environment.GetCommandLineArgs().Any(Function(a) String.Equals(a, "--disablebew", StringComparison.OrdinalIgnoreCase))
     Public ReadOnly IsRunningSteam = Environment.GetEnvironmentVariable("SteamEnv")
     Public Function BewBasePath() As String
         Return ModuleHelper.GetModuleFullPath("BetterExceptionWindow")

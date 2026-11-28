@@ -70,6 +70,26 @@ Namespace Global.BetterExceptionWindow
                     End Try
                 End Sub)
         End Sub
+        Private Shared pendingNotice As String ' set from a background thread, shown on the main thread
+
+        ''' <summary>If dnSpy is installed and outdated (or is the archived original dnSpy), tell the player once.</summary>
+        Private Sub CheckDnspyUpdateInBackground()
+            If Not DnspyInstaller.IsInstalled() Then Exit Sub
+            Task.Delay(1000 * 10).ContinueWith(
+                Sub()
+                    DnspyInstaller.GetLatestRelease()
+                    Dim update = DnspyInstaller.GetUpdateDescription()
+                    If update IsNot Nothing Then
+                        pendingNotice = "dnSpy update available (" & update & "). Update it from Mod Options > Better Exception Window > Install / update dnSpy."
+                    End If
+                End Sub)
+        End Sub
+
+        Protected Overrides Sub OnApplicationTick(dt As Single)
+            Dim notice = Interlocked.Exchange(pendingNotice, Nothing)
+            If notice IsNot Nothing Then Print(notice, False)
+        End Sub
+
         Protected Overrides Sub OnSubModuleLoad()
             ' BEW handles crashes itself; the watchdog would steal them and block debugger attach.
             DisableWatchdogAndReport()
@@ -77,10 +97,14 @@ Namespace Global.BetterExceptionWindow
             StartLogCapture()
             If EnableStdoutConsole Then SpawnConsole() Else StartLogger()
             DownloadExceptionDefinitions()
-            InitPatch()
+            CheckDnspyUpdateInBackground()
             If IsDebuggedByDnspy Then
+                ' Restarted for debugging: install nothing, so exceptions reach dnSpy instead of the BEW window.
+                Console.WriteLine("BetterExceptionWindow: started with --disablebew, exception handlers are off so the debugger gets the exceptions")
+            ElseIf Debugger.IsAttached AndAlso Not AllowInDebugger Then
+                Console.WriteLine("BetterExceptionWindow: debugger attached and AllowInDebugger is off, exception handlers are off")
             Else
-                If AllowInDebugger Then InitPatch()
+                InitPatch()
             End If
         End Sub
     End Class

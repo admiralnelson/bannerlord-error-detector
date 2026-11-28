@@ -158,8 +158,9 @@ function Invoke-Install {
         Copy-Item -Destination $dest -Recurse -Force
     if ($keepConfig) { Write-Host '  kept existing config.json (user settings)' }
     # Files that older versions shipped but the current build no longer produces.
-    foreach ($obsolete in 'DotNetZip.dll', 'DotNetZip.pdb', 'DotNetZip.xml') {
-        $f = Join-Path $dest "bin\Win64_Shipping_Client\$obsolete"
+    foreach ($obsolete in 'bin\Win64_Shipping_Client\DotNetZip.dll', 'bin\Win64_Shipping_Client\DotNetZip.pdb',
+                          'bin\Win64_Shipping_Client\DotNetZip.xml', 'dnSpyManifest.json') {
+        $f = Join-Path $dest $obsolete
         if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force; Write-Host "  removed obsolete $obsolete" }
     }
     Write-Host '  done'

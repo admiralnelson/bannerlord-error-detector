@@ -26,6 +26,8 @@ Public Class ErrorWindow
 
     Private Sub ErrorWindow_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         html = LocaliseTheHtmlPage(html)
+        ' Look up the latest dnSpyEx release in the background so the page can offer an update.
+        If DnspyInstaller.IsInstalled() Then Task.Run(Sub() DnspyInstaller.GetLatestRelease())
 
         Me.TopMost = True
         Dim menu As New Windows.Forms.ContextMenu()
@@ -120,19 +122,31 @@ Public Class ErrorWindow
             Dim text = File.ReadAllText(BewBasePath() & "\solutions.json")
             Dim entries = Newtonsoft.Json.Linq.JArray.Parse(text)
             Dim haystack = BuildExceptionHaystack(exceptionData)
-            Dim reasons As New List(Of String)
             ' An entry matches when ALL of its keywords appear somewhere in the exception chain
-            ' (type names, messages, stack traces). Every matching entry is shown, in file order.
+            ' (type names, messages, stack traces).
+            '   "Priority" (optional, default 0): higher is shown first; ties keep file order.
+            '   "Fallback" (optional, default false): only shown when no other entry with Priority >= 0 matched.
+            '   Negative priority = side note (e.g. "you may try to continue"): shown last, never hides a fallback.
+            Dim matched As New List(Of Tuple(Of Integer, Integer, Boolean, String)) ' priority, index, fallback, reason
+            Dim index = 0
             For Each entry In entries
+                index += 1
                 Dim keywords = entry("Keywords")
                 Dim reason = entry("Reason")?.ToString()
                 If keywords Is Nothing OrElse String.IsNullOrEmpty(reason) Then Continue For
                 Dim words = keywords.Select(Function(k) k.ToString()).Where(Function(k) k <> "").ToList()
-                If words.Count = 0 Then Continue For
-                If words.All(Function(k) haystack.Contains(k)) AndAlso Not reasons.Contains(reason) Then
-                    reasons.Add(reason)
-                End If
+                If words.Count = 0 OrElse Not words.All(Function(k) haystack.Contains(k)) Then Continue For
+                Dim priority = 0
+                Dim priorityToken = entry("Priority")
+                If priorityToken IsNot Nothing AndAlso priorityToken.Type = Newtonsoft.Json.Linq.JTokenType.Integer Then priority = CInt(priorityToken)
+                Dim fallbackToken = entry("Fallback")
+                Dim isFallback = fallbackToken IsNot Nothing AndAlso fallbackToken.Type = Newtonsoft.Json.Linq.JTokenType.Boolean AndAlso CBool(fallbackToken)
+                matched.Add(Tuple.Create(priority, index, isFallback, reason))
             Next
+            Dim hasSpecific = matched.Any(Function(m) Not m.Item3 AndAlso m.Item1 >= 0)
+            Dim reasons = matched.Where(Function(m) Not (hasSpecific AndAlso m.Item3)) _
+                                 .OrderByDescending(Function(m) m.Item1).ThenBy(Function(m) m.Item2) _
+                                 .Select(Function(m) m.Item4).Distinct().ToList()
             Return String.Join("<br /><br />", reasons)
         Catch ex As Exception
             Print("Error parsing solution.json (ignore this error)")
@@ -654,7 +668,12 @@ Public Class ErrorWindow
         Return Debugger.IsAttached
     End Function
     Public Function IsdnSpyAvailable()
-        Return Util.IsDnspyAvailable()
+        ' Not usable while an install/update (possibly started from the MCM menu) is replacing its files.
+        Return Util.IsDnspyAvailable() AndAlso Not DnspyInstaller.IsInstalling
+    End Function
+    ''' <summary>"old -> new" when a dnSpy update should be offered, "" otherwise. Never blocks (uses the cached release).</summary>
+    Public Function GetDnspyUpdateInfo() As String
+        Return If(DnspyInstaller.GetUpdateDescription(), "")
     End Function
 
     Private Sub widget_DocumentCompleted(sender As Object, e As WebBrowserDocumentCompletedEventArgs) Handles widget.DocumentCompleted
