@@ -115,6 +115,311 @@
     "Reason": "<b>A BUTR mod could not pick an implementation for your game version.</b> Mods such as MCM ship one DLL per game version and choose the right one at start-up. If none matches your Bannerlord version, the mod is silently not loaded (for MCM: the Mod Options menu is missing) or crashes here. Update MCM (and ButterLib, UIExtenderEx, Harmony) to a release that supports your game version."
   },
   {
+    "Keywords": [ "XmlReader state should be Interactive" ],
+    "Priority": 90,
+    "Reason": "<b>Broken or empty mod XML file.</b> The game could not read a mod's XML while merging it. Typical causes: a missing opening tag (e.g. &lt;Items&gt;), a mismatched closing tag (&lt;Items/&gt; vs &lt;/Items&gt;), or an empty XML file such as CUSTOM_settlements.xml. Check rgl_log for the file name. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "UriFormatException", "LoadXmlWithValidation" ],
+    "Priority": 90,
+    "Reason": "<b>Malformed attribute in a mod XML file.</b> Usually a missing space between two attributes, e.g. <code>arm_armor=\"40\"has_gender_variations=\"false\"</code>. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "Attribute and namespace nodes cannot be added" ],
+    "Priority": 90,
+    "Reason": "<b>Broken XSLT in a mod.</b> A mod's .xslt file tries to change an attribute that does not exist on the element it targets. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "Unexpected token '='", "ApplyXslt" ],
+    "Priority": 90,
+    "Reason": "<b>Translation string inside an XSLT file.</b> A mod's .xslt contains a localised text such as <code>{=skalvians}Skalvians</code>; XSLT cannot parse that. Move the text into the XML file. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "CreateMergedXmlFile" ],
+    "Priority": 75,
+    "Reason": "<b>The game failed to merge the mods' XML files.</b> One of the XML/XSLT files of a mod is invalid. The file is usually named in rgl_log (ProgramData\\Mount and Blade II Bannerlord\\logs). If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "CreateMinorFactionHeroFromTemplate" ],
+    "Priority": 90,
+    "Reason": "<b>A minor faction hero could not be created.</b> Known causes: a wrong EquipmentSet id in spnpccharactertemplates.xml or spspecialcharacters.xml (e.g. <code>&lt;EquipmentSet id=\"fighter_vlandia\"/&gt;</code>), a template whose culture is missing, <code>name=</code> used instead of <code>id=</code> in minor_faction_character_templates, a lord using EquipmentSet instead of EquipmentRoster, an XSLT error assigning a culture, or spclans.xslt/custom_spclans.xml shipped without an (empty) spclans.xml. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "SpawnNotablesAtGameStart" ],
+    "Priority": 90,
+    "Reason": "<b>A notable could not be created at game start.</b> Known causes: a culture without a notable template, a <code>Hero.id</code> referenced before it is defined (e.g. as mother=), a lord without an EquipmentSet, or a lord with a culture that does not exist. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "NotablesCampaignBehavior.SpawnNotablesIfNeeded" ],
+    "Priority": 90,
+    "Reason": "<b>A culture is missing a notable type.</b> A culture has no template for one of the notable types (e.g. RuralNotable). Set them in <code>notable_and_wanderer_templates</code> of the culture XML. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "InitialChildGenerationCampaignBehavior" ],
+    "Priority": 90,
+    "Reason": "<b>Child heroes could not be generated at game start.</b> Known causes: a culture without both a male and a female lord, a clan whose owner lord does not exist, Hero entries without matching NPCCharacter entries, or a wrong settlement id in an XSLT culture patch. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "BackstoryCampaignBehavior.OnNewGameCreated" ],
+    "Priority": 90,
+    "Reason": "<b>A hard-coded native lord or settlement is missing.</b> The native backstory expects certain vanilla lords/settlements; a mod removed or commented one out. The mod has to keep them or skip BackstoryCampaignBehavior.OnNewGameCreated with a Harmony prefix. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "NullReferenceException", "Kingdom.OnNewGameCreated" ],
+    "Priority": 90,
+    "Reason": "<b>A kingdom could not be initialised.</b> Known causes: the hero that rules the kingdom was deleted, a spouse written without the Hero. prefix (<code>spouse=\"lord_x\"</code> instead of <code>spouse=\"Hero.lord_x\"</code>), or an empty &lt;relationships&gt; in kingdoms.xml. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "IndexOutOfRangeException", "OnNewGameCreated" ],
+    "Priority": 50,
+    "Reason": "<b>Bad lord/kingdom data at game start.</b> Known causes: an NPCCharacter lord id that does not match its Hero id, two lords with the same id, comments inside spkingdoms.xml, or a non-integer age (e.g. <code>age=\"9.9\"</code>) in lords.xml. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "CampaignObjectManager.InitializeCachedData" ],
+    "Priority": 90,
+    "Reason": "<b>A settlement is bound to a settlement that does not exist.</b> A village/castle in settlements.xml has <code>bound=\"Settlement.xxx\"</code> pointing to a settlement that is not defined. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "CalculateDailyProductionAmount" ],
+    "Priority": 90,
+    "Reason": "<b>Bad settlement or clan data.</b> Known causes: a settlement owned by a clan that does not exist, a clan colour with too many digits (e.g. <code>label_color=\"FF7264D16\"</code>), a banner_key containing NaN, or a wrong/duplicate faction id. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "BuildWorkshopForHeroAtGameStart" ],
+    "Priority": 90,
+    "Reason": "<b>A character uses an equipment set that does not exist.</b> An NPCCharacter references a missing EquipmentSet id (e.g. npc_gentry_equipment_sturgia). If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "GetBodyProperties", "PartyCharacterVM" ],
+    "Priority": 90,
+    "Reason": "<b>A character has an invalid BodyProperty.</b> An NPCCharacter references a BodyProperty that does not exist. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "CreateHeroAtOccupation" ],
+    "Priority": 90,
+    "Reason": "<b>A hero could not be created from the culture data.</b> The culture XML probably contains an invalid name or mercenary troop template (basic_mercenary_troops) entry. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "GetNameListForCulture" ],
+    "Priority": 90,
+    "Reason": "<b>A lord or clan uses a culture that does not exist.</b> Check the culture= attributes of lords and clans. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "CharacterCreationCultureStageVM" ],
+    "Priority": 90,
+    "Reason": "<b>Culture selection screen failed.</b> A native culture was removed or a culture's <code>is_main_culture</code> was changed. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "GetAdultMenuNarrativeMenuCharacterArgs" ],
+    "Priority": 90,
+    "Reason": "<b>Missing character creation equipment.</b> A culture has no (or broken) equipment for the character creation menus. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "DeliverOffSpring" ],
+    "Priority": 90,
+    "Reason": "<b>A newborn hero could not be created.</b> Usually a missing child equipment template in sandbox_equipment_sets (e.g. child_template_&lt;culture&gt;_noble_female) or a missing birth settlement for the culture. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "AgingCampaignBehavior.OnHeroComesOfAge" ],
+    "Priority": 90,
+    "Reason": "<b>A hero coming of age has no equipment.</b> Happens when a hero turns 18: the equipment sets (sandboxcore_equipment_sets.xml) for that hero's culture are missing or broken. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "conversation_wanderer_introduction_on_condition" ],
+    "Priority": 90,
+    "Reason": "<b>A native settlement used by dialogues is missing.</b> The wanderer introduction dialogue expects a vanilla settlement (e.g. town_ES4) that a mod removed. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "CaravansCampaignBehavior.SpawnCaravan" ],
+    "Priority": 90,
+    "Reason": "<b>A culture has no caravan template.</b> A culture has no (or a wrong) caravan party template. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "InitializeCaravanOnCreation" ],
+    "Priority": 90,
+    "Reason": "<b>A culture has no caravan guard.</b> Caravans look for a troop of the same culture with Occupation CaravanGuard, infantry, level 26. Add such a troop to the custom culture. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "GetTradePenaltyFactor" ],
+    "Priority": 90,
+    "Reason": "<b>A culture has no caravan troops.</b> Caravan troops (caravan master, guards...) are not defined for a culture. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "DefaultMobilePartyFoodConsumptionModel" ],
+    "Priority": 85,
+    "Reason": "<b>A party contains troops without a culture.</b> Troops with an undefined culture are in a party. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "GetMoraleEffectsFromSkill" ],
+    "Priority": 90,
+    "Reason": "<b>A party template references a missing troop.</b> Known causes: a troop id in a party template (e.g. villager_&lt;culture&gt;_template) that does not exist, or broken troop tree equipment XML (a doubled <code>/&gt;/&gt;</code>, or an invalid slot such as \"Shoulder\" instead of \"Cape\"). If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "DefaultPartyWageModel.GetTotalWage" ],
+    "Priority": 90,
+    "Reason": "<b>A party template references a missing troop.</b> partyTemplates.xml contains a troop id that is not in the troop tree. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "DefaultPartyTrainingModel.GetEffectiveDailyExperience" ],
+    "Priority": 90,
+    "Reason": "<b>A culture references a missing militia troop.</b> <code>melee_elite_militia_troop</code> (or another militia entry) in the culture XML points to a troop id that does not exist. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "FillGarrisonPartyOnNewGame" ],
+    "Priority": 90,
+    "Reason": "<b>A culture has no garrison party template.</b> If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "get_FirstBattleEquipment" ],
+    "Priority": 90,
+    "Reason": "<b>A troop has no battle equipment.</b> A troop only has <code>&lt;EquipmentRoster civilian=\"true\"&gt;</code> and no normal EquipmentRoster. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "CanTroopGainXP" ],
+    "Priority": 90,
+    "Reason": "<b>A troop without upgrade targets broke XP gain after a battle.</b> Probably a troop with no upgrade targets. A fix mod exists: <a href=\"https://www.nexusmods.com/mountandblade2bannerlord/mods/7232\">https://www.nexusmods.com/mountandblade2bannerlord/mods/7232</a>. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "CreateStandGuardWithSpear" ],
+    "Priority": 90,
+    "Reason": "<b>A custom culture has no settlement guards.</b> Crashes when entering a lord's hall or dungeon. The custom culture's guard troops were put in sandbox spgenericcharacters.xml instead of the mod's own character XML. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "TournamentMatch.AddParticipant" ],
+    "Priority": 90,
+    "Reason": "<b>Tournament could not find local troops.</b> Realistic Battle Mod tournaments use troops of the settlement's culture and expect every tier (0-6) to exist; the culture's troop tree is incomplete. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "TournamentFightMissionController.PrepareForMatch" ],
+    "Priority": 90,
+    "Reason": "<b>Bad tournament team template.</b> A culture's <code>tournament_team_templates_one_participant</code> contains an invalid template. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "KeyNotFoundException", "GetInfestedHideoutCount" ],
+    "Priority": 90,
+    "Reason": "<b>A bandit faction has no hideout.</b> A bandit faction is defined but there is no hideout for it on the map. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "GangLeaderNeedsToOffloadStolenGoodsIssueBehavior" ],
+    "Priority": 90,
+    "Reason": "<b>Gang leader quest check failed.</b> Related to the \"notable wants daughter found\" quest spawning a gang leader in a village. Considered a native bug; a mod has to skip GangLeader notables in this issue check. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "GetEncounterTargetPoint" ],
+    "Priority": 90,
+    "Reason": "<b>Known crash with the Complex Characters mod.</b> Try again without Complex Characters (<a href=\"https://www.nexusmods.com/mountandblade2bannerlord/mods/7565\">https://www.nexusmods.com/mountandblade2bannerlord/mods/7565</a>). <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "DistributeInitialItemsToTowns" ],
+    "Priority": 90,
+    "Reason": "<b>A village is too far from any town.</b> Move the town closer to the castle/village or raise the trade bound distance. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "UpdateFriendshipAndEnemies" ],
+    "Priority": 90,
+    "Reason": "<b>A lord has no proper clan/faction, or wrong load order.</b> A lord or hero has no valid clan/faction (rgl_log shows which), or a map mod is loaded after a mod that depends on it. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "TryToAssignTradeBoundForVillage" ],
+    "Priority": 90,
+    "Reason": "<b>The custom map scene does not match the settlements.</b> The game started with the vanilla Main_map but custom settlements.xml (e.g. the map xscene was lost because it was saved while the game was running). If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "NullReferenceException", "DefaultMapDistanceModel.GetDistance" ],
+    "Priority": 85,
+    "Reason": "<b>Map/settlement data problem.</b> Known causes: a settlement in a kingdom without FactionMidSettlement, a village without a bound castle, settlements not reachable on the navmesh, an outdated settlements_distance_cache.bin, two map mods loaded together, or a map mod loaded after a mod that uses it. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "AccessViolationException", "GetNavigationMeshCenterPosition" ],
+    "Priority": 90,
+    "Reason": "<b>Navmesh problem on the campaign map.</b> Known causes: a settlement not covered by the navmesh, a hole or broken face in the navmesh (inverted normals, concave quad, unconnected face), an outdated settlements distance cache (delete and regenerate it), or a party at coordinates 0,0 (e.g. deserter parties from Warlord/Deserters mods). If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "GetPathBetweenAIFaceIndicesWithRegionSwitchCost" ],
+    "Priority": 90,
+    "Reason": "<b>Port data mismatch.</b> settlements.xml defines port information that the map scene (scene.xscene) does not have. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "AddBlockadeVisuals" ],
+    "Priority": 90,
+    "Reason": "<b>Broken port entities on the campaign map.</b> The town_port, town_blockade_start or town_blockade_end entities in Main_map scene.xscene are set incorrectly. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "IndexOutOfRangeException", "DefaultMapWeatherModel" ],
+    "Priority": 90,
+    "Reason": "<b>Map weather data problem.</b> Crashes near the map edge. \"Use Dynamic Weather Effects\" is on without a flowmap, the map is not square, the flowmap is not 1024x1024, or the SnowAndRainTextureDefiner script is missing. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "TickSiegeMachineCircles" ],
+    "Priority": 90,
+    "Reason": "<b>Too many siege engines on the map.</b> The settlement has too many attacker ranged siege engine slots in the map scene; remove one in the editor. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "NullReferenceException", "MapScreen.OnInitialize" ],
+    "Priority": 70,
+    "Reason": "<b>Campaign map entity missing.</b> One known cause: the __empty_object entity with the CampaignMapSiegePrefabEntityCache script was deleted from the map scene. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "TargetInvocationException", "CreateScreen" ],
+    "Priority": 50,
+    "Reason": "<b>A screen failed to open.</b> One known cause: a settlement in settlements.xml is missing from the map scene (id mismatch). If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "GauntletMapEncyclopediaView.ExecuteLink" ],
+    "Priority": 90,
+    "Reason": "<b>Encyclopedia page refers to a deleted hero.</b> A lord's spouse (or other relative) was deleted but heroes.xml still references it. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "Clan.OnFortificationAdded" ],
+    "Priority": 90,
+    "Reason": "<b>Save does not match the map.</b> The save was made on a different map or mod version and contains settlements that no longer exist. Use a save made with the same mods, or start a new game. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "CalculateTownFoodChangeInternal" ],
+    "Priority": 85,
+    "Reason": "<b>Save does not match the map.</b> The save was made on a different map or mod version and contains settlements that no longer exist. Use a save made with the same mods, or start a new game. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "InitializeCraftingOrderOnLoad" ],
+    "Priority": 90,
+    "Reason": "<b>Save made with Realistic Battle Mod.</b> This save was made with Realistic Battle Mod (RBM) enabled and is being loaded without it. Enable RBM again. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "AiVisitSettlementBehavior", "same key" ],
+    "Priority": 90,
+    "Reason": "<b>Duplicate village id.</b> settlements.xml contains two &lt;Village&gt; components with the same id (the id of the Village element, not of the Settlement). If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "SiegeTowerSpawner.AssignParameters" ],
+    "Priority": 90,
+    "Reason": "<b>Broken siege tower spawner in a scene.</b> A siege_tower_5m_spawner entity has a name attribute. Remove the name and keep only <code>prefab=\"siege_tower_5m_spawner\"</code>. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "ArrangeDestructedMeshes" ],
+    "Priority": 90,
+    "Reason": "<b>Siege scene wall is missing its tag.</b> A siege engine cannot find the wall segment to attack because a wall entity lost its tag (e.g. right_wall). If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "DestructableComponent.OnInit" ],
+    "Priority": 90,
+    "Reason": "<b>Destructible object broken in some scene variants.</b> Known cause: a debris_holder entity with a season_mask; removing the season_mask fixes it. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "DivideByZeroException", "LordsHallFightMissionController" ],
+    "Priority": 90,
+    "Reason": "<b>Lord's hall scene lacks spawn points.</b> The hall scene probably has too few troop spawn points. If you are just playing: this is a bug in the mod that adds this content (custom cultures, lords, map, scenes...); update it or report the crash to its author with this report. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "NullReferenceException", "GauntletMovie.Load" ],
+    "Priority": 90,
+    "Reason": "<b>UI movie file missing.</b> A mod's UI (movie/prefab XML) file is missing, renamed or in the wrong folder. Reinstall the mod. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
+    "Keywords": [ "PopulateSubSystemSettings" ],
+    "Priority": 90,
+    "Reason": "<b>Broken ButterLib settings.</b> Delete the ButterLib folder in Documents\\Mount and Blade II Bannerlord\\Configs\\ModSettings and start the game again. <a href=\"https://docs.bannerlordmodding.lt/modding/crashes\">More details on BannerlordModding.LT</a>"
+  },
+  {
     "Keywords": [ "FileNotFoundException", "Could not load file or assembly" ],
     "Priority": 60,
     "Reason": "<b>A DLL a mod depends on is missing.</b> The name of the missing file is in the error message above. Usually it belongs to a dependency mod that is not installed, not enabled in the launcher, or loaded <i>after</i> the mod that needs it. Install/enable it and move it above that mod. If the missing DLL is part of the mod itself, reinstall the mod."

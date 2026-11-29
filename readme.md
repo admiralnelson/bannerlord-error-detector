@@ -17,3 +17,10 @@ Paths are in `Directory.Build.props` (override via env vars or a local `Director
 .\build.ps1 -Task Publish -ChangeNotes "..."       # upload to Steam Workshop item 2875478172 (Steam must be running)
 .\build.ps1 -Task All -ChangeNotes "..." -Yes      # build + install + publish, no prompt
 ```
+
+
+## Credits
+
+- Icons: [Modern XP icons](https://iconarchive.com/show/modern-xp-icons-by-dtafalonso.html) by Dtaf Alonso.
+- Russian localisation: sweddd (Nexus Mods).
+- Crash solutions in `solutions.json` partly based on the [BannerlordModding.LT crash list](https://docs.bannerlordmodding.lt/modding/crashes).
