@@ -49,24 +49,41 @@ Namespace Global.BetterExceptionWindow
                 DisableButterlibException()
             End If
         End Sub
+        ''' <summary>
+        ''' Fetches the latest solutions.json from the repo (master) so pushed definitions reach players on their next launch.
+        ''' The local file is only replaced when the download is a valid, non-empty JSON array, so a bad push or a
+        ''' truncated download never wipes the definitions the player already has.
+        ''' </summary>
         Private Sub DownloadExceptionDefinitions()
-            Dim client As New WebClient
             Dim url = DefinitionsDownloadUrl
-            Dim file = BewExceptionDefinitionsPath
-            ServicePointManager.Expect100Continue = True
-            ServicePointManager.SecurityProtocol =
-                SecurityProtocolType.Tls Or
-                SecurityProtocolType.Tls11 Or
-                SecurityProtocolType.Tls12 Or
-                SecurityProtocolType.Ssl3
-
+            Dim target = BewExceptionDefinitionsPath
             Task.Delay(1000 * 1).ContinueWith(
                 Sub()
                     Try
+                        ServicePointManager.SecurityProtocol = ServicePointManager.SecurityProtocol Or SecurityProtocolType.Tls12
                         Console.WriteLine("Updating exception definitions")
-                        client.DownloadFile(New Uri(url), file)
+                        Dim text As String
+                        Using client As New WebClient
+                            client.Encoding = System.Text.Encoding.UTF8
+                            client.Headers(HttpRequestHeader.CacheControl) = "no-cache"
+                            text = client.DownloadString(New Uri(url))
+                        End Using
+                        Dim entries = Newtonsoft.Json.Linq.JArray.Parse(text)
+                        If entries.Count = 0 Then Throw New InvalidDataException("downloaded definitions are empty")
+                        If File.Exists(target) AndAlso File.ReadAllText(target) = text Then
+                            Console.WriteLine("Exception definitions are up to date")
+                            Exit Sub
+                        End If
+                        Dim temp = target & ".download"
+                        File.WriteAllText(temp, text, New System.Text.UTF8Encoding(False))
+                        If File.Exists(target) Then
+                            File.Replace(temp, target, Nothing)
+                        Else
+                            File.Move(temp, target)
+                        End If
+                        Console.WriteLine("Exception definitions updated (" & entries.Count & " entries)")
                     Catch ex As Exception
-                        Console.WriteLine("Failed to update exception definitons due to this error " + ex.Message)
+                        Console.WriteLine("Failed to update exception definitions, keeping the local copy: " + ex.Message)
                     End Try
                 End Sub)
         End Sub
