@@ -72,6 +72,8 @@
   <string id="htmlXXrecorededLogFromTheGame" text="ゲームエンジンからログを記録しています(RGL)。取得時刻: (logtime)"/>
   <!-- harmony patch section -->
   <string id="htmlXXharmonyPatches" text="Harmonyパッチ"/>
+  <string id="htmlXXharmonyHidePatchesFrom" text="次のパッチを非表示:"/>
+  <string id="htmlXXharmonyButrStack" text="BUTR スタック（Harmony、ButterLib、UIExtenderEx、MCM）"/>
   <!-- troubleshoot section -->
   <string id="htmlXXtroubleshoot" text="トラブルシュート"/>
   <string id="htmlXXtroubleshootTip" text="以下のトラブルシュートを試せます。"/>
@@ -142,6 +144,7 @@
   <string id="javascriptXXpostfixes" text="ポストフィックス"/>
   <string id="javascriptXXfinalisers" text="ファイナライザ" />
   <string id="javascriptXXtranspilers" text="トランスパイラ"/>
+  <string id="javascriptXXharmonyPatchesHidden" text="件のパッチをフィルターで非表示" />
 
   <!--  function SavePage() { -->
   <string id="javascriptXXpageSavedAs" text="名前をつけて保存する"/>

@@ -78,6 +78,8 @@
 
 <!-- harmony patch section -->
 <string id="htmlXXharmonyPatches" text="Патчи Harmony"/>
+<string id="htmlXXharmonyHidePatchesFrom" text="Скрыть патчи от:"/>
+<string id="htmlXXharmonyButrStack" text="стека BUTR (Harmony, ButterLib, UIExtenderEx, MCM)"/>
 
 <!-- troubleshoot section -->
 <string id="htmlXXtroubleshoot" text="Диагностика"/>
@@ -156,6 +158,7 @@
 <string id="javascriptXXpostfixes" text="Постфиксы" />
 <string id="javascriptXXfinalisers" text="Финализаторы" />
 <string id="javascriptXXtranspilers" text="Транспиляторы" />
+<string id="javascriptXXharmonyPatchesHidden" text="патчей скрыто фильтром" />
 
 <!--  function SavePage() { -->
 <string id="javascriptXXpageSavedAs" text="Файл сохранен как" />

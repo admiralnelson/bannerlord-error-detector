@@ -78,6 +78,8 @@
    <string id="htmlXXrecorededLogFromTheGame" text="游戏引擎（RGL）记录的日志，记录时间：(logtime)"/>
    <!-- Harmony补丁部分 -->
    <string id="htmlXXharmonyPatches" text="Harmony补丁"/>
+   <string id="htmlXXharmonyHidePatchesFrom" text="隐藏以下来源的补丁："/>
+   <string id="htmlXXharmonyButrStack" text="BUTR 组件（Harmony、ButterLib、UIExtenderEx、MCM）"/>
    <!-- 故障排除部分 -->
    <string id="htmlXXtroubleshoot" text="故障排除"/>
    <string id="htmlXXtroubleshootTip" text="可尝试执行以下故障排除操作。"/>
@@ -148,6 +150,7 @@
    <string id="javascriptXXpostfixes" text="后缀（Postfixes）" />
    <string id="javascriptXXfinalisers" text="终结器（Finalisers）" />
    <string id="javascriptXXtranspilers" text="转译器（Transpilers）" />
+   <string id="javascriptXXharmonyPatchesHidden" text="个补丁已被过滤隐藏" />
 
    <!-- function SavePage() { -->
    <string id="javascriptXXpageSavedAs" text="另存为" />

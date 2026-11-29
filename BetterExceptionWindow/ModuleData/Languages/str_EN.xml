@@ -79,6 +79,8 @@
    <string id="htmlXXrecorededLogFromTheGame" text="Recorded logs from the game engine (RGL). Taken at (logtime)"/>
    <!-- harmony patch section -->
    <string id="htmlXXharmonyPatches" text="Harmony Patches"/>
+   <string id="htmlXXharmonyHidePatchesFrom" text="Hide patches from:"/>
+   <string id="htmlXXharmonyButrStack" text="BUTR stack (Harmony, ButterLib, UIExtenderEx, MCM)"/>
    <!-- troubleshoot section -->
    <string id="htmlXXtroubleshoot" text="Troubleshoot"/>
    <string id="htmlXXtroubleshootTip" text="You can try several troubleshoot options down below."/>
@@ -149,6 +151,7 @@
    <string id="javascriptXXpostfixes" text="Postfixes" />
    <string id="javascriptXXfinalisers" text="Finalisers" />
    <string id="javascriptXXtranspilers" text="Transpilers" />
+   <string id="javascriptXXharmonyPatchesHidden" text="patches hidden by filter" />
    <string id="javascriptXXfinalisers" text="Finalisers" />
    <string id="javascriptXXfinalisers" text="Finalisers" />
 

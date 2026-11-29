@@ -248,6 +248,14 @@
         </a>
     </h2>
     <div class='msg' id='harmony'>
+        <p id="harmony-filter">
+            {htmlXXharmonyHidePatchesFrom}
+            <input type="checkbox" id="harmonyHideBew" checked="checked" onclick="AnalyseHarmonyPatches()" />
+            <label for="harmonyHideBew">Better Exception Window</label>
+            <input type="checkbox" id="harmonyHideButr" checked="checked" onclick="AnalyseHarmonyPatches()" />
+            <label for="harmonyHideButr">{htmlXXharmonyButrStack}</label>
+            <span id="harmony-hidden-count"></span>
+        </p>
         <div id="harmony-container">
 
         </div>
@@ -996,11 +1004,59 @@
 
         }
 
+        // Patch owners that are infrastructure rather than "real" mods; hidden by default to keep the list short.
+        var BewHarmonyId = "org.calradia.admiralnelson.betterexceptionwindow";
+        var ButrAssemblyPrefixes = ["bannerlord.butterlib", "bannerlord.uiextenderex", "bannerlord.harmony",
+            "bannerlord.blse", "bannerlord.butrloader", "bannerlord.modulemanager", "mcmv5", "mcm."];
+
+        function GetPatchAssemblyName(patch) {
+            return (patch.PatchMethod && patch.PatchMethod.AssemblyName ? patch.PatchMethod.AssemblyName : "").toLowerCase();
+        }
+
+        function IsBewPatch(patch) {
+            var owner = (patch.owner || "").toLowerCase();
+            return owner == BewHarmonyId || GetPatchAssemblyName(patch).indexOf("betterexceptionwindow") == 0;
+        }
+
+        function IsButrPatch(patch) {
+            var assembly = GetPatchAssemblyName(patch);
+            var owner = (patch.owner || "").toLowerCase();
+            if (owner.indexOf("bannerlord.butterlib") == 0 || owner.indexOf("bannerlord.uiextenderex") == 0) return true;
+            for (var i = 0; i < ButrAssemblyPrefixes.length; i++) {
+                if (assembly.indexOf(ButrAssemblyPrefixes[i]) == 0) return true;
+            }
+            return false;
+        }
+
+        function FilterPatches(list, hideBew, hideButr) {
+            var result = [];
+            for (var i = 0; i < list.length; i++) {
+                if (hideBew && IsBewPatch(list[i])) continue;
+                if (hideButr && IsButrPatch(list[i])) continue;
+                result.push(list[i]);
+            }
+            return result;
+        }
+
         function AnalyseHarmonyPatches() {
             var jsonData = JSON.parse(document.getElementById("harmonyData").innerText)
+            var hideBew = document.getElementById("harmonyHideBew").checked;
+            var hideButr = document.getElementById("harmonyHideButr").checked;
+            document.getElementById("harmony-container").innerHTML = "";
+            var hidden = 0;
             for (var methodName in jsonData) {
-                DisplayHarmonyRerport(methodName, jsonData[methodName]);
+                var data = jsonData[methodName];
+                var filtered = {
+                    Prefixes: FilterPatches(data.Prefixes, hideBew, hideButr),
+                    Postfixes: FilterPatches(data.Postfixes, hideBew, hideButr),
+                    Finalisers: FilterPatches(data.Finalisers, hideBew, hideButr),
+                    Transpilers: FilterPatches(data.Transpilers, hideBew, hideButr)
+                };
+                hidden += (data.Prefixes.length + data.Postfixes.length + data.Finalisers.length + data.Transpilers.length) -
+                    (filtered.Prefixes.length + filtered.Postfixes.length + filtered.Finalisers.length + filtered.Transpilers.length);
+                DisplayHarmonyRerport(methodName, filtered);
             }
+            document.getElementById("harmony-hidden-count").innerText = hidden > 0 ? "(" + hidden + " {javascriptXXharmonyPatchesHidden})" : "";
         }
 
         function GeneratePatchesTable(data) {
