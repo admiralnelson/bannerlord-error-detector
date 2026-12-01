@@ -41,6 +41,7 @@ Public Module EmergencySave
                 MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveExists}A save with this name already exists. Choose a new name: the emergency save never overwrites an existing save.").ToString(), MsgBoxStyle.Critical)
                 Return False
             End If
+            Dim behaviorProblems = RefreshBehaviorData()
             Dim campaignSaveMetaData = TaleWorlds.CampaignSystem.Campaign.Current.SaveHandler.GetSaveMetaData()
 
             Dim getSaveMetaData = GetType(MBSaveLoad).GetMethod("GetSaveMetaData", BindingFlags.NonPublic Or BindingFlags.Static)
@@ -56,11 +57,50 @@ Public Module EmergencySave
                 MsgBox("error while saving! " & result.ToString() & vbCrLf & message, MsgBoxStyle.Critical)
                 Return False
             End If
+            If behaviorProblems.Count > 0 Then
+                MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveBehaviorsFailed}The game was saved, but the data of these campaign behaviors could not be saved (they will start fresh when this save is loaded). The mod that owns them is a likely cause of the crash:").ToString() &
+                       vbCrLf & vbCrLf & String.Join(vbCrLf, behaviorProblems), MsgBoxStyle.Exclamation)
+            End If
             Return True
         Catch ex As Exception
             MsgBox("error while saving! " + vbCrLf + ex.Message, MsgBoxStyle.Critical)
             Return False
         End Try
+    End Function
+
+    ''' <summary>
+    ''' Does what CampaignBehaviorManager.OnBeforeSave does before a normal save: clear the behavior data store and
+    ''' let every behavior write its data again (SyncData). The store is emptied right after a game is loaded, so
+    ''' without this an emergency save has no behavior data at all (or stale data from the last normal save).
+    ''' Unlike the game, one failing behavior does not stop the others. The whole OnBeforeSave event is not fired:
+    ''' its other listeners are mod code too.
+    ''' Returns one line per behavior that failed, or the reason the refresh could not run.
+    ''' </summary>
+    Private Function RefreshBehaviorData() As List(Of String)
+        Dim problems As New List(Of String)
+        Try
+            Dim manager = TaleWorlds.CampaignSystem.Campaign.Current.CampaignBehaviorManager
+            Dim behaviors = TryCast(HarmonyLib.AccessTools.Field(manager.GetType(), "_campaignBehaviors")?.GetValue(manager), IEnumerable(Of TaleWorlds.CampaignSystem.CampaignBehaviorBase))
+            Dim store = HarmonyLib.AccessTools.Field(manager.GetType(), "_campaignBehaviorDataStore")?.GetValue(manager)
+            Dim clear = If(store Is Nothing, Nothing, HarmonyLib.AccessTools.Method(store.GetType(), "ClearBehaviorData"))
+            Dim saveOne = If(store Is Nothing, Nothing, HarmonyLib.AccessTools.Method(store.GetType(), "SaveBehaviorData"))
+            If behaviors Is Nothing OrElse clear Is Nothing OrElse saveOne Is Nothing Then
+                problems.Add("(behavior data store not found in this game version: behavior data may be missing or stale)")
+                Return problems
+            End If
+            clear.Invoke(store, Nothing)
+            For Each behavior In behaviors.ToList()
+                Try
+                    saveOne.Invoke(store, {behavior})
+                Catch ex As Exception
+                    Dim cause = If(TryCast(ex, TargetInvocationException)?.InnerException, ex)
+                    problems.Add(behavior.StringId & " (" & behavior.GetType().Assembly.GetName().Name & "): " & cause.GetType().Name & ": " & cause.Message)
+                End Try
+            Next
+        Catch ex As Exception
+            problems.Add("(could not refresh behavior data: " & ex.Message & ")")
+        End Try
+        Return problems
     End Function
 
     ''' <summary>

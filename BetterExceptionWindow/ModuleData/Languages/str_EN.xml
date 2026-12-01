@@ -45,6 +45,7 @@
    <!-- EmergencySave.vb -->
    <string id="BewEmergencySaveBadName" text="This name cannot be used as a file name."/>
    <string id="BewEmergencySaveExists" text="A save with this name already exists. Choose a new name: the emergency save never overwrites an existing save."/>
+   <string id="BewEmergencySaveBehaviorsFailed" text="The game was saved, but the data of these campaign behaviors could not be saved (they will start fresh when this save is loaded). The mod that owns them is a likely cause of the crash:"/>
 
 
    <!-- html localisation -->
