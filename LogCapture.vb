@@ -1,4 +1,5 @@
 ﻿Imports System.Collections.Concurrent
+Imports System.ComponentModel
 Imports System.IO
 Imports System.Runtime.CompilerServices
 Imports System.Runtime.InteropServices
@@ -266,7 +267,7 @@ Friend Module EngineLogHook
     Private Sub WriteSlot(slot As IntPtr, value As IntPtr)
         Dim oldProtect As UInteger
         If Not VirtualProtect(slot, CType(IntPtr.Size, UIntPtr), PAGE_READWRITE, oldProtect) Then
-            Throw New System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error())
+            Throw New Win32Exception(Marshal.GetLastWin32Error())
         End If
         Marshal.WriteIntPtr(slot, value) ' aligned 8-byte store: atomic on x64, so engine threads see old or new, never torn
         VirtualProtect(slot, CType(IntPtr.Size, UIntPtr), oldProtect, oldProtect)
