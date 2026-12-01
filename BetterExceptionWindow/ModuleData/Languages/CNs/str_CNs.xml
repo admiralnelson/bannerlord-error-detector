@@ -221,7 +221,6 @@
    <string id="javascriptXXcannotIgnoreMemoryCorruption" text="此错误不可用：游戏引擎访问了无效内存，内存可能已经损坏。你仍然可以尝试继续一次，但此错误不会被静默隐藏。"/>
    <string id="javascriptXXcannotContinueThisError" text="此错误不可用：游戏无法安全地跳过它继续运行。"/>
    <string id="javascriptXXsuppressConfirm" text="在重启游戏之前，此错误将被静默忽略。\n出错的游戏逻辑会在后台持续失败，而在战役地图上，错误发生前已执行的部分可能会被一次又一次地重复应用。\n通常暂停战役更安全。仍要忽略吗？"/>
-   <!-- added in BEW v10 -->
    <string id="htmlXXimpact" text="影响"/>
    <string id="BewContextImpact" text="可能的影响"/>
    <string id="BewContextCulprit" text="抛出错误的模组"/>
@@ -245,6 +244,7 @@
    <string id="BewImpactUnknown" text="未知。"/>
    <string id="RecordBreadcrumbs" text="记录最近的战役和战斗事件"/>
    <string id="RecordBreadcrumbsHint" text="保留最近的战役事件、战役行动、战斗事件和玩家操作的简短列表，并显示在错误报告中，用来说明涉及了哪些对象。关闭后会立即停止记录；要完全移除其钩子，请重启游戏。"/>
+   <string id="BewContextCulpritTranspiler" text="可能是 {MODS}：调用栈中只有游戏代码，但抛出错误的游戏方法被这个 transpiler 改写过"/>
 
  </strings>
 </base>

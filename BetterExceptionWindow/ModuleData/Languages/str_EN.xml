@@ -247,6 +247,8 @@
    <!-- function CloseProgram() {  and function AttemptToContinue() { -->
    <string id="javascriptXXsuppressConfirm" text="This error will be ignored silently until you restart the game.\nThe failing game logic keeps failing in the background, and on the campaign map the part that ran before the error may be applied again and again.\nPausing the campaign is usually safer. Ignore it anyway?" />
    <string id="javascriptXXdiscardReport" text="You have attached screenshot or save game.\nDo you want to discard them?" />
+   <!-- added in BEW v10 -->
+   <string id="BewContextCulpritTranspiler" text="possibly {MODS}: only game code is on the stack, but the game method that threw was rewritten by this transpiler"/>
 
  </strings>
 </base>

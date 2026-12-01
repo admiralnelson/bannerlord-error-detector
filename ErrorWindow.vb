@@ -120,7 +120,9 @@ Public Class ErrorWindow
         addRow(New TextObject("{=BewContextImpact}Likely impact").ToString(), enc(ImpactText(context.Impact)))
         addRow(New TextObject("{=BewContextCulprit}Module that threw").ToString(),
                If(context.CulpritModule = "",
-                  enc(New TextObject("{=BewContextCulpritNone}not found (only game code on the stack)").ToString()),
+                  If(context.PossibleCulprit = "",
+                     enc(New TextObject("{=BewContextCulpritNone}not found (only game code on the stack)").ToString()),
+                     "<b>" & enc(New TextObject("{=BewContextCulpritTranspiler}possibly {MODS}: only game code is on the stack, but the game method that threw was rewritten by this transpiler").SetTextVariable("MODS", context.PossibleCulprit).ToString()) & "</b>"),
                   "<b>" & enc(context.CulpritModule) & "</b>" &
                   If(context.CulpritAssembly <> context.CulpritModule, " (" & enc(context.CulpritAssembly) & ".dll)", "")))
         If context.InterruptedAction <> "" Then

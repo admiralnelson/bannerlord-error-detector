@@ -214,7 +214,6 @@
   <string id="javascriptXXcannotIgnoreMemoryCorruption" text="このエラーには使用できません: ゲームエンジンが無効なメモリにアクセスしたため、メモリがすでに破損している可能性があります。一度だけ続行を試すことはできますが、このエラーを表示せずに隠すことはできません。"/>
   <string id="javascriptXXcannotContinueThisError" text="このエラーには使用できません: このエラーを無視して安全に続行することはできません。"/>
   <string id="javascriptXXsuppressConfirm" text="このエラーは、ゲームを再起動するまで表示されずに無視されます。\n失敗しているゲーム処理はバックグラウンドで失敗し続け、キャンペーンマップではエラーの前に実行された部分が何度も繰り返し適用される可能性があります。\n通常はキャンペーンを一時停止する方が安全です。それでも無視しますか?"/>
-  <!-- added in BEW v10 -->
   <string id="htmlXXimpact" text="影響"/>
   <string id="BewContextImpact" text="想定される影響"/>
   <string id="BewContextCulprit" text="エラーを投げたモジュール"/>
@@ -239,6 +238,7 @@
   <string id="FeedbackButton" text="フィードバックを送る"/>
   <string id="RecordBreadcrumbs" text="最近のキャンペーンと戦闘のイベントを記録"/>
   <string id="RecordBreadcrumbsHint" text="直近のキャンペーンイベント、キャンペーンアクション、戦闘イベント、プレイヤーの行動を短いリストとして保持し、どのオブジェクトが関係していたかをエラーレポートに表示します。オフにすると記録はすぐに止まります。フックを完全に取り除くにはゲームを再起動してください。"/>
+  <string id="BewContextCulpritTranspiler" text="{MODS} の可能性があります：スタックにはゲームのコードしかありませんが、エラーを投げたゲームメソッドはこの transpiler によって書き換えられています"/>
 
  </strings>
 </base>
