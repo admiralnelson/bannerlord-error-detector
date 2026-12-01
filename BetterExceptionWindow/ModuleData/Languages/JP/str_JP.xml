@@ -30,7 +30,7 @@
   <string id="AboutButton" text="このプログラムについて"/>
   <string id="AboutHint" text="このプログラムについてです。"/>
   <string id="FeedbackLabel" text="匿名のフィードバックを送信"/>
-  <string id="FeedBackButton" text="フィードバックを送る"/>
+  <string id="FeedbackButton" text="フィードバックを送る"/>
   <string id="FeedbackHint" text="オンラインサーベイのフォームから、Better Exception Window の現状に関してあなたの意見やフィードバックを提出します。記入は1分未満で終わります。"/>
 
   <!-- ErrorWindow.vb -->
