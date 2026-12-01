@@ -5,6 +5,7 @@ Imports System.Security.Cryptography
 Imports System.Xml
 Imports Microsoft.VisualBasic.FileIO
 Imports Newtonsoft.Json
+Imports Newtonsoft.Json.Linq
 Imports TaleWorlds.Core
 Imports TaleWorlds.Library
 Imports System.Runtime.CompilerServices
@@ -40,11 +41,11 @@ Public Module Util
     Public Sub ReadConfig()
         Try
             Dim data = File.ReadAllText(BewConfigPath)
-            Dim configData = Newtonsoft.Json.Linq.JObject.Parse(data)
+            Dim configData = JObject.Parse(data)
             ' Missing keys keep their default instead of silently becoming False.
             Dim readBool = Function(key As String, current As Boolean) As Boolean
                                Dim token = configData(key)
-                               If token Is Nothing OrElse token.Type <> Newtonsoft.Json.Linq.JTokenType.Boolean Then Return current
+                               If token Is Nothing OrElse token.Type <> JTokenType.Boolean Then Return current
                                Return CBool(token)
                            End Function
             AllowInDebugger = readBool("AllowInDebugger", AllowInDebugger)
@@ -181,7 +182,7 @@ Public Module Util
                                 Optional okMessage As String = "Accept",
                                 Optional cancelMessage As String = "Cancel")
         If callbackOk Is Nothing Then
-            InformationManager.ShowInquiry(New TaleWorlds.Library.InquiryData(
+            InformationManager.ShowInquiry(New InquiryData(
                                            title,
                                            message,
                                            True, False,
@@ -196,7 +197,7 @@ Public Module Util
         End If
         If callbackOk IsNot Nothing And
            callbackCancel Is Nothing Then
-            InformationManager.ShowInquiry(New TaleWorlds.Library.InquiryData(
+            InformationManager.ShowInquiry(New InquiryData(
                                            title,
                                            message,
                                            True, False,
@@ -209,7 +210,7 @@ Public Module Util
                                            End Sub))
             Exit Sub
         End If
-        InformationManager.ShowInquiry(New TaleWorlds.Library.InquiryData(
+        InformationManager.ShowInquiry(New InquiryData(
                                            title,
                                            message,
                                            True, True,
