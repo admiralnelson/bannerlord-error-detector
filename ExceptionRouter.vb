@@ -72,11 +72,32 @@ Public Module ExceptionRouter
     ''' it often contains object names or ids that change between repeats).
     ''' </summary>
     Public Function GetExceptionHash(ex As Exception) As String
+        ex = Unwrap(ex)
         Dim frames = If(ex.StackTrace, "").Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries) _
                                          .Select(Function(f) f.Trim()) _
                                          .Select(Function(f) If(f.Contains(" in "), f.Substring(0, f.IndexOf(" in ")), f)) _
                                          .Take(HashFrames)
         Return ex.GetType().FullName & "|" & String.Join("|", frames)
+    End Function
+
+    ''' <summary>
+    ''' The real exception inside reflection and task wrappers. Their own stack only shows the invoke machinery,
+    ''' so two different errors raised through the same reflective call would otherwise look identical.
+    ''' </summary>
+    Private Function Unwrap(ex As Exception) As Exception
+        While True
+            If TypeOf ex Is TargetInvocationException AndAlso ex.InnerException IsNot Nothing Then
+                ex = ex.InnerException
+                Continue While
+            End If
+            Dim aggregate = TryCast(ex, AggregateException)
+            If aggregate IsNot Nothing AndAlso aggregate.InnerExceptions.Count = 1 Then
+                ex = aggregate.InnerExceptions(0)
+                Continue While
+            End If
+            Return ex
+        End While
+        Return ex
     End Function
 
     ''' <summary>
