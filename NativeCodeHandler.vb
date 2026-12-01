@@ -65,8 +65,8 @@ Public Class NativeCodeHandler
         ' Capture a snapshot of the current call stack
         Dim traceString = ""
         Dim trace As New StackTrace(True)
-        For Each frame As StackFrame In trace.GetFrames()
-            traceString = traceString & frame.GetMethod().Name & vbNewLine
+        For Each frame As StackFrame In If(trace.GetFrames(), {})
+            traceString = traceString & If(frame.GetMethod()?.Name, "?") & vbNewLine ' no method for some generated frames
         Next
         If ShowHardCrashPrompt Then
             Dim result As MsgBoxResult = MsgBox("A critical has occurred from the game engine. Do you want to retry?" & vbNewLine &
