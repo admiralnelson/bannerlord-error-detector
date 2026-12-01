@@ -55,7 +55,9 @@ Public Module Breadcrumbs
     Private ReadOnly NoisyEvents As New HashSet(Of String) From {
         "OnPartyVisibilityChanged", "OnPartySizeChanged", "OnPlayerBodyPropertiesChanged",
         "OnMobilePartyNavigationStateChanged", "OnMobilePartyRaftStateChanged", "OnClanInfluenceChanged",
-        "OnHeroOrPartyTradedGold", "OnItemProduced", "OnItemConsumed", "OnCheckForIssue", "OnCaravanTransactionCompleted"}
+        "OnHeroOrPartyTradedGold", "OnItemProduced", "OnItemConsumed", "OnCheckForIssue", "OnCaravanTransactionCompleted",
+        "OnPartyConsumedFood", "OnBeforeSettlementEntered", "OnAfterSettlementEntered", "OnTroopRecruited", "OnHeroGetsBusy",
+        "OnMercenaryNumberChangedInTown", "OnMapInteractableCreated", "OnHeroTeleportationRequested"}
     Private ReadOnly NoisyActions As New HashSet(Of String) From {
         "GiveGoldAction", "ChangeClanInfluenceAction", "GainKingdomInfluenceAction", "GainRenownAction",
         "ChangeRelationAction", "ChangeCrimeRatingAction", "IncreaseSettlementHealthAction", "SellItemsAction"}
