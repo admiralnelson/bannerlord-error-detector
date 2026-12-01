@@ -3,6 +3,7 @@ Imports System.Reflection
 Imports HarmonyLib
 Imports TaleWorlds.CampaignSystem
 Imports TaleWorlds.CampaignSystem.Party
+Imports TaleWorlds.MountAndBlade
 Imports TaleWorlds.ObjectSystem
 
 ''' <summary>
@@ -41,6 +42,19 @@ Public Module Breadcrumbs
         "GiveGoldAction", "ChangeClanInfluenceAction", "GainKingdomInfluenceAction", "GainRenownAction",
         "ChangeRelationAction", "ChangeCrimeRatingAction", "IncreaseSettlementHealthAction"}
 
+    ''' <summary>
+    ''' Discrete mission events: mode and state changes, deployment, retreat/surrender/end, behaviours added or removed
+    ''' mid-battle (mods often add their systems this way), objects used or destroyed, agent interactions, formation
+    ''' captains, agents removed/fleeing/panicking (bursts are folded). Per-hit, per-missile and per-tick calls are not
+    ''' recorded.
+    ''' </summary>
+    Private ReadOnly MissionEvents As New HashSet(Of String) From {
+        "SetMissionMode", "OnSceneCreated", "OnMissionStateActivate", "OnMissionStateDeactivate", "OnMissionStateFinalize",
+        "OnDeploymentPlanMade", "OnDeploymentFinished", "OnAfterDeploymentFinished", "OnInitialSpawnCompleted",
+        "RetreatMission", "SurrenderMission", "OnEndMissionRequest", "EndMission", "OnEndMissionResult",
+        "AddMissionBehavior", "RemoveMissionBehavior", "OnObjectDisabled", "OnObjectUsed", "OnObjectStoppedBeingUsed",
+        "OnAgentInteraction", "OnFormationCaptainChanged", "OnAgentRemoved", "OnAgentFleeing", "OnAgentPanicked"}
+
     ''' <summary>Patches the recorded methods. Called once from Patches.InitPatch.</summary>
     Public Sub Install(harmony As Harmony)
         If Not RecordBreadcrumbs Then Exit Sub
@@ -69,6 +83,10 @@ Public Module Breadcrumbs
             If Not isTick AndAlso Not name.StartsWith("On") Then Continue For
             If NoisyEvents.Contains(name) Then Continue For
             Yield New KeyValuePair(Of MethodBase, String)(method, "Event " & name)
+        Next
+        For Each method In GetType(Mission).GetMethods(BindingFlags.Public Or BindingFlags.NonPublic Or BindingFlags.Instance Or BindingFlags.DeclaredOnly)
+            If Not MissionEvents.Contains(method.Name) OrElse method.IsGenericMethodDefinition Then Continue For
+            Yield New KeyValuePair(Of MethodBase, String)(method, "Mission " & method.Name)
         Next
         Dim actionsAssembly = GetType(CampaignEventDispatcher).Assembly
         For Each type In actionsAssembly.GetTypes()
@@ -146,6 +164,11 @@ Public Module Breadcrumbs
             If obj IsNot Nothing Then Return obj.StringId
             Dim party = TryCast(arg, PartyBase)
             If party IsNot Nothing Then Return If(party.MobileParty?.StringId, party.Settlement?.StringId, "party")
+            Dim agent = TryCast(arg, Agent)
+            If agent IsNot Nothing Then Return If(agent.IsMainAgent, "player", "agent " & If(agent.Character?.StringId, agent.Index.ToString()))
+            Dim formation = TryCast(arg, Formation)
+            If formation IsNot Nothing Then Return "formation " & formation.FormationIndex.ToString()
+            If TypeOf arg Is MissionBehavior OrElse TypeOf arg Is UsableMissionObject Then Return arg.GetType().Name
             If TypeOf arg Is String Then Return """" & Shorten(CStr(arg)) & """"
             If arg.GetType().IsPrimitive OrElse arg.GetType().IsEnum Then Return arg.ToString()
             Return arg.GetType().Name
