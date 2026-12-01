@@ -135,6 +135,14 @@ Public Class ErrorWindow
         If context.IsSaving Then state &= ", saving"
         If Not context.OnMainThread Then state &= ", worker thread"
         addRow(New TextObject("{=BewContextState}Game state").ToString(), "<code>" & enc(state) & "</code>")
+        If context.RecentEvents.Count > 0 Then
+            Dim list As New StringBuilder("<ol style='margin:0; padding-left:20px'>")
+            For Each crumb In context.RecentEvents.Take(15)
+                list.Append("<li><code>").Append(enc(crumb)).Append("</code></li>")
+            Next
+            list.Append("</ol>")
+            addRow(New TextObject("{=BewContextRecentEvents}Last campaign events (newest first)").ToString(), list.ToString())
+        End If
 
         Return "<table style='border:none'>" & rows.ToString() & "</table>"
     End Function

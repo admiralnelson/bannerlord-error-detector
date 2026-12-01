@@ -47,6 +47,7 @@
    <string id="BewContextAction" text="Interrupted campaign action"/>
    <string id="BewContextEvent" text="Interrupted campaign event"/>
    <string id="BewContextState" text="Game state"/>
+   <string id="BewContextRecentEvents" text="Last campaign events (newest first)"/>
    <string id="BewImpactUserInterface" text="Interface only: the campaign world is probably untouched."/>
    <string id="BewImpactWorldChange" text="A campaign action or event was interrupted: the world may be half-changed. Continuing and saving can keep that broken state."/>
    <string id="BewImpactMission" text="Battle or mission: the campaign side of the battle may be affected."/>

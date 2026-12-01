@@ -53,6 +53,8 @@ Public Class ExceptionContext
     Public Property InterruptedAction As String = ""
     ''' <summary>Innermost campaign event dispatch on the stack, e.g. "CampaignEventDispatcher.OnHeroKilled", or "".</summary>
     Public Property InterruptedEvent As String = ""
+    ''' <summary>The last recorded campaign events and actions, newest first (see Breadcrumbs).</summary>
+    Public Property RecentEvents As New List(Of String)
 
     Private Shared mainThreadId As Integer = -1
 
@@ -107,6 +109,10 @@ Public Class ExceptionContext
         End Try
         Try
             Classify(context, ChainFrames(ex))
+        Catch
+        End Try
+        Try
+            context.RecentEvents = Breadcrumbs.Snapshot()
         Catch
         End Try
         Return context
@@ -260,6 +266,14 @@ Public Class ExceptionContext
         Catch
         End Try
         Console.WriteLine(line)
+        For Each crumb In RecentEvents.Take(10)
+            Dim crumbLine = "BetterExceptionWindow:   breadcrumb " & crumb
+            Try
+                Debug.Print(crumbLine)
+            Catch
+            End Try
+            Console.WriteLine(crumbLine)
+        Next
     End Sub
 
     Private Shared Function YesNo(value As Boolean) As String
