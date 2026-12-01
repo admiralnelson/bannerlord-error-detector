@@ -47,7 +47,7 @@
   <!-- header section -->
   <string id="htmlXXheader1" text="バナーロードの実行中に問題が発生したため、プログラムを終了する必要があります。ご迷惑をおかけします。"/>
   <string id="htmlXXheader2" text="作業中の内容は失われます。"/>
-  <string id="htmlXXheader3" text="クリックして続行すると、プログラムはこのエラーを無視してゲームを続行します。この操作には、進行中のゲームの状態が崩壊するおそれがあります。"/>
+  <string id="htmlXXheader3" text="「ゲームの続行を試す」は、このエラーを一度だけ無視してゲームを続行しますが、ゲームの状態が壊れるおそれがあります。このセッション中ずっと無視する場合や、先にキャンペーンを一時停止する場合は、&lt;a href=&quot;#ignore-error&quot; onclick=&quot;GoToTroubleshootOption(&apos;ignore-error&apos;)&quot;&gt;トラブルシュートのオプション&lt;/a&gt;を使用してください。"/>
   <string id="htmlXXheader5" text='この問題が引き続き発生する場合は、解決のために、エラー報告を保存しmodの作者に送るか、&lt;a href="#troubleshoot" onclick="OpenTroubleshootSection()"&gt;トラブルシュート&lt;/a&gt;の実施を検討してください。'/>
   <string id="htmlXXheader6" text="BetterExceptionWindowフォルダーにある &lt;a href='#' onclick='window.external.OpenConfig()'&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt;を編集することで、Better Exception Windowの挙動を制御できます。"/>
   <string id="htmlXXreasons" text="原因"/>
@@ -190,6 +190,31 @@
 
   <!-- function CloseProgram() {  and function AttemptToContinue() { -->
   <string id="javascriptXXdiscardReport" text="スクリーンショットまたはセーブデータが添付されています。{NEWLINE}破棄しますか?"/>
+  <!-- added in BEW v10 -->
+  <string id="StreamGameLog" text="ゲームエンジンのログをリアルタイムで取得"/>
+  <string id="StreamGameLogHint" text="クラッシュ後にログファイルを読み込む代わりに、ゲーム実行中にエンジンから直接 rgl_log を取得します。コンソールにもリアルタイムで表示されます。ゲームの再起動後に有効になります。"/>
+  <string id="CaptureVerboseLog" text="詳細なマネージドログを記録"/>
+  <string id="CaptureVerboseLogHint" text="エンジンが rgl_log に書き込まないメッセージも含め、ゲームと mod のすべての Debug.Print をすべてのログレベルで記録します。エラー報告に追加されます。"/>
+  <string id="InstallDnspyHint" text="dnSpy（dnSpyEx）をインストールするか、最新版に更新します"/>
+  <string id="BewMemoryCorruptionWarning" text="警告: ゲームエンジンが無効なメモリを読み書きしました。メモリがすでに破損している可能性があり、続行するとあとでゲームがクラッシュしたり、キャンペーンが壊れたりするおそれがあります。続行した後は、正常なセーブデータに上書きしないでください。"/>
+  <string id="BewRepeatedException" text="このセッションで同じエラーが {COUNT} 回発生しています。もう一度続行しても同じエラーが発生する可能性が高く、繰り返すたびに失敗したゲーム処理の一部がもう一度適用される可能性があります。繰り返しを止めるには、トラブルシュートで&lt;a href=&apos;#pause-campaign&apos; onclick=&quot;GoToTroubleshootOption(&apos;pause-campaign&apos;)&quot;&gt;キャンペーンを一時停止するか、このエラーを無視&lt;/a&gt;してください。"/>
+  <string id="BewTaintedSaveLoaded" text="Better Exception Window: このセーブデータはエラーを無視した後に作成されたため、状態が壊れている可能性があります。既存のセーブデータを上書きする保存は、代わりに新しいスロットに保存されます。"/>
+  <string id="BewTaintedSaveRedirected" text="Better Exception Window: このキャンペーンはエラーの後に続行されたため、状態が壊れている可能性があります。以前のセーブデータを残すため、「{OLD}」を上書きせずに「{NEW}」として保存しました。"/>
+  <string id="BewEmergencySaveBadName" text="この名前はファイル名として使用できません。"/>
+  <string id="BewEmergencySaveExists" text="この名前のセーブデータはすでに存在します。新しい名前を選んでください。緊急セーブは既存のセーブデータを上書きしません。"/>
+  <string id="BewEmergencySaveUnreadable" text="セーブデータは書き込まれましたが、ヘッダーを読み戻せません。このセーブデータは信頼しないでください。"/>
+  <string id="BewEmergencySaveBehaviorsFailed" text="ゲームは保存されましたが、次のキャンペーンビヘイビアのデータを保存できませんでした（このセーブデータを読み込むと初期状態から始まります）。これらを所有する mod がクラッシュの原因である可能性が高いです:"/>
+  <string id="htmlXXstopTimeAndContinueButton" text="キャンペーンを一時停止して続行"/>
+  <string id="htmlXXsuppressAndContinueButton" text="このセッション中はこのエラーを無視"/>
+  <string id="htmlXXcontinueBlockedNative" text="「ゲームの続行を試す」は無効です: このエラーは、ポインタを返すゲームエンジンのコールバック内で発生しました。無視するとエンジンに null ポインタが渡され、あとで有用な報告なしにゲームがクラッシュします。"/>
+  <string id="htmlXXignoreError" text="このセッション中はこのエラーを無視します。&lt;br /&gt;このエラーを無視して続行し、ゲームを再起動するまで表示せずに隠します。失敗しているゲーム処理はバックグラウンドで失敗し続けます。"/>
+  <string id="htmlXXpauseCampaign" text="キャンペーンを一時停止して続行します。&lt;br /&gt;キャンペーンの時間を止めてから、このエラーを無視して続行します。毎時・毎日のキャンペーンイベントは、失敗しているものが成功するまで再実行されるため、キャンペーンを一時停止するとその効果が何度も繰り返し適用されるのを防げます。"/>
+  <string id="javascriptXXdnspyUpdateAvailable" text="新しいバージョンの dnSpy があります:"/>
+  <string id="javascriptXXupdateDnspy" text="dnSpy を更新"/>
+  <string id="javascriptXXpauseNotInMission" text="戦闘やミッション中は使用できません: そこではキャンペーンの時間が進みません。このエラーが毎フレーム発生するのを止めるには、代わりにこのセッション中は無視してください。"/>
+  <string id="javascriptXXcannotIgnoreMemoryCorruption" text="このエラーには使用できません: ゲームエンジンが無効なメモリにアクセスしたため、メモリがすでに破損している可能性があります。一度だけ続行を試すことはできますが、このエラーを表示せずに隠すことはできません。"/>
+  <string id="javascriptXXcannotContinueThisError" text="このエラーには使用できません: このエラーを無視して安全に続行することはできません。"/>
+  <string id="javascriptXXsuppressConfirm" text="このエラーは、ゲームを再起動するまで表示されずに無視されます。\n失敗しているゲーム処理はバックグラウンドで失敗し続け、キャンペーンマップではエラーの前に実行された部分が何度も繰り返し適用される可能性があります。\n通常はキャンペーンを一時停止する方が安全です。それでも無視しますか?"/>
 
  </strings>
 </base>
