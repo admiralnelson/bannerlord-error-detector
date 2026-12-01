@@ -10,6 +10,14 @@ Imports TaleWorlds.SaveSystem.Save
 ''' tick, which cannot run while the modal error window is open, so the save is written directly.
 ''' </summary>
 Public Module EmergencySave
+    ''' <summary>Metadata entry written into every emergency save. Value: "BEW &lt;version&gt;;&lt;exception&gt;".</summary>
+    Public Const MetaDataKey As String = "BEW.EmergencySave"
+
+    Private Function DescribeException(ex As Exception) As String
+        Dim text = "BEW " & GetVersionString() & ";"
+        If ex IsNot Nothing Then text &= ex.GetType().FullName & ": " & ex.Message
+        Return text.Replace(vbCr, " ").Replace(vbLf, " ")
+    End Function
     ''' <summary>A name that does not exist yet, e.g. BEW_emergency_20261201_143005.</summary>
     Public Function GetDefaultName() As String
         Dim baseName = "BEW_emergency_" & DateTime.Now.ToString("yyyyMMdd_HHmmss")
@@ -46,6 +54,7 @@ Public Module EmergencySave
 
             Dim getSaveMetaData = GetType(MBSaveLoad).GetMethod("GetSaveMetaData", BindingFlags.NonPublic Or BindingFlags.Static)
             Dim saveMetaData As MetaData = getSaveMetaData.Invoke(Nothing, {campaignSaveMetaData})
+            saveMetaData(MetaDataKey) = DescribeException(ErrorWindow.exceptionData)
 
             Dim saveDriverField = GetType(MBSaveLoad).GetField("_saveDriver", BindingFlags.NonPublic Or BindingFlags.Static)
             Dim saveDriver As ISaveDriver = CType(saveDriverField.GetValue(Nothing), ISaveDriver)
