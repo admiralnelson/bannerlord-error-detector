@@ -59,6 +59,8 @@ Public Class NativeCodeHandler
         If Marshal.ReadInt32(recordPtr) <> ACCESS_VIOLATION_CODE Then
             Return EXCEPTION_CONTINUE_SEARCH
         End If
+        ' EXCEPTION_RECORD.ExceptionAddress (offset 16 on x64): managed NREs fault in JIT code or the runtime.
+        If Not IsNativeFault(Marshal.ReadIntPtr(recordPtr, 16)) Then Return EXCEPTION_CONTINUE_SEARCH
         ' Capture a snapshot of the current call stack
         Dim traceString = ""
         Dim trace As New StackTrace(True)
@@ -87,6 +89,33 @@ Public Class NativeCodeHandler
         Else
             Return EXCEPTION_CONTINUE_SEARCH
         End If
+    End Function
+
+    Private Const GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS As UInteger = &H4UI
+    Private Const GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT As UInteger = &H2UI
+
+    <DllImport("kernel32.dll", SetLastError:=True)>
+    Private Shared Function GetModuleHandleExW(dwFlags As UInteger, lpModuleName As IntPtr, ByRef phModule As IntPtr) As <MarshalAs(UnmanagedType.Bool)> Boolean
+    End Function
+
+    <DllImport("kernel32.dll", CharSet:=CharSet.Unicode, SetLastError:=True)>
+    Private Shared Function GetModuleFileNameW(hModule As IntPtr, lpFilename As System.Text.StringBuilder, nSize As UInteger) As UInteger
+    End Function
+
+    ''' <summary>
+    ''' True when the faulting instruction is inside a native module (TaleWorlds.Native.dll, a driver, ...).
+    ''' False for JIT-compiled code (belongs to no module), the CLR itself and NGen images (*.ni.dll):
+    ''' those access violations are turned into managed NullReferenceExceptions by the runtime.
+    ''' </summary>
+    Private Shared Function IsNativeFault(address As IntPtr) As Boolean
+        Dim hModule As IntPtr
+        If Not GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS Or GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, address, hModule) Then
+            Return False
+        End If
+        Dim name As New System.Text.StringBuilder(260)
+        If GetModuleFileNameW(hModule, name, CUInt(name.Capacity)) = 0 Then Return True
+        Dim file = Path.GetFileName(name.ToString()).ToLowerInvariant()
+        Return Not (file = "clr.dll" OrElse file = "clrjit.dll" OrElse file.EndsWith(".ni.dll"))
     End Function
 
     Private Sub WriteGracefulHandlerIntoGameLauncher()
