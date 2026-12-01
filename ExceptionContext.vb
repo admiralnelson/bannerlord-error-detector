@@ -1,7 +1,10 @@
+Imports System.IO
+Imports System.Reflection
 Imports System.Threading
 Imports TaleWorlds.CampaignSystem
 Imports TaleWorlds.CampaignSystem.GameState
 Imports TaleWorlds.Core
+Imports TaleWorlds.ModuleManager
 Imports TaleWorlds.MountAndBlade
 Imports Debug = TaleWorlds.Library.Debug
 
@@ -20,6 +23,10 @@ Public Class ExceptionContext
     Public Property GameMenu As String = ""
     Public Property InPlayerEncounter As Boolean
     Public Property IsSaving As Boolean
+    ''' <summary>Id of the community module whose code threw (top non-game frame), or "" when none was found.</summary>
+    Public Property CulpritModule As String = ""
+    ''' <summary>Assembly of that frame.</summary>
+    Public Property CulpritAssembly As String = ""
 
     Private Shared mainThreadId As Integer = -1
 
@@ -52,7 +59,88 @@ Public Class ExceptionContext
             End If
         Catch
         End Try
+        Try
+            Dim frames = ChainFrames(ex)
+            For Each frame In frames
+                Dim asm = frame.GetMethod()?.DeclaringType?.Assembly
+                If asm Is Nothing OrElse IsFrameworkAssembly(asm) Then Continue For
+                Dim moduleId = ModuleIdOf(asm)
+                If moduleId = "" Then
+                    If asm.GetName().Name.StartsWith("TaleWorlds.") Then Continue For ' game assembly from bin\
+                ElseIf IsOfficialModule(moduleId) Then
+                    Continue For
+                End If
+                context.CulpritAssembly = asm.GetName().Name
+                context.CulpritModule = If(moduleId = "", context.CulpritAssembly, moduleId)
+                Exit For
+            Next
+        Catch
+        End Try
         Return context
+    End Function
+
+    ''' <summary>
+    ''' Frames of the whole exception chain: the innermost exception first (it is where the error really happened),
+    ''' each exception's frames from the throw point outwards.
+    ''' </summary>
+    Friend Shared Function ChainFrames(ex As Exception) As List(Of StackFrame)
+        Dim chain As New List(Of Exception)
+        Dim seen As New HashSet(Of Exception)
+        Dim current = ex
+        While current IsNot Nothing AndAlso seen.Add(current)
+            chain.Add(current)
+            current = current.InnerException
+        End While
+        chain.Reverse()
+        Dim frames As New List(Of StackFrame)
+        For Each item In chain
+            Dim itemFrames = New StackTrace(item, False).GetFrames()
+            If itemFrames IsNot Nothing Then frames.AddRange(itemFrames)
+        Next
+        Return frames
+    End Function
+
+    Private Shared Function IsFrameworkAssembly(asm As Assembly) As Boolean
+        If asm.IsDynamic Then Return True ' Harmony patch wrappers and other generated code
+        Dim name = asm.GetName().Name
+        Return name = "mscorlib" OrElse name = "netstandard" OrElse name.StartsWith("System") OrElse
+               name.StartsWith("Microsoft.") OrElse name = "0Harmony" OrElse name.StartsWith("MonoMod") OrElse
+               name.StartsWith("Mono.Cecil")
+    End Function
+
+    Private Shared ReadOnly moduleIds As New Dictionary(Of Assembly, String)
+
+    ''' <summary>Id of the module an assembly was loaded from (the nearest SubModule.xml above it), or "".</summary>
+    Private Shared Function ModuleIdOf(asm As Assembly) As String
+        SyncLock moduleIds
+            Dim cached As String = Nothing
+            If moduleIds.TryGetValue(asm, cached) Then Return cached
+            Dim id = ""
+            Try
+                Dim dir = Path.GetDirectoryName(asm.Location)
+                For level = 0 To 4
+                    If String.IsNullOrEmpty(dir) Then Exit For
+                    Dim manifest = Path.Combine(dir, "SubModule.xml")
+                    If File.Exists(manifest) Then
+                        id = If(XDocument.Load(manifest).Root?.Element("Id")?.Attribute("value")?.Value, "")
+                        Exit For
+                    End If
+                    dir = Path.GetDirectoryName(dir)
+                Next
+            Catch
+            End Try
+            moduleIds(asm) = id
+            Return id
+        End SyncLock
+    End Function
+
+    Private Shared Function IsOfficialModule(moduleId As String) As Boolean
+        Try
+            Dim info = ModuleHelper.GetModuleInfo(moduleId)
+            Return info IsNot Nothing AndAlso info.IsOfficial
+        Catch
+            Return False
+        End Try
     End Function
 
     ''' <summary>One line for rgl_log and stdout.</summary>
@@ -64,7 +152,8 @@ Public Class ExceptionContext
                " mission=" & YesNo(InMission) &
                " menu=" & If(GameMenu = "", "-", GameMenu) &
                " encounter=" & YesNo(InPlayerEncounter) &
-               " saving=" & YesNo(IsSaving)
+               " saving=" & YesNo(IsSaving) &
+               " culprit=" & If(CulpritModule = "", "-", CulpritModule & If(CulpritAssembly <> CulpritModule, " (" & CulpritAssembly & ")", ""))
     End Function
 
     Public Sub Log()
