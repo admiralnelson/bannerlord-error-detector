@@ -1,6 +1,9 @@
 Imports System.Reflection
+Imports System.Threading.Tasks
 Imports TaleWorlds.Core
+Imports TaleWorlds.Library
 Imports TaleWorlds.SaveSystem
+Imports TaleWorlds.SaveSystem.Save
 
 ''' <summary>
 ''' "Save the game" from the error window. The normal save pipeline (SaveHandler.SaveTick) runs on the campaign
@@ -46,10 +49,42 @@ Public Module EmergencySave
             Dim saveDriverField = GetType(MBSaveLoad).GetField("_saveDriver", BindingFlags.NonPublic Or BindingFlags.Static)
             Dim saveDriver As ISaveDriver = CType(saveDriverField.GetValue(Nothing), ISaveDriver)
 
-            Return SaveManager.Save(Game.Current, saveMetaData, filename, saveDriver).Successful = True
+            Dim output = SaveManager.Save(Game.Current, saveMetaData, filename, saveDriver)
+            Dim message As String = Nothing
+            Dim result = WaitForResult(output, message)
+            If result <> SaveResult.Success Then
+                MsgBox("error while saving! " & result.ToString() & vbCrLf & message, MsgBoxStyle.Critical)
+                Return False
+            End If
+            Return True
         Catch ex As Exception
             MsgBox("error while saving! " + vbCrLf + ex.Message, MsgBoxStyle.Critical)
             Return False
         End Try
+    End Function
+
+    ''' <summary>
+    ''' The default driver (AsyncFileSaveDriver) writes the file on a background task, and SaveOutput.Result reads
+    ''' Success until that task finishes. Block until the file is really written, so the player cannot quit while
+    ''' a half-written (truncated) save is on disk.
+    ''' </summary>
+    Private Function WaitForResult(output As SaveOutput, ByRef message As String) As SaveResult
+        Dim taskField = GetType(SaveOutput).GetField("_continuingTask", BindingFlags.NonPublic Or BindingFlags.Instance)
+        Dim task = If(taskField Is Nothing, Nothing, TryCast(taskField.GetValue(output), Task(Of SaveResultWithMessage)))
+        If task Is Nothing Then
+            ' Finished synchronously (or failed before writing).
+            If output.Errors IsNot Nothing Then message = String.Join(vbCrLf, output.Errors.Select(Function(e) e.Message))
+            Return output.Result
+        End If
+        If Not task.Wait(TimeSpan.FromMinutes(2)) Then
+            message = "The save file is still being written after 2 minutes. Do not trust it until the game has finished writing it."
+            Return SaveResult.GeneralFailure
+        End If
+        If task.IsFaulted Then
+            message = task.Exception?.GetBaseException()?.Message
+            Return SaveResult.GeneralFailure
+        End If
+        message = task.Result.Message
+        Return task.Result.SaveResult
     End Function
 End Module
