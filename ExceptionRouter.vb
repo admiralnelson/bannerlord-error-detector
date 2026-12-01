@@ -45,8 +45,11 @@ Public Module ExceptionRouter
                 Return Nothing
             End If
         End SyncLock
+        Dim context = ExceptionContext.Capture(ex, site)
+        context.Log()
         Dim window As New ErrorWindow
         ErrorWindow.exceptionData = ex
+        ErrorWindow.Context = context
         ErrorWindow.CanContinue = canContinue
         ErrorWindow.CanIgnoreForSession = canIgnoreForSession
         ErrorWindow.OccurrenceCount = count

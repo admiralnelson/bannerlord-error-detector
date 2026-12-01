@@ -23,6 +23,8 @@ Imports TaleWorlds.SaveSystem
 <ComVisibleAttribute(True)>
 Public Class ErrorWindow
     Public Shared exceptionData As Exception
+    ''' <summary>What the game was doing when <see cref="exceptionData"/> was caught.</summary>
+    Public Shared Context As ExceptionContext
     ''' <summary>False when swallowing this exception would hand native code a null pointer.</summary>
     Public Shared CanContinue As Boolean = True
     ''' <summary>How many times this same exception (type + top frames) was caught this session, including now.</summary>

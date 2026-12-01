@@ -114,6 +114,7 @@ Namespace Global.BetterExceptionWindow
         End Sub
 
         Protected Overrides Sub OnSubModuleLoad()
+            ExceptionContext.RegisterMainThread()
             ' BEW handles crashes itself; the watchdog would steal them and block debugger attach.
             DisableWatchdogAndReport()
             ReadConfig()
