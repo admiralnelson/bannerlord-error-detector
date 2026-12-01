@@ -42,6 +42,10 @@
    <string id="BewShowButterlib" text="&lt;a href=&apos;#&apos; onclick=&apos;window.external.ShowButterlibException()&apos;&gt;Click here&lt;/a&gt; to show Butterlib exception.&lt;br /&gt;&lt;br /&gt;"/>
    <string id="BewNoInnterException" text="No inner exception was thrown"/>
 
+   <!-- EmergencySave.vb -->
+   <string id="BewEmergencySaveBadName" text="This name cannot be used as a file name."/>
+   <string id="BewEmergencySaveExists" text="A save with this name already exists. Choose a new name: the emergency save never overwrites an existing save."/>
+
 
    <!-- html localisation -->
    <!-- title section -->

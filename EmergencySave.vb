@@ -13,6 +13,16 @@ Public Module EmergencySave
                 MsgBox("Unable to save as this is not a campaign!", MsgBoxStyle.Critical)
                 Return False
             End If
+            If String.IsNullOrWhiteSpace(filename) OrElse filename.IndexOfAny(IO.Path.GetInvalidFileNameChars()) >= 0 Then
+                MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveBadName}This name cannot be used as a file name.").ToString(), MsgBoxStyle.Critical)
+                Return False
+            End If
+            ' The file driver opens with FileMode.Create: an existing save would be replaced without a warning,
+            ' and a good save must never be overwritten by a snapshot of a broken session.
+            If MBSaveLoad.IsSaveGameFileExists(filename) Then
+                MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveExists}A save with this name already exists. Choose a new name: the emergency save never overwrites an existing save.").ToString(), MsgBoxStyle.Critical)
+                Return False
+            End If
             Dim campaignSaveMetaData = TaleWorlds.CampaignSystem.Campaign.Current.SaveHandler.GetSaveMetaData()
 
             Dim getSaveMetaData = GetType(MBSaveLoad).GetMethod("GetSaveMetaData", BindingFlags.NonPublic Or BindingFlags.Static)
