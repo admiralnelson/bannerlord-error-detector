@@ -38,6 +38,24 @@ Public Module SessionTaint
         Return lastHash & ";" & swallowedCount & ";" & culpritModule
     End Function
 
+    ''' <summary>Metadata entry written into saves made from a tainted campaign. Value: <see cref="Describe"/>.</summary>
+    Public Const MetaDataKey As String = "BEW.Tainted"
+
+    ''' <summary>
+    ''' MBSaveLoad.GetSaveMetaData builds the metadata of every save: normal saves, autosaves, quicksaves and BEW's
+    ''' emergency save. Later loads, BEW and save tools can then tell that the save may hold broken world state.
+    ''' </summary>
+    <HarmonyLib.HarmonyPatch(GetType(TaleWorlds.Core.MBSaveLoad), "GetSaveMetaData")>
+    Public Class SaveMetaDataPatch
+        Private Shared Sub Postfix(ByRef __result As TaleWorlds.SaveSystem.MetaData)
+            Try
+                If __result IsNot Nothing AndAlso IsTainted Then __result(MetaDataKey) = Describe()
+            Catch ex As Exception
+                Console.WriteLine("BetterExceptionWindow: could not write the taint marker: " & ex.Message)
+            End Try
+        End Sub
+    End Class
+
     Private Function ShortHash(text As String) As String
         Using md5 = System.Security.Cryptography.MD5.Create()
             Dim bytes = md5.ComputeHash(Encoding.UTF8.GetBytes(If(text, "")))
