@@ -24,6 +24,7 @@ Public Module Patches
         harmony_ = New Harmony("org.calradia.admiralnelson.betterexceptionwindow")
         Dim originalmethod = AccessTools.Method(GetType(Managed), "ApplicationTick")
         harmony_.PatchAll()
+        Breadcrumbs.Install(harmony_)
 
         If Not Debugger.IsAttached Then
             AddHandler Application.ThreadException, AddressOf AppDomain_UnhandledExceptionThr

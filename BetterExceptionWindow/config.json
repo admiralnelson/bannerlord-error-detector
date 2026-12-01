@@ -12,5 +12,6 @@
 	"CatchNative2Managed": true,
 	"ShowHardCrashPrompt": false,
 	"StreamGameLog": false,
-	"CaptureVerboseLog": false
+	"CaptureVerboseLog": false,
+	"RecordBreadcrumbs": true
 }

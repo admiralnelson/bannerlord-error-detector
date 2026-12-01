@@ -257,6 +257,7 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Breadcrumbs.vb" />
     <Compile Include="ConsoleWindow.vb" />
     <Compile Include="DnspyInstaller.vb" />
     <Compile Include="ErrorWindow.Designer.vb">

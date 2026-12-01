@@ -37,6 +37,8 @@ Public Module Util
     Public StreamGameLog As Boolean = False
     ''' <summary>Record every managed Debug.Print (all log levels, incl. ones the engine filters out).</summary>
     Public CaptureVerboseLog As Boolean = False
+    ''' <summary>Record the last campaign events and actions for error reports (see Breadcrumbs).</summary>
+    Public RecordBreadcrumbs As Boolean = True
 
     Public Sub ReadConfig()
         Try
@@ -64,6 +66,7 @@ Public Module Util
             ShowHardCrashPrompt = readBool("ShowHardCrashPrompt", ShowHardCrashPrompt)
             StreamGameLog = readBool("StreamGameLog", StreamGameLog)
             CaptureVerboseLog = readBool("CaptureVerboseLog", CaptureVerboseLog)
+            RecordBreadcrumbs = readBool("RecordBreadcrumbs", RecordBreadcrumbs)
         Catch ex As Exception
             Console.WriteLine("unable to read the config. It's ok")
         End Try
@@ -86,6 +89,7 @@ Public Module Util
             config.Add("ShowHardCrashPrompt", ShowHardCrashPrompt)
             config.Add("StreamGameLog", StreamGameLog)
             config.Add("CaptureVerboseLog", CaptureVerboseLog)
+            config.Add("RecordBreadcrumbs", RecordBreadcrumbs)
             File.WriteAllText(BewConfigPath, ToJson(config))
         Catch ex As Exception
             Console.WriteLine("cannot write config " & ex.Message)
