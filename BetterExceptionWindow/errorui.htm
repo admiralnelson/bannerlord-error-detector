@@ -810,7 +810,7 @@
         function saveEmergencyCampaign() {
             var result = confirm("{javascriptXXemergencySaveConfirm}");
             if (result) {
-                var filename = prompt("{javascriptXXemergencySaveAs}");
+                var filename = prompt("{javascriptXXemergencySaveAs}", window.external.GetEmergencySaveName());
                 if (!filename) {
                     alert("{javascriptXXemergencySaveInvalidName}");
                 }

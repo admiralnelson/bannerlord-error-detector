@@ -594,6 +594,9 @@ Public Class ErrorWindow
     Public Function IsCampaignRunning()
         Return TaleWorlds.CampaignSystem.Campaign.Current IsNot Nothing
     End Function
+    Public Function GetEmergencySaveName() As String
+        Return EmergencySave.GetDefaultName()
+    End Function
     Public Function ForceSave(filename As String)
         Return EmergencySave.Save(filename)
     End Function

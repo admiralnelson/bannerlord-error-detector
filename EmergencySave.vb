@@ -7,6 +7,21 @@ Imports TaleWorlds.SaveSystem
 ''' tick, which cannot run while the modal error window is open, so the save is written directly.
 ''' </summary>
 Public Module EmergencySave
+    ''' <summary>A name that does not exist yet, e.g. BEW_emergency_20261201_143005.</summary>
+    Public Function GetDefaultName() As String
+        Dim baseName = "BEW_emergency_" & DateTime.Now.ToString("yyyyMMdd_HHmmss")
+        Dim name = baseName
+        Dim i = 2
+        Try
+            While MBSaveLoad.IsSaveGameFileExists(name)
+                name = baseName & "_" & i
+                i += 1
+            End While
+        Catch
+        End Try
+        Return name
+    End Function
+
     Public Function Save(filename As String) As Boolean
         Try
             If Game.Current Is Nothing OrElse Game.Current.GameType Is Nothing Then
