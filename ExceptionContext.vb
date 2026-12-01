@@ -282,20 +282,25 @@ Public Class ExceptionContext
     End Function
 
     Public Sub Log()
-        Dim line = "BetterExceptionWindow: exception context: " & Describe()
+        WriteLog("BetterExceptionWindow: exception context: " & Describe())
+        If ThrowingListener <> "" Then
+            WriteLog("BetterExceptionWindow:   listener that threw: " & ThrowingListener &
+                     " (" & SkippedListeners.Count & " of " & ListenerCount & " listeners skipped)")
+            For Each listener In SkippedListeners
+                WriteLog("BetterExceptionWindow:   skipped listener " & listener)
+            Next
+        End If
+        For Each crumb In RecentEvents.Take(10)
+            WriteLog("BetterExceptionWindow:   breadcrumb " & crumb)
+        Next
+    End Sub
+
+    Private Shared Sub WriteLog(line As String)
         Try
             Debug.Print(line)
         Catch
         End Try
         Console.WriteLine(line)
-        For Each crumb In RecentEvents.Take(10)
-            Dim crumbLine = "BetterExceptionWindow:   breadcrumb " & crumb
-            Try
-                Debug.Print(crumbLine)
-            Catch
-            End Try
-            Console.WriteLine(crumbLine)
-        Next
     End Sub
 
     Private Shared Function YesNo(value As Boolean) As String

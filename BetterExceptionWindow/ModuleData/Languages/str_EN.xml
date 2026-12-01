@@ -49,6 +49,10 @@
    <string id="BewContextAction" text="Interrupted campaign action"/>
    <string id="BewContextEvent" text="Interrupted campaign event"/>
    <string id="BewContextState" text="Game state"/>
+   <string id="BewContextThrowingListener" text="Event listener that threw"/>
+   <string id="BewContextSkippedListeners" text="Skipped event listeners"/>
+   <string id="BewContextSkippedListenersNote" text="These listeners of the same event never ran, so their part of the game logic did not happen:"/>
+   <string id="BewContextNoSkippedListeners" text="none: it was the last listener of this event"/>
    <string id="BewContextRecentEvents" text="Last campaign events (newest first)"/>
    <string id="BewImpactUserInterface" text="Interface only: the campaign world is probably untouched."/>
    <string id="BewImpactWorldChange" text="A campaign action or event was interrupted: the world may be half-changed. Continuing and saving can keep that broken state."/>

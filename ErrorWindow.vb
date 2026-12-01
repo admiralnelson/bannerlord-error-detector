@@ -129,6 +129,23 @@ Public Class ErrorWindow
         If context.InterruptedEvent <> "" Then
             addRow(New TextObject("{=BewContextEvent}Interrupted campaign event").ToString(), "<code>" & enc(context.InterruptedEvent) & "</code>")
         End If
+        If context.ThrowingListener <> "" Then
+            addRow(New TextObject("{=BewContextThrowingListener}Event listener that threw").ToString(), "<code>" & enc(context.ThrowingListener) & "</code>")
+            Dim skipped As String
+            If context.SkippedListeners.Count = 0 Then
+                skipped = enc(New TextObject("{=BewContextNoSkippedListeners}none: it was the last listener of this event").ToString())
+            Else
+                Dim list As New StringBuilder(enc(New TextObject("{=BewContextSkippedListenersNote}These listeners of the same event never ran, so their part of the game logic did not happen:").ToString()))
+                list.Append("<ol style='margin:0; padding-left:20px'>")
+                For Each listener In context.SkippedListeners.Take(30)
+                    list.Append("<li><code>").Append(enc(listener)).Append("</code></li>")
+                Next
+                If context.SkippedListeners.Count > 30 Then list.Append("<li>... (").Append(context.SkippedListeners.Count - 30).Append(" more)</li>")
+                list.Append("</ol>")
+                skipped = list.ToString()
+            End If
+            addRow(New TextObject("{=BewContextSkippedListeners}Skipped event listeners").ToString(), skipped)
+        End If
         Dim state = If(context.GameState = "", "-", context.GameState)
         If context.GameMenu <> "" Then state &= ", menu " & context.GameMenu
         If context.InPlayerEncounter Then state &= ", encounter"
