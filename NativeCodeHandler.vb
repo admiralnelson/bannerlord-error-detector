@@ -6,6 +6,8 @@ Public Class NativeCodeHandler
     Private Declare Function AddVectoredExceptionHandler Lib "kernel32.dll" (ByVal First As UInteger, ByVal Handler As VectoredHandler) As IntPtr
     Private Declare Function RemoveVectoredExceptionHandler Lib "kernel32.dll" (ByVal Handler As IntPtr) As UInteger
     Private Const EXCEPTION_ACCESS_VIOLATION As UInteger = &HC0000005UI
+    ''' <summary>The same code as a signed DWORD, as Marshal.ReadInt32 returns it.</summary>
+    Private Const ACCESS_VIOLATION_CODE As Integer = &HC0000005
     ' A vectored handler may only return these two. (EXCEPTION_EXECUTE_HANDLER = 1 is for SEH filters;
     ' Windows treats anything but CONTINUE_EXECUTION as CONTINUE_SEARCH.)
     Private Const EXCEPTION_CONTINUE_SEARCH As Integer = 0
@@ -48,17 +50,19 @@ Public Class NativeCodeHandler
     End Sub
 
     Private Function BewVectoredHandler(ptrExceptionInfo As IntPtr) As Integer
-        Dim exceptionPointers = CType(Marshal.PtrToStructure(ptrExceptionInfo, GetType(EXCEPTION_POINTERS)), EXCEPTION_POINTERS)
-        Dim exceptionRecord = CType(Marshal.PtrToStructure(exceptionPointers.ExceptionRecord, GetType(EXCEPTION_RECORD)), EXCEPTION_RECORD)
-        Dim exceptionCode = exceptionRecord.ExceptionCode
-        If exceptionCode <> EXCEPTION_ACCESS_VIOLATION Then
+        ' This runs for every first-chance exception in the process, including each managed throw and each
+        ' managed NullReferenceException (the CLR raises those as access violations). Without the prompt there is
+        ' nothing to do, so return before touching anything.
+        If Not ShowHardCrashPrompt Then Return EXCEPTION_CONTINUE_SEARCH
+        ' EXCEPTION_POINTERS.ExceptionRecord -> EXCEPTION_RECORD.ExceptionCode, read without allocating.
+        Dim recordPtr = Marshal.ReadIntPtr(ptrExceptionInfo)
+        If Marshal.ReadInt32(recordPtr) <> ACCESS_VIOLATION_CODE Then
             Return EXCEPTION_CONTINUE_SEARCH
         End If
         ' Capture a snapshot of the current call stack
         Dim traceString = ""
         Dim trace As New StackTrace(True)
         For Each frame As StackFrame In trace.GetFrames()
-            Console.WriteLine(frame.GetMethod().Name)
             traceString = traceString & frame.GetMethod().Name & vbNewLine
         Next
         If ShowHardCrashPrompt Then
