@@ -2,9 +2,11 @@
 Imports System.IO
 Imports System.Net
 Imports System.Reflection
+Imports System.Text
 Imports System.Threading
 Imports System.Windows.Forms
 Imports HarmonyLib
+Imports Newtonsoft.Json.Linq
 Imports TaleWorlds
 Imports TaleWorlds.Core
 Imports TaleWorlds.DotNet
@@ -64,18 +66,18 @@ Namespace Global.BetterExceptionWindow
                         Console.WriteLine("Updating exception definitions")
                         Dim text As String
                         Using client As New WebClient
-                            client.Encoding = System.Text.Encoding.UTF8
+                            client.Encoding = Encoding.UTF8
                             client.Headers(HttpRequestHeader.CacheControl) = "no-cache"
                             text = client.DownloadString(New Uri(url))
                         End Using
-                        Dim entries = Newtonsoft.Json.Linq.JArray.Parse(text)
+                        Dim entries = JArray.Parse(text)
                         If entries.Count = 0 Then Throw New InvalidDataException("downloaded definitions are empty")
                         If File.Exists(target) AndAlso File.ReadAllText(target) = text Then
                             Console.WriteLine("Exception definitions are up to date")
                             Exit Sub
                         End If
                         Dim temp = target & ".download"
-                        File.WriteAllText(temp, text, New System.Text.UTF8Encoding(False))
+                        File.WriteAllText(temp, text, New UTF8Encoding(False))
                         If File.Exists(target) Then
                             File.Replace(temp, target, Nothing)
                         Else
@@ -102,7 +104,7 @@ Namespace Global.BetterExceptionWindow
                 End Sub)
         End Sub
 
-        Public Overrides Sub OnGameLoaded(game As TaleWorlds.Core.Game, initializerObject As Object)
+        Public Overrides Sub OnGameLoaded(game As Game, initializerObject As Object)
             SessionTaint.OnCampaignLoaded()
         End Sub
 
