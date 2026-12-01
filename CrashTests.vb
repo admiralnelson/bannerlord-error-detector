@@ -148,6 +148,29 @@ Public Module CrashTests
                 Return "Usage: bew.crash_mission [once|every|off]"
         End Select
     End Function
+
+    ''' <summary>1 when bew.crash_nre asked for a null reference on the next application tick.</summary>
+    Private nreArmed As Integer
+    ''' <summary>Read through a field so the compiler cannot see it is always Nothing.</summary>
+    Private nullText As String = Nothing
+
+    ''' <summary>
+    ''' bew.crash_nre - an ordinary managed NullReferenceException on the next application tick. The CPU faults on the
+    ''' null read first, so this checks that the native exception handler leaves managed faults alone (no hard crash
+    ''' prompt) and the normal error window opens.
+    ''' </summary>
+    <CommandLineFunctionality.CommandLineArgumentFunction("crash_nre", "bew")>
+    Public Function CrashNreCommand(args As List(Of String)) As String
+        Threading.Interlocked.Exchange(nreArmed, 1)
+        Return "A NullReferenceException will be thrown on the next application tick."
+    End Function
+
+    ''' <summary>Called from the BEW submodule's OnApplicationTick, inside the game's tick.</summary>
+    Public Sub TickCrashTests()
+        If nreArmed = 0 OrElse Threading.Interlocked.Exchange(nreArmed, 0) = 0 Then Return
+        Dim length = nullText.Length
+        Console.WriteLine("BetterExceptionWindow: crash_nre did not throw (" & length & ")")
+    End Sub
 End Module
 
 ''' <summary>The mission logic added by bew.crash_mission.</summary>

@@ -113,6 +113,7 @@ Namespace Global.BetterExceptionWindow
             ExceptionContext.RegisterMainThread()
             Dim notice = Interlocked.Exchange(pendingNotice, Nothing)
             If notice IsNot Nothing Then Print(notice, False)
+            CrashTests.TickCrashTests()
         End Sub
 
         Protected Overrides Sub OnSubModuleLoad()
