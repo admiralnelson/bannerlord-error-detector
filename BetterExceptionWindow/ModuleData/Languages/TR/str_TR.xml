@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<base>
+ <tags>
+  <tag language="Türkçe"/>
+ </tags>
+ <strings>
+   <!-- BewConfigurationUserInterface.vb -->
+
+  <string id="AllowInDebugger" text="Hata ayıklayıcıda etkinleştir"/>
+  <string id="AllowInDebuggerHint" text="Hata ayıklayıcı bağlı olduğunda Better Exception Window açılır"/>
+  <string id="EnableStdoutConsole" text="Stdout/Stdin konsolunu etkinleştir"/>
+  <string id="EnableStdoutConsoleHint" text="Bu seçenek işaretlenirse bir konsol penceresi açılır."/>
+  <string id="DisableBewButterlibException" text="BewButterlib istisnasını devre dışı bırak"/>
+  <string id="DisableBewButterlibExceptionHint" text="Eski davranışı geri getirmek istiyorsanız bu seçeneğin işaretini kaldırın. Önce Butterlib istisnası, ardından BEW penceresi açılır. Değişikliğin uygulanması için oyunu yeniden başlatın."/>
+  <string id="EnableNative2Managed" text="Native kod → Managed kod istisna işleyicisini etkinleştir"/>
+  <string id="CatchNative2ManagedHint" text="Bu seçenek, Native kod ile Managed kod arasındaki işlemlere istisna işleyicileri ekler. Görevlerde veya savaşlarda yavaşlama yaşıyorsanız bu seçeneğin işaretini kaldırın."/>
+  <string id="InstallDnspyLabel" text="dnSpy'ı şimdi yükle"/>
+  <string id="InstallDnspyButton" text="Şimdi yükle"/>
+  <string id="AttachNowLabel" text="dnSpy'ı şimdi bağla"/>
+  <string id="AttachNowButton" text="Şimdi bağla"/>
+  <string id="AttachHint" text="dnSpy hata ayıklayıcısını şimdi bağla"/>
+  <string id="RestartDnspyLabel" text="dnSpy bağlı olarak yeniden başlat"/>
+  <string id="RestartButton" text="Yeniden başlat"/>
+  <string id="RestartDebuggerHint" text="Oyunu hata ayıklayıcı bağlı olarak yeniden başlat"/>
+  <string id="CrashTest" text="Çökme testi: İstisna oluştur"/>
+  <string id="TestItNow" text="Şimdi test et"/>
+  <string id="TestItNowHint" text="Bu işlem oyunun çökmesine neden olur!"/>
+  <string id="CrashTestCode" text="Çökme testi: Native kod istisnası oluştur"/>
+  <string id="AboutBewLabel" text="BetterExceptionWindow hakkında"/>
+  <string id="AboutButton" text="Hakkında..."/>
+  <string id="AboutHint" text="Bu program hakkında."/>
+  <string id="FeedbackLabel" text="Anonim geri bildirim gönder"/>
+  <string id="FeedbackButton" text="Geri bildirim gönder..."/>
+  <string id="FeedbackHint" text="Better Exception Window'ın mevcut durumu hakkındaki görüş ve geri bildirimlerinizi çevrim içi anket üzerinden gönderin. Tamamlamanız bir dakikadan az sürer."/>
+
+   <!-- ErrorWindow.vb -->
+   <string id="BewShowButterlib" text="&lt;a href=&apos;#&apos; onclick=&apos;window.external.ShowButterlibException()&apos;&gt;Buraya tıklayın&lt;/a&gt; ve Butterlib istisnasını görüntüleyin.&lt;br /&gt;&lt;br /&gt;"/>
+   <string id="BewNoInnterException" text="İç istisna oluşturulmadı"/>
+
+
+   <!-- html localisation -->
+   <!-- title section -->
+   <string id="htmlXXtitle" text="İşlenmeyen bir istisna oluştu!" />
+   <string id="htmlXXattemptToContinueButton" text="Devam etmeyi dene" />
+   <string id="htmlXXcloseProgramButton" text="Programı kapat" />
+   <string id="htmlXXsavePageButton" text="Bu sayfayı kaydet" />
+
+   <!-- header section -->
+  <string id="htmlXXheader1" text="Bannerlord bir sorunla karşılaştı ve kapatılması gerekiyor. Yaşanan aksaklık için özür dileriz. " />
+  <string id="htmlXXheader2" text="Bir işlemin ortasındaysanız, üzerinde çalıştığınız ilerleme kaybolabilir." />
+  <string id="htmlXXheader3" text="Devam etmeyi denerseniz program bu hatayı yok sayarak çalışmayı sürdürecek. Ancak oyunun bozulma riski vardır." />
+  <string id="htmlXXheader4" text="Bu hata hatalı XML dosyalarından, manifestten (submodule.xml), bozuk kayıt dosyasından, bir modülden veya programlama hatalarından kaynaklanabilir." />
+  <string id="htmlXXheader5" text="Sorun devam ederse hata raporunu kaydedip modül geliştiricilerine göndermeyi veya sorunları çözmek için bir &lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;sorun giderme işlemi&lt;/a&gt; başlatmayı deneyin." />
+  <string id="htmlXXheader6" text="Better Exception Window'ın davranışını, BetterExceptionWindow alt modülünün klasöründeki &lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt; dosyasını düzenleyerek değiştirebilirsiniz." />
+   <!-- exception section -->
+  <string id="htmlXXreasons" text="Nedenler" />
+  <string id="htmlXXsource" text="Kaynak:" />
+  <string id="htmlXXinnerException" text="İç istisna" />
+  <string id="htmlXXcallstacks" text="Çağrı yığınları" />
+  <string id="htmlXXprotip" text="İpucu:" />
+  <string id="htmlXXprotip1" text="Hatanın kaynağını satır satır izlemek için &lt;a href=&apos;https://github.com/dnSpy/dnSpy&apos;&gt;dnSpy&lt;/a&gt; veya &lt;a href=&apos;https://visualstudio.microsoft.com/&apos;&gt;Visual Studio&lt;/a&gt; gibi bir hata ayıklayıcı kullanın."/>
+  <string id="htmlXXprotip2" text="&lt;a href=&quot;#dnspy&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;dnSpy bağlı olarak yeniden başlatabilirsiniz.&lt;/a&gt;" />
+  <string id="htmlXXinnerExceptionCallStack" text="İç istisnanın çağrı yığını:"/>
+  <string id="htmlXXouterExceptionCallStack" text="Dış istisnanın çağrı yığını:"/>
+   <!-- installed mods section -->
+  <string id="htmlXXinstalledMods" text="Yüklü modlar"/>
+   <string id="htmlXXhideTaleworldsMods" text="TaleWorlds modlarını gizle"/>
+   <string id="htmlXXhideUnloadedMods" text="Yüklenmemiş modları gizle"/>
+   <!-- dll enumeration section -->
+   <string id="htmlXXloadedDlls" text="Yüklenmiş DLL'ler"/>
+   <string id="htmlXXhideTaleworldsDlls" text="TaleWorlds DLL'lerini gizle"/>
+   <!-- game log section -->
+   <string id="htmlXXgameEngineLog" text="Oyun motoru günlükleri"/>
+   <string id="htmlXXrecorededLogFromTheGame" text="Oyun motorundan (RGL) kaydedilen günlükler. Alınma zamanı: (logtime)"/>
+   <!-- harmony patch section -->
+   <string id="htmlXXharmonyPatches" text="Harmony yamaları"/>
+   <!-- troubleshoot section -->
+   <string id="htmlXXtroubleshoot" text="Sorun giderme"/>
+   <string id="htmlXXtroubleshootTip" text="Aşağıdaki sorun giderme seçeneklerinden birkaçını deneyebilirsiniz."/>
+   <!-- xml checker -->
+   <string id="htmlXXcheckForXml" text=" Hata bozuk XML'lerden kaynaklanıyorsa yazım hatalarını kontrol edin. Doğrulamak için sağdaki düğmeye tıklayın."/>
+   <string id="htmlXXcheckXmlButton" text="XML geçerliliğini denetle"/>
+   <!-- disable mods -->
+   <string id="htmlXXdisableMods" text="Soruna neden olan modları devre dışı bırakmayı deneyin. Bu seçenek yalnızca orijinal TaleWorlds Başlatıcısı ile çalışabilir."/>
+   <string id="htmlXXdisableModsButton" text="Modları devre dışı bırak"/>
+   <!-- emergency save -->
+   <string id="htmlXXemergencySave" text="Acil kayıt. &lt;br /&gt; Oyunu zorla kaydeder. Bunun bazı durumlarda mümkün olmayabileceğini unutmayın."/>
+   <string id="htmlXXemergencySaveButton" text="Oyunu kaydet"/>
+   <!-- dnspy install & debug mode -->
+   <string id="htmlXXdnspyInstall" text="Programı hata ayıklama modunda yeniden başlatın. &lt;br /&gt;Programı dnSpy hata ayıklayıcısı ve tersine mühendislik aracı bağlı olarak yeniden başlatın. Bu, kaynak kodu olmayan hatalı bir modda hata ayıklamanıza ve hatta yama oluşturmanıza yardımcı olabilir. &lt;a href=&quot;https://github.com/dnSpy/dnSpy&quot;&gt;dnSpy nedir?&lt;/a&gt; &lt;br /&gt;Bir sonraki oyun yeniden başlatılışına kadar BetterExceptionWindow devre dışı kalır."/>
+   <string id="htmlXXdnspyReason" text="dnSpy yüklü değil"/>
+   <string id="htmlXXdnspyInstallButton" text="dnSpy'ı yükle"/>
+   <string id="htmlXXdnspyProgressBar" text="Yükleniyor...(0000000K/000000K)"/>
+   <string id="htmlXXdnspyRestartButton" text="Programı dnSpy bağlı olarak yeniden başlat"/>
+   <!-- screenshot attach -->
+   <string id="htmlXXscreenshotAttach" text="Ekran görüntüsü ekle. &lt;br /&gt;Mevcut oyun ekranının görüntüsünü alıp bu hata raporuna ekleyin.&lt;br /&gt;"/>
+   <string id="htmlXXscreenshotAttachStatus" text="Bu rapora ekran görüntüsü eklenmedi."/>
+   <string id="htmlXXscreenshotAttachButton" text="Şimdi ekran görüntüsü al"/>
+   <!-- save attach -->
+   <string id="htmlXXsavegameAttach" text="Son kayıt dosyasını bu hata raporuna ekleyin. &lt;br /&gt;Hata raporunu tarayıcıda açarak kayıt dosyasını çıkarabilirsiniz.&lt;br /&gt;"/>
+   <string id="htmlXXsavegameAttachButton" text="Eklemek için tıkla"/>
+   <string id="htmlXXsavegameAttachDownloadButton" text="Kayıt verisini indir"/>
+   <!-- dump memory -->
+   <string id="htmlXXdumpMemory" text="Bellek dökümü oluştur. &lt;br /&gt; Bu işlem, program belleğinin içeriğini daha sonra incelenebilmesi için bir dosyaya aktarır.&lt;br /&gt; Bellek dökümü oldukça büyük olabilir; bu nedenle BEW dökümü ayrı bir dosya olarak kaydeder. &lt;br /&gt;"/>
+   <string id="htmlXXdumpMemoryCheckbox" text="Tam bellek dökümü oluştur"/>
+   <string id="htmlXXdumpMemoryButton" text="Şimdi döküm oluştur"/>
+   <!-- other html string -->
+   <string id="htmlXXgoToTop" text="Başa dön" />
+   
+
+   <!-- javscript localisations -->
+   <!-- TEXT MUST BE IN SINGLE LINE! DO NOT NEW LINE THE TEXT -->
+
+   <!-- function validateXML(e) {... -->
+   <string id="javascriptXXcheckingFile" text="Dosya denetleniyor..." />
+
+   <!-- function doneScanning() {... -->
+   <string id="javascriptXXxmlChecksDone" text="XML denetimi tamamlandı." />
+   
+   <!-- function saveEmergencyCampaign() { -->
+   <string id="javascriptXXemergencySaveConfirm" text="Çökmenin nedenine bağlı olarak kaydedilen dosya geçersiz durumda olabilir.\nBunu yalnızca çökme oyuncu verileriyle ilgili değilse kullanın (örneğin çökme kullanıcı arayüzü hatasından kaynaklandıysa; oyuncu verileri veya yapay zekâ durumu ile ilgili değilse).\nOyunu zorla kaydetmeye devam etmek istiyor musunuz?" />
+   <string id="javascriptXXemergencySaveAs" text="Farklı kaydet" />
+   <string id="javascriptXXemergencySaveInvalidName" text="Geçersiz ad!" />
+   <string id="javascriptXXemergencySaveOk" text="Oyun şu adla kaydedildi: " />
+
+   <!--  function DisplayModulesReport(data) { -->
+   <string id="javascriptXXworkshop" text="(Atölye)" />
+   <string id="javascriptXXmodLoadedYes" text="Mod yüklendi: EVET" />
+   <string id="javascriptXXmodLoadedNo" text="Mod yüklendi: HAYIR" />
+   <string id="javascriptXXmodId" text="Mod kimliği:" />
+   <string id="javascriptXXmodVersion" text="Mod sürümü:" />
+   <string id="javascriptXXmodLocation" text="Mod konumu:" />
+   <string id="javascriptXXmodManifestData" text="Mod manifest verileri:" />
+   <string id="javascriptXXmodManifestLocation" text="Mod manifest konumu:" />
+   <string id="javascriptXXdependsOn" text="Bağımlılıkları:" />
+   <string id="javascriptXXsubmodules" text="Alt modüller:" />
+   <string id="javascriptXXsteamworkshopUrl" text="Steam Atölyesi URL'si:" />
+   <string id="javascriptXXdoesntDependWithOtherModule" text="Başka bir modüle bağlı değil" />
+   <string id="javascriptXXdoesntContainDll" text="Herhangi bir DLL modülü içermiyor" />
+   <string id="javascriptXXnotLoadedInMemory" text="(Belleğe yüklenmedi)" />
+   
+   <!--  function DisplayHarmonyRerport(methodName, data) { -->
+   <string id="javascriptXXprefixes" text="Ön ekler" />
+   <string id="javascriptXXpostfixes" text="Son ekler" />
+   <string id="javascriptXXfinalisers" text="Sonlandırıcılar" />
+   <string id="javascriptXXtranspilers" text="Transpiler'lar" />
+   <string id="javascriptXXfinalisers" text="Sonlandırıcılar" />
+   <string id="javascriptXXfinalisers" text="Sonlandırıcılar" />
+
+   <!--  function SavePage() { -->
+   <string id="javascriptXXpageSavedAs" text="Dosya şu adla kaydedildi:" />
+
+   <!--  function OpenTroubleshootSection() { -->
+   <string id="javascriptXXtroubleshoot" text="Sorun giderme" />
+
+   <!--  function CheckDnspy() { -->
+   <string id="javascriptXXdnspyNotAvailable" text="Program zaten hata ayıklayıcı altında çalıştığı için dnSpy kullanılamıyor." />
+
+   <!--  function InstallDnspy() { -->
+   <string id="javascriptXXinstallDnspy" text="dnSpy'ı yüklemek istiyor musunuz?" />
+   <string id="javascriptXXdownload0percent" text="İndiriliyor...0K/0K" />
+
+   <!--  function StartDnspy() { -->
+   <string id="javascriptXXdnspyRestart" text="Programı yeniden başlatmak istediğinizden emin misiniz? Kaydedilmemiş oyun ve hata günlükleri kaybolabilir!" />
+
+   <!--  Callback_InstallDnspyProgress(currentPercentage, downloadedTotal, totalSize)  -->
+   <string id="javascriptXXdnspyIsBeingDownloaded" text="dnSpy indiriliyor..." />
+   <string id="javascriptXXdownloading" text="İndiriliyor..." />
+   
+   <!--  Callback_InstallDnspyComplete(success, errorMessage) -->
+   <string id="javascriptXXinstallSuccess" text="dnSpy başarıyla indirildi ve yüklendi." />
+   <string id="javascriptXXerrorInstalling" text="dnSpy yüklenirken hata oluştu. Neden:" />
+
+  <!-- function CheckCampaignIsRunning() { and function SaveGameAttachement() {  -->
+  <string id="javascriptXXgameIsNotRunningCampaign" text="Oyun sefer hâlinde çalışmadığı için bu seçenek kullanılamıyor." />
+
+   <!-- function SaveGameAttachement() {  and function AttachSaveGame() { -->
+   <string id="javascriptXXgameIsRunning" text="Herhangi bir kayıt dosyası eklenmedi." />
+   <string id="javascriptXXnoSavegame" text="Herhangi bir kayıt dosyası eklenmedi." />
+   <string id="javascriptXXattachedSave" text="Bu rapora bir kayıt dosyası eklendi" />
+
+   <!-- function AttachSaveGame() { -->
+   <string id="javascriptXXattachSaveGameOk" text="Kayıt dosyası bu hata raporuna eklendi." />
+   <string id="javascriptXXpathDoesntExist" text="Kayıt dosyanız eklenirken bir hata oluştu. Kayıt dosyasının yolu mevcut olmayabilir!" />
+
+   <!-- function Screenshot() { -->
+   <string id="javascriptXXscreenshotHasBeenAttached" text="Ekran görüntüsü alındı ve bu hata raporuna eklendi" />
+   
+   <!-- function DumpMemory() { -->
+   <string id="javascriptXXdumpSuccess" text="Bellek dökümü oluşturuldu" />
+   <string id="javascriptXXdumpFail" text="Bellek dökümü oluşturulamadı" />
+
+   <!-- function CloseProgram() {  and function AttemptToContinue() { -->
+   <string id="javascriptXXdiscardReport" text="Bir ekran görüntüsü veya kayıt dosyası eklediniz.\nBunları silmek istiyor musunuz?" />
+
+ </strings>
+</base>

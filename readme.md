@@ -23,4 +23,5 @@ Paths are in `Directory.Build.props` (override via env vars or a local `Director
 
 - Icons: [Modern XP icons](https://iconarchive.com/show/modern-xp-icons-by-dtafalonso.html) by Dtaf Alonso.
 - Russian localisation: sweddd (Nexus Mods).
+- Turkish localisation: Mattdown (Nexus Mods).
 - Crash solutions in `solutions.json` partly based on the [BannerlordModding.LT crash list](https://docs.bannerlordmodding.lt/modding/crashes).

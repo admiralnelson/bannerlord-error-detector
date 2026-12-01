@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/BUTR/Bannerlord.XmlSchemas/master/ModuleLanguageData.xsd" id="Türkçe" name="Türkçe" subtitle_extension="tr-TR" supported_iso="tr,tur,tr-tr" text_processor="TaleWorlds.Localization.TextProcessor.LanguageProcessors.TurkishTextProcessor" under_development="false">
+    <LanguageFile xml_path="TR/str_TR.xml"/>
+	<!--
+    Mount & Blade II: Bannerlord Turkish Localization
+    Original Translation: Mattdown
+    © 2026 Mattdown | Nexus Mods: https://www.nexusmods.com/profile/Mattdown
+    This translation is an original work. Unauthorized redistribution,
+    reupload, or claiming this translation as your own is prohibited.
+    -->
+</LanguageData>
