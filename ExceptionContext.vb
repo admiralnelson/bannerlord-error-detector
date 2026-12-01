@@ -1,12 +1,14 @@
 Imports System.IO
 Imports System.Reflection
 Imports System.Threading
+Imports Debug = TaleWorlds.Library.Debug
+Imports Newtonsoft.Json
+Imports Newtonsoft.Json.Converters
 Imports TaleWorlds.CampaignSystem
 Imports TaleWorlds.CampaignSystem.GameState
 Imports TaleWorlds.Core
 Imports TaleWorlds.ModuleManager
 Imports TaleWorlds.MountAndBlade
-Imports Debug = TaleWorlds.Library.Debug
 
 ''' <summary>What an exception most likely interrupted, judged from its stack and the game state.</summary>
 Public Enum ImpactKind
@@ -30,6 +32,7 @@ End Enum
 ''' read defensively (a failing read leaves its default) so capturing can never throw.
 ''' </summary>
 Public Class ExceptionContext
+    <JsonConverter(GetType(StringEnumConverter))>
     Public Property Site As CatchSite
     Public Property OnMainThread As Boolean
     ''' <summary>Type name of the active game state (MapState, MissionState, a loading state...), or "".</summary>
@@ -44,6 +47,7 @@ Public Class ExceptionContext
     Public Property CulpritModule As String = ""
     ''' <summary>Assembly of that frame.</summary>
     Public Property CulpritAssembly As String = ""
+    <JsonConverter(GetType(StringEnumConverter))>
     Public Property Impact As ImpactKind = ImpactKind.Unknown
     ''' <summary>Innermost campaign action on the stack, e.g. "KillCharacterAction.ApplyInternal", or "".</summary>
     Public Property InterruptedAction As String = ""

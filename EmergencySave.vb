@@ -161,6 +161,7 @@ Public Module EmergencySave
                 {"ExceptionType", ex?.GetType().FullName},
                 {"Message", ex?.Message},
                 {"StackTrace", ex?.ToString()},
+                {"Context", ErrorWindow.Context},
                 {"SaveProblems", problems}
             }
             Dim savePath = FileDriver.GetSaveFilePath(filename & ".sav").FileFullPath
