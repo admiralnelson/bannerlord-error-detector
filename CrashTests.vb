@@ -1,3 +1,5 @@
+Imports System.Reflection.Emit
+Imports HarmonyLib
 Imports TaleWorlds.CampaignSystem
 Imports TaleWorlds.Library
 Imports TaleWorlds.MountAndBlade
@@ -57,6 +59,66 @@ Public Module CrashTests
         Return If(IsHourlyCrashOn,
                   "Hourly crash test is ON: an exception is thrown on every campaign hour. Turn it off with: bew.crash_hourly off",
                   "Hourly crash test is OFF.")
+    End Function
+
+    ''' <summary>Harmony id of the crash test patch: not BEW's own id, so BEW reports it like another mod's patch.</summary>
+    Private Const HarmonyCrashId As String = "org.calradia.admiralnelson.betterexceptionwindow.crashtest"
+    Private harmonyCrash As Harmony = Nothing
+
+    Public ReadOnly Property IsHourlyHarmonyCrashOn As Boolean
+        Get
+            Return harmonyCrash IsNot Nothing
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' Patches CampaignEvents.HourlyTick with a transpiler that puts a throw at the start of the method, like a broken
+    ''' transpiler of another mod. The exception then comes from the game method's own frame (HourlyTick_PatchN), so
+    ''' only the patch owners of that method point to the culprit. The patch is installed only by this command.
+    ''' </summary>
+    Public Sub SetHourlyHarmonyCrash(enabled As Boolean)
+        If enabled = IsHourlyHarmonyCrashOn Then Return
+        Dim target = AccessTools.Method(GetType(CampaignEvents), "HourlyTick")
+        If enabled Then
+            Dim instance As New Harmony(HarmonyCrashId)
+            instance.Patch(target, transpiler:=New HarmonyMethod(AccessTools.Method(GetType(CrashTests), NameOf(ThrowingTranspiler))))
+            harmonyCrash = instance
+        Else
+            harmonyCrash.Unpatch(target, HarmonyPatchType.All, HarmonyCrashId)
+            harmonyCrash = Nothing
+        End If
+    End Sub
+
+    Public Function ThrowingTranspiler(instructions As IEnumerable(Of CodeInstruction)) As IEnumerable(Of CodeInstruction)
+        Dim result As New List(Of CodeInstruction) From {
+            New CodeInstruction(OpCodes.Ldstr, "BEW crash test: exception from code a transpiler put into CampaignEvents.HourlyTick"),
+            New CodeInstruction(OpCodes.Newobj, AccessTools.Constructor(GetType(InvalidOperationException), {GetType(String)})),
+            New CodeInstruction(OpCodes.Throw)
+        }
+        result.AddRange(instructions) ' unreachable, keeps the method body valid
+        Return result
+    End Function
+
+    ''' <summary>bew.crash_hourly_harmony [on|off] - without an argument it toggles.</summary>
+    <CommandLineFunctionality.CommandLineArgumentFunction("crash_hourly_harmony", "bew")>
+    Public Function CrashHourlyHarmonyCommand(args As List(Of String)) As String
+        If Campaign.Current Is Nothing Then Return "Start or load a campaign first."
+        Dim wanted As Boolean
+        Dim arg = If(args IsNot Nothing AndAlso args.Count > 0, args(0).Trim().ToLowerInvariant(), "")
+        Select Case arg
+            Case "" : wanted = Not IsHourlyHarmonyCrashOn
+            Case "on", "1", "true" : wanted = True
+            Case "off", "0", "false" : wanted = False
+            Case Else : Return "Usage: bew.crash_hourly_harmony [on|off]   (no argument toggles)"
+        End Select
+        Try
+            SetHourlyHarmonyCrash(wanted)
+        Catch ex As Exception
+            Return "Could not change the crash test patch: " & ex.Message
+        End Try
+        Return If(IsHourlyHarmonyCrashOn,
+                  "Hourly Harmony crash test is ON: a transpiler (Harmony id " & HarmonyCrashId & ") makes CampaignEvents.HourlyTick throw on every campaign hour. Turn it off with: bew.crash_hourly_harmony off",
+                  "Hourly Harmony crash test is OFF (patch removed).")
     End Function
 
     ''' <summary>
