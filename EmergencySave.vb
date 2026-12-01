@@ -86,6 +86,16 @@ Public Module EmergencySave
                 MsgBox("error while saving! " & result.ToString() & vbCrLf & message, MsgBoxStyle.Critical)
                 Return False
             End If
+            ' Read the header back: a missing or unreadable header means the file on disk is not usable.
+            Dim written As MetaData = Nothing
+            Try
+                written = SaveManager.LoadMetaData(filename, saveDriver)
+            Catch
+            End Try
+            If written Is Nothing OrElse written(MetaDataKey) Is Nothing Then
+                MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveUnreadable}The save was written but its header cannot be read back. Do not rely on this save.").ToString(), MsgBoxStyle.Critical)
+                Return False
+            End If
             If behaviorProblems.Count > 0 Then
                 MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveBehaviorsFailed}The game was saved, but the data of these campaign behaviors could not be saved (they will start fresh when this save is loaded). The mod that owns them is a likely cause of the crash:").ToString() &
                        vbCrLf & vbCrLf & String.Join(vbCrLf, behaviorProblems), MsgBoxStyle.Exclamation)
