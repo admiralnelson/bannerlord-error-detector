@@ -41,7 +41,7 @@ Public Module ExceptionRouter
             occurrences(hash) = count
             If canIgnoreForSession AndAlso suppressed.Contains(hash) Then
                 LogSuppressed(ex, hash, count)
-                SessionTaint.Mark(ex, hash)
+                SessionTaint.Mark(hash, Nothing)
                 Return Nothing
             End If
         End SyncLock
@@ -60,7 +60,7 @@ Public Module ExceptionRouter
                     suppressed.Add(hash)
                 End SyncLock
             End If
-            SessionTaint.Mark(ex, hash)
+            SessionTaint.Mark(hash, context.CulpritModule)
             Return Nothing
         End If
         Return ex

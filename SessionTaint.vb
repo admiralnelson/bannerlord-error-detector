@@ -29,8 +29,12 @@ Public Module SessionTaint
         End Get
     End Property
 
-    ''' <summary>Records a swallowed exception. Does nothing outside a campaign.</summary>
-    Public Sub Mark(ex As Exception, hash As String)
+    ''' <summary>
+    ''' Records a swallowed exception. Does nothing outside a campaign.
+    ''' <paramref name="culprit"/> is the module id from <see cref="ExceptionContext"/>; Nothing keeps the previous one
+    ''' (ignored repeats are not re-analysed).
+    ''' </summary>
+    Public Sub Mark(hash As String, culprit As String)
         Dim current = Campaign.Current
         If current Is Nothing Then Exit Sub
         If Not IsTainted Then
@@ -40,7 +44,7 @@ Public Module SessionTaint
         End If
         swallowedCount += 1
         lastHash = ShortHash(hash)
-        culpritModule = FindCulprit(ex)
+        If culprit IsNot Nothing Then culpritModule = culprit
     End Sub
 
     ''' <summary>The BEW.Tainted value of the save being loaded (BEW.EmergencySave counts too), or Nothing.</summary>
@@ -150,23 +154,5 @@ Public Module SessionTaint
             Dim bytes = hasher.ComputeHash(Encoding.UTF8.GetBytes(If(text, "")))
             Return BitConverter.ToString(bytes, 0, 4).Replace("-", "").ToLowerInvariant()
         End Using
-    End Function
-
-    ''' <summary>Assembly of the top stack frame that is neither the game, the runtime, Harmony nor BEW.</summary>
-    Private Function FindCulprit(ex As Exception) As String
-        Try
-            Dim own = GetType(SessionTaint).Assembly
-            For Each frame In New StackTrace(ExceptionRouter.Unwrap(ex), False).GetFrames()
-                Dim asm = frame.GetMethod()?.DeclaringType?.Assembly
-                If asm Is Nothing OrElse asm Is own Then Continue For
-                Dim name = asm.GetName().Name
-                If name.StartsWith("TaleWorlds.") OrElse name = "SandBox" OrElse name.StartsWith("SandBox.") OrElse
-                   name.StartsWith("StoryMode") OrElse name = "mscorlib" OrElse name.StartsWith("System") OrElse
-                   name = "0Harmony" OrElse name.StartsWith("Microsoft.") Then Continue For
-                Return name
-            Next
-        Catch
-        End Try
-        Return ""
     End Function
 End Module
