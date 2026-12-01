@@ -53,7 +53,6 @@
   <string id="htmlXXheader1" text="你的《骑马与砍杀2：霸主》遇到了BUG！请排查你添加的模组（Mod），检查官方模组文件是否缺失、版本变更等." />
   <string id="htmlXXheader2" text="当前正在进行的游戏内容可能会丢失。" />
   <string id="htmlXXheader3" text="若点击“尝试继续”，程序将忽略错误并尝试继续运行，但你的游戏可能处于损坏状态，请尽快进行存档。" />
-  <string id="htmlXXheader4" text="此错误的原因可能包括：XML文件错误、submodule.xml文件错误、损坏的存档数据、模块错误、程序错误等。" />
   <string id="htmlXXheader5" text="若此错误反复出现，建议保存错误报告并发送给模组作者，或通过&lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;执行故障排除&lt;/a&gt;解决问题。" />
   <string id="htmlXXheader6" text="通过编辑 BetterExceptionWindow 文件夹中的&lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt;文件，可控制 Better Exception Window 的运行行为。" />
    <!-- 异常详情部分 -->

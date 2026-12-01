@@ -67,7 +67,6 @@
   <string id="htmlXXheader1" text="Bannerlord has encountered a problem and needs to close. We are sorry for the inconvenience. " />
   <string id="htmlXXheader2" text="If you were in the middle of something, the progress you were working on might be lost." />
   <string id="htmlXXheader3" text="Attempt to continue ignores this error once and keeps the game running, at the risk of leaving your game in a corrupted state. To ignore it for the rest of the session, or to pause the campaign first, use the &lt;a href=&quot;#ignore-error&quot; onclick=&quot;GoToTroubleshootOption(&apos;ignore-error&apos;)&quot;&gt;troubleshoot options&lt;/a&gt;." />
-  <string id="htmlXXheader4" text="This error can be caused by a faulty XMLs, manifest (submodule.xml), corrupted save game, module, or programming errors." />
   <string id="htmlXXheader5" text="If this keeps happening, consider saving the error report and send it to the module authors or run a &lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;troubleshoot&lt;/a&gt; to solve the issues." />
   <string id="htmlXXheader6" text="You can control Better Exception Window behaviour by editing &lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt; in BetterExceptionWindow submodule folder." />
    <!-- exception section -->

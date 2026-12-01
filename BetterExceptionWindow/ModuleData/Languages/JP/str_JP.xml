@@ -48,7 +48,6 @@
   <string id="htmlXXheader1" text="バナーロードの実行中に問題が発生したため、プログラムを終了する必要があります。ご迷惑をおかけします。"/>
   <string id="htmlXXheader2" text="作業中の内容は失われます。"/>
   <string id="htmlXXheader3" text="クリックして続行すると、プログラムはこのエラーを無視してゲームを続行します。この操作には、進行中のゲームの状態が崩壊するおそれがあります。"/>
-  <string id="htmlXXheader4" text="このエラーは、XMLファイル・submodule.xml・破損したセーブデータ・モジュール・プログラムのエラーなどが原因の可能性があります。"/>
   <string id="htmlXXheader5" text='この問題が引き続き発生する場合は、解決のために、エラー報告を保存しmodの作者に送るか、&lt;a href="#troubleshoot" onclick="OpenTroubleshootSection()"&gt;トラブルシュート&lt;/a&gt;の実施を検討してください。'/>
   <string id="htmlXXheader6" text="BetterExceptionWindowフォルダーにある &lt;a href='#' onclick='window.external.OpenConfig()'&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt;を編集することで、Better Exception Windowの挙動を制御できます。"/>
   <string id="htmlXXreasons" text="原因"/>

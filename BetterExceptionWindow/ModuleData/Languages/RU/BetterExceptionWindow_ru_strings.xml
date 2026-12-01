@@ -48,7 +48,6 @@
 <string id="htmlXXheader1" text="Bannerlord столкнулся с проблемой и должен быть закрыт. Приносим извинения за неудобства." />
 <string id="htmlXXheader2" text="Если вы были в процессе игры, прогресс может быть потерян." />
 <string id="htmlXXheader3" text="Если вы нажмете 'Попытаться продолжить', программа проигнорирует эту ошибку и продолжит работу, однако есть риск, что игра окажется в поврежденном состоянии." />
-<string id="htmlXXheader4" text="Эта ошибка может быть вызвана неисправными XML, манифестом (submodule.xml), поврежденным сохранением, модулем или ошибками в программировании." />
 <string id="htmlXXheader5" text="Если это происходит постоянно, сохраните отчет об ошибке и отправьте его авторам модуля или выполните &lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;диагностику&lt;/a&gt;, чтобы решить проблему." />
 <string id="htmlXXheader6" text="Вы можете настроить поведение Better Exception Window, отредактировав &lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt; в папке подмодуля BetterExceptionWindow." />
 
