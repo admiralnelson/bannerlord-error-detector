@@ -40,7 +40,7 @@ Public Module ExceptionRouter
             If occurrences.TryGetValue(hash, count) Then count += 1 Else count = 1
             occurrences(hash) = count
             If canIgnoreForSession AndAlso suppressed.Contains(hash) Then
-                LogSuppressed(ex, count)
+                LogSuppressed(ex, hash, count)
                 SessionTaint.Mark(ex, hash)
                 Return Nothing
             End If
@@ -111,19 +111,43 @@ Public Module ExceptionRouter
         Return ex
     End Function
 
+    ''' <summary>How many times each ignored exception (by hash) was written to the log since it was ignored.</summary>
+    Private ReadOnly suppressedLogged As New Dictionary(Of String, Integer)
+
     ''' <summary>
-    ''' An ignored exception still goes to the game log (rgl_log) and stdout, in full: type, message and stack trace
-    ''' of the exception and all its inner exceptions (wrappers such as TargetInvocationException hide the real
-    ''' cause in the inner exception).
+    ''' An ignored exception still goes to the game log (rgl_log) and stdout. An error that repeats every tick or
+    ''' frame would flood the log, so the full text (type, message and stack trace of the exception and all its inner
+    ''' exceptions; wrappers such as TargetInvocationException hide the real cause in the inner exception) is written
+    ''' on the 1st, 10th, 100th, 1000th... ignored repeat, and one short line otherwise.
+    ''' Called inside SyncLock occurrences.
     ''' </summary>
-    Private Sub LogSuppressed(ex As Exception, count As Integer)
-        Dim line = "BetterExceptionWindow: ignored exception (suppressed for this session, #" & count & "): " & ex.ToString()
+    Private Sub LogSuppressed(ex As Exception, hash As String, count As Integer)
+        Dim logged = 0
+        suppressedLogged.TryGetValue(hash, logged)
+        logged += 1
+        suppressedLogged(hash) = logged
+        Dim prefix = "BetterExceptionWindow: ignored exception (suppressed for this session, #" & count & "): "
+        Dim line As String
+        If IsPowerOfTen(logged) Then
+            line = prefix & ex.ToString()
+        Else
+            Dim root = Unwrap(ex)
+            line = prefix & root.GetType().FullName & ": " & root.Message & " (full stack trace on ignored repeat 1, 10, 100, ...)"
+        End If
         Try
             Debug.Print(line)
         Catch
         End Try
         Console.WriteLine(line)
     End Sub
+
+    Private Function IsPowerOfTen(n As Integer) As Boolean
+        If n < 1 Then Return False
+        While n Mod 10 = 0
+            n \= 10
+        End While
+        Return n = 1
+    End Function
 
     ''' <summary>
     ''' True when the chain holds an access violation: native code read or wrote invalid memory, and the process
