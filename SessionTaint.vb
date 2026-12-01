@@ -36,6 +36,49 @@ Public Module SessionTaint
         culpritModule = FindCulprit(ex)
     End Sub
 
+    ''' <summary>The BEW.Tainted value of the save being loaded (BEW.EmergencySave counts too), or Nothing.</summary>
+    Private loadedSaveMarker As String = Nothing
+
+    ''' <summary>
+    ''' Remembers whether the save being loaded was tainted. Loading builds a new campaign object, so without this
+    ''' a tainted save could be "cleaned" by loading it and saving again.
+    ''' </summary>
+    <HarmonyLib.HarmonyPatch(GetType(TaleWorlds.Core.MBSaveLoad), "LoadSaveGameData")>
+    Public Class LoadedSavePatch
+        Private Shared Sub Postfix(__result As TaleWorlds.SaveSystem.Load.LoadResult)
+            Try
+                loadedSaveMarker = Nothing
+                Dim meta = __result?.MetaData
+                If meta Is Nothing Then Exit Sub
+                If meta(MetaDataKey) IsNot Nothing Then
+                    loadedSaveMarker = meta(MetaDataKey)
+                ElseIf meta(EmergencySave.MetaDataKey) IsNot Nothing Then
+                    loadedSaveMarker = ";1;" ' an emergency save without a taint entry (older BEW): tainted, details unknown
+                End If
+            Catch ex As Exception
+                Console.WriteLine("BetterExceptionWindow: could not read the loaded save's metadata: " & ex.Message)
+            End Try
+        End Sub
+    End Class
+
+    ''' <summary>Called from Main.OnGameLoaded: carries the taint of the loaded save over to the loaded campaign.</summary>
+    Public Sub OnCampaignLoaded()
+        Dim marker = loadedSaveMarker
+        loadedSaveMarker = Nothing
+        Dim current = TaleWorlds.CampaignSystem.Campaign.Current
+        If marker Is Nothing OrElse current Is Nothing Then Exit Sub
+        Dim parts = marker.Split(";"c)
+        taintedCampaign = New WeakReference(current)
+        redirects.Clear()
+        lastHash = If(parts.Length > 0, parts(0), "")
+        Dim count As Integer
+        swallowedCount = If(parts.Length > 1 AndAlso Integer.TryParse(parts(1), count), count, 1)
+        culpritModule = If(parts.Length > 2, parts(2), "")
+        Dim warning = New TaleWorlds.Localization.TextObject("{=BewTaintedSaveLoaded}Better Exception Window: this save was made after an error was ignored, so its state may be broken. Saves that would overwrite an existing save go to a new slot instead.").ToString()
+        TaleWorlds.Library.InformationManager.DisplayMessage(New TaleWorlds.Library.InformationMessage(warning, TaleWorlds.Library.Color.FromUint(&HFFFF8800UI)))
+        Console.WriteLine(warning)
+    End Sub
+
     ''' <summary>"&lt;hash of last exception&gt;;&lt;swallowed count&gt;;&lt;culprit assembly&gt;"</summary>
     Public Function Describe() As String
         Return lastHash & ";" & swallowedCount & ";" & culpritModule

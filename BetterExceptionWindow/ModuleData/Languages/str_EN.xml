@@ -45,6 +45,7 @@
    <string id="BewRepeatedException" text="This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more. To stop the repeats, &lt;a href=&apos;#pause-campaign&apos; onclick=&quot;GoToTroubleshootOption(&apos;pause-campaign&apos;)&quot;&gt;pause the campaign or ignore this error&lt;/a&gt; in the troubleshoot section."/>
 
    <!-- SessionTaint.vb -->
+   <string id="BewTaintedSaveLoaded" text="Better Exception Window: this save was made after an error was ignored, so its state may be broken. Saves that would overwrite an existing save go to a new slot instead."/>
    <string id="BewTaintedSaveRedirected" text="Better Exception Window: this campaign continued after an error, so its state may be broken. To keep your previous save, the game was saved as &quot;{NEW}&quot; instead of overwriting &quot;{OLD}&quot;."/>
 
    <!-- EmergencySave.vb -->

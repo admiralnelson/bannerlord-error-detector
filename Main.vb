@@ -102,6 +102,10 @@ Namespace Global.BetterExceptionWindow
                 End Sub)
         End Sub
 
+        Public Overrides Sub OnGameLoaded(game As TaleWorlds.Core.Game, initializerObject As Object)
+            SessionTaint.OnCampaignLoaded()
+        End Sub
+
         Protected Overrides Sub OnApplicationTick(dt As Single)
             Dim notice = Interlocked.Exchange(pendingNotice, Nothing)
             If notice IsNot Nothing Then Print(notice, False)
