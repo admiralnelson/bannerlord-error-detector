@@ -48,6 +48,9 @@ Public Class ErrorWindow
             additionalInfo = additionalInfo & "<br />"
         End If
         errorCount = errorCount + 1
+        If ExceptionRouter.IsCorruptedState(exceptionData) Then
+            additionalInfo = additionalInfo & "<b style='color:darkred'>" & New TextObject("{=BewMemoryCorruptionWarning}Warning: the game engine read or wrote invalid memory. Memory may already be corrupt, so attempting to continue can crash the game later or damage the campaign. Do not save over a good save after continuing.").ToString() & "</b><br /><br />"
+        End If
         If OccurrenceCount > 1 Then
             additionalInfo = additionalInfo & "<b>" & New TextObject("{=BewRepeatedException}This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more. To stop the repeats, <a href='#pause-campaign' onclick=""GoToTroubleshootOption('pause-campaign')"">pause the campaign or ignore this error</a> in the troubleshoot section.").SetTextVariable("COUNT", OccurrenceCount).ToString() & "</b><br /><br />"
         End If

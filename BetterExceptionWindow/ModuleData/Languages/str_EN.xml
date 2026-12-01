@@ -41,6 +41,7 @@
    <!-- ErrorWindow.vb -->
    <string id="BewShowButterlib" text="&lt;a href=&apos;#&apos; onclick=&apos;window.external.ShowButterlibException()&apos;&gt;Click here&lt;/a&gt; to show Butterlib exception.&lt;br /&gt;&lt;br /&gt;"/>
    <string id="BewNoInnterException" text="No inner exception was thrown"/>
+   <string id="BewMemoryCorruptionWarning" text="Warning: the game engine read or wrote invalid memory. Memory may already be corrupt, so attempting to continue can crash the game later or damage the campaign. Do not save over a good save after continuing."/>
    <string id="BewRepeatedException" text="This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more. To stop the repeats, &lt;a href=&apos;#pause-campaign&apos; onclick=&quot;GoToTroubleshootOption(&apos;pause-campaign&apos;)&quot;&gt;pause the campaign or ignore this error&lt;/a&gt; in the troubleshoot section."/>
 
    <!-- SessionTaint.vb -->
