@@ -1,5 +1,7 @@
 Imports System.Runtime.InteropServices
 Imports System.Threading
+Imports TaleWorlds.Engine
+Imports TaleWorlds.Library
 
 ''' <summary>
 ''' Controls Bannerlord's crash watchdog (bin\Win64_Shipping_Client\Watchdog\Watchdog.exe).
@@ -45,13 +47,13 @@ Public Module WatchdogControl
     Public Sub DisableWatchdog()
         Try
             ' Watchdog started by the native engine.
-            TaleWorlds.Engine.Utilities.DetachWatchdog()
+            Utilities.DetachWatchdog()
         Catch ex As Exception
             Console.WriteLine("BetterExceptionWindow: engine DetachWatchdog failed: " & ex.Message)
         End Try
         Try
             ' Watchdog started by the launcher (sends "#TW#-dt1" through Debugger.Log; no-op when nothing listens).
-            TaleWorlds.Library.Watchdog.DetachAndClose()
+            Watchdog.DetachAndClose()
         Catch ex As Exception
             Console.WriteLine("BetterExceptionWindow: launcher Watchdog.DetachAndClose failed: " & ex.Message)
         End Try
