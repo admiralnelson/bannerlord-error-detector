@@ -131,9 +131,6 @@
         <button class='button' onclick='AttemptToContinue()' id="attemptToContinueButton">
             {htmlXXattemptToContinueButton}
         </button>
-        <button class='button' onclick='SuppressAndContinue()' id="suppressAndContinueButton" style="display:none">
-            {htmlXXsuppressAndContinueButton}
-        </button>
         <button class='button' onclick='CloseProgram()'>
             {htmlXXcloseProgramButton}
         </button>
@@ -280,6 +277,16 @@
             <br />
             <br />
             <button class="troubleshoot-buttons" onclick="StopTimeAndContinue()" id="stopTimeAndContinueButton" disabled>{htmlXXstopTimeAndContinueButton}</button>
+        </div>
+        <div class='border-blue' id="ignore-error">
+            <img src='https://raw.githubusercontent.com/admiralnelson/bannerlord-error-detector/refs/heads/master/imgs/window-play.svg' width='48' />
+            <div class="troubleshoot-desc">
+                {htmlXXignoreError}
+                <div id="ignore-error-reason"></div>
+            </div>
+            <br />
+            <br />
+            <button class="troubleshoot-buttons" onclick="SuppressAndContinue()" id="suppressAndContinueButton" disabled>{htmlXXsuppressAndContinueButton}</button>
         </div>
         <div class='border-blue' id='xml-report'>
             <img src='http://icons.iconarchive.com/icons/dtafalonso/modern-xp/512/ModernXP-64-Folder-Check-icon.png' width='48' />
@@ -1452,11 +1459,20 @@
             if (!window.external.CanAttemptToContinue()) {
                 document.getElementById("attemptToContinueButton").disabled = true;
                 document.getElementById("continueBlocked").style.display = "block";
+            }
+        }
+        function CheckIgnoreError() {
+            if (!isRunningInGame()) return;
+            if (!window.external.CanAttemptToContinue()) {
+                DisableTroubleshootOption("ignore-error", "ignore-error-reason", "{javascriptXXcannotContinueThisError}");
                 return;
             }
-            if (window.external.GetOccurrenceCount() > 1) {
-                document.getElementById("suppressAndContinueButton").style.display = "inline";
-            }
+            document.getElementById("suppressAndContinueButton").disabled = false;
+        }
+        // Opens the troubleshoot section (without toggling it closed) and scrolls to one of its options.
+        function GoToTroubleshootOption(id) {
+            if (document.getElementById("troubleshoot-expanded").style.display != "block") OpenTroubleshootSection();
+            document.getElementById(id).scrollIntoView();
         }
         // Marks a troubleshoot block as unavailable, like the emergency save block does.
         function DisableTroubleshootOption(blockId, reasonId, reason) {
@@ -1502,6 +1518,7 @@
 
         CheckCanContinue();
         CheckPauseCampaign();
+        CheckIgnoreError();
         CheckCampaignIsRunning();
         CheckDnspy();
         RecordTakenAction();

@@ -47,7 +47,7 @@ Public Class ErrorWindow
         End If
         errorCount = errorCount + 1
         If OccurrenceCount > 1 Then
-            additionalInfo = additionalInfo & "<b>" & New TextObject("{=BewRepeatedException}This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more.").SetTextVariable("COUNT", OccurrenceCount).ToString() & "</b><br /><br />"
+            additionalInfo = additionalInfo & "<b>" & New TextObject("{=BewRepeatedException}This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more. To stop the repeats, <a href='#pause-campaign' onclick=""GoToTroubleshootOption('pause-campaign')"">pause the campaign or ignore this error</a> in the troubleshoot section.").SetTextVariable("COUNT", OccurrenceCount).ToString() & "</b><br /><br />"
         End If
         additionalInfo = additionalInfo & GetAdviseOnAttemptContinue()
         If CheckIsAssemblyLoaded("Bannerlord.ButterLib.dll") Then
@@ -270,18 +270,15 @@ Public Class ErrorWindow
     Public Function CanAttemptToContinue() As Boolean
         Return CanContinue
     End Function
-    ''' <summary>
-    ''' Pauses the campaign before continuing. Hourly and daily campaign events re-run their handlers until the one
-    ''' that throws succeeds, so with time running a repeating error keeps re-applying their effects.
-    ''' </summary>
-    Public Function GetOccurrenceCount() As Integer
-        Return OccurrenceCount
-    End Function
     Public Sub SuppressAndContinue()
         If Not CanContinue Then Exit Sub
         SuppressRequested = True
         AttemptToContinue()
     End Sub
+    ''' <summary>
+    ''' Pauses the campaign before continuing. Hourly and daily campaign events re-run their handlers until the one
+    ''' that throws succeeds, so with time running a repeating error keeps re-applying their effects.
+    ''' </summary>
     Public Sub StopTimeAndContinue()
         If Not CanContinue Then Exit Sub
         Try

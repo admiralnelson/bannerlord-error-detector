@@ -41,7 +41,7 @@
    <!-- ErrorWindow.vb -->
    <string id="BewShowButterlib" text="&lt;a href=&apos;#&apos; onclick=&apos;window.external.ShowButterlibException()&apos;&gt;Click here&lt;/a&gt; to show Butterlib exception.&lt;br /&gt;&lt;br /&gt;"/>
    <string id="BewNoInnterException" text="No inner exception was thrown"/>
-   <string id="BewRepeatedException" text="This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more."/>
+   <string id="BewRepeatedException" text="This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more. To stop the repeats, &lt;a href=&apos;#pause-campaign&apos; onclick=&quot;GoToTroubleshootOption(&apos;pause-campaign&apos;)&quot;&gt;pause the campaign or ignore this error&lt;/a&gt; in the troubleshoot section."/>
 
    <!-- SessionTaint.vb -->
    <string id="BewTaintedSaveRedirected" text="Better Exception Window: this campaign continued after an error, so its state may be broken. To keep your previous save, the game was saved as &quot;{NEW}&quot; instead of overwriting &quot;{OLD}&quot;."/>
@@ -66,7 +66,7 @@
    <!-- header section -->
   <string id="htmlXXheader1" text="Bannerlord has encountered a problem and needs to close. We are sorry for the inconvenience. " />
   <string id="htmlXXheader2" text="If you were in the middle of something, the progress you were working on might be lost." />
-  <string id="htmlXXheader3" text="If you click attempt to continue, the program will ignore this error and continue running, however there is a risk your game will be in corrupted state." />
+  <string id="htmlXXheader3" text="Attempt to continue ignores this error once and keeps the game running, at the risk of leaving your game in a corrupted state. To ignore it for the rest of the session, or to pause the campaign first, use the &lt;a href=&quot;#ignore-error&quot; onclick=&quot;GoToTroubleshootOption(&apos;ignore-error&apos;)&quot;&gt;troubleshoot options&lt;/a&gt;." />
   <string id="htmlXXheader4" text="This error can be caused by a faulty XMLs, manifest (submodule.xml), corrupted save game, module, or programming errors." />
   <string id="htmlXXheader5" text="If this keeps happening, consider saving the error report and send it to the module authors or run a &lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;troubleshoot&lt;/a&gt; to solve the issues." />
   <string id="htmlXXheader6" text="You can control Better Exception Window behaviour by editing &lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt; in BetterExceptionWindow submodule folder." />
@@ -97,6 +97,8 @@
    <!-- troubleshoot section -->
    <string id="htmlXXtroubleshoot" text="Troubleshoot"/>
    <string id="htmlXXtroubleshootTip" text="You can try several troubleshoot options down below."/>
+   <!-- ignore error -->
+   <string id="htmlXXignoreError" text="Ignore this error for this session. &lt;br /&gt; Continues past this error and hides it silently until the game restarts. The failing game logic keeps failing in the background."/>
    <!-- pause campaign -->
    <string id="htmlXXpauseCampaign" text="Pause the campaign and continue. &lt;br /&gt; Stops campaign time, then continues past this error. Hourly and daily campaign events re-run until the failing one succeeds, so a paused campaign stops them from applying their effects again and again."/>
    <!-- xml checker -->
