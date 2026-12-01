@@ -11,6 +11,8 @@ Public Module SessionTaint
     Private swallowedCount As Integer = 0
     Private lastHash As String = ""
     Private culpritModule As String = ""
+    ''' <summary>Original save name -> the new slot it was redirected to, for the current tainted campaign.</summary>
+    Private ReadOnly redirects As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
 
     ''' <summary>True when the current campaign had an exception swallowed.</summary>
     Public ReadOnly Property IsTainted As Boolean
@@ -27,6 +29,7 @@ Public Module SessionTaint
         If Not IsTainted Then
             taintedCampaign = New WeakReference(current)
             swallowedCount = 0
+            redirects.Clear()
         End If
         swallowedCount += 1
         lastHash = ShortHash(hash)
@@ -52,6 +55,42 @@ Public Module SessionTaint
                 If __result IsNot Nothing AndAlso IsTainted Then __result(MetaDataKey) = Describe()
             Catch ex As Exception
                 Console.WriteLine("BetterExceptionWindow: could not write the taint marker: " & ex.Message)
+            End Try
+        End Sub
+    End Class
+
+    ''' <summary>
+    ''' Every campaign save (save as, quicksave, autosave, Ironman) ends in MBSaveLoad.OverwriteSaveAux. In a tainted
+    ''' campaign a save that would replace an existing file is written to a new slot instead, so the last good save
+    ''' is kept, and the player is warned.
+    ''' </summary>
+    <HarmonyLib.HarmonyPatch(GetType(TaleWorlds.Core.MBSaveLoad), "OverwriteSaveAux")>
+    Public Class RedirectSavePatch
+        Private Shared Sub Prefix(ByRef saveName As String)
+            Try
+                If Not IsTainted OrElse String.IsNullOrEmpty(saveName) Then Exit Sub
+                ' Files written after the taint may be overwritten again (quicksave, autosave rotation).
+                If redirects.ContainsValue(saveName) Then Exit Sub
+                If Not TaleWorlds.Core.MBSaveLoad.IsSaveGameFileExists(saveName) Then Exit Sub
+                Dim original = saveName
+                Dim candidate As String = Nothing
+                If Not redirects.TryGetValue(original, candidate) Then
+                    Dim baseName = original & "_BEW_" & DateTime.Now.ToString("yyyyMMdd_HHmmss")
+                    candidate = baseName
+                    Dim i = 2
+                    While TaleWorlds.Core.MBSaveLoad.IsSaveGameFileExists(candidate)
+                        candidate = baseName & "_" & i
+                        i += 1
+                    End While
+                    redirects(original) = candidate
+                End If
+                saveName = candidate
+                Dim warning = New TaleWorlds.Localization.TextObject("{=BewTaintedSaveRedirected}Better Exception Window: this campaign continued after an error, so its state may be broken. To keep your previous save, the game was saved as ""{NEW}"" instead of overwriting ""{OLD}"".") _
+                    .SetTextVariable("NEW", candidate).SetTextVariable("OLD", original).ToString()
+                TaleWorlds.Library.InformationManager.DisplayMessage(New TaleWorlds.Library.InformationMessage(warning, TaleWorlds.Library.Color.FromUint(&HFFFF8800UI)))
+                Console.WriteLine(warning)
+            Catch ex As Exception
+                Console.WriteLine("BetterExceptionWindow: could not redirect the save: " & ex.Message)
             End Try
         End Sub
     End Class

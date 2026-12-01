@@ -43,6 +43,9 @@
    <string id="BewNoInnterException" text="No inner exception was thrown"/>
    <string id="BewRepeatedException" text="This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more."/>
 
+   <!-- SessionTaint.vb -->
+   <string id="BewTaintedSaveRedirected" text="Better Exception Window: this campaign continued after an error, so its state may be broken. To keep your previous save, the game was saved as &quot;{NEW}&quot; instead of overwriting &quot;{OLD}&quot;."/>
+
    <!-- EmergencySave.vb -->
    <string id="BewEmergencySaveBadName" text="This name cannot be used as a file name."/>
    <string id="BewEmergencySaveExists" text="A save with this name already exists. Choose a new name: the emergency save never overwrites an existing save."/>
