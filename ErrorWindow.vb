@@ -647,6 +647,9 @@ Public Class ErrorWindow
             directories.AddRange(modulesInSteamWorkshopDirectory)
         End If
         directories.AddRange(modulesInGameDirectories)
+        ' A module is faulting when it is enabled and its id or one of its submodule names appears in either stack.
+        Dim stackText = exceptionData.StackTrace & vbLf & If(exceptionData.InnerException?.StackTrace, "")
+        Dim inStack = Function(text As String) Not String.IsNullOrEmpty(text) AndAlso stackText.Contains(text)
         '2875090166\\SubModule.xml
         For Each x In directories
             Dim jsondata
@@ -659,17 +662,16 @@ Public Class ErrorWindow
             jsondata("isPDBIncluded") = False
             jsondata("location") = Path.GetFullPath(x)
             jsondata("manifest") = (Path.GetFullPath(x) + "\SubModule.xml").Replace("\", "\\")
+            jsondata("isFaultingMod") = False
+            Dim isLoaded As Boolean = CBool(jsondata("isModLoaded"))
             'MAYBE NOT AN ARRAY BUT PLAIN OBJECT INSTEAD
             Dim maybeArray = True
             Try
                 Dim subModuleClassType As String = jsondata("Module")("SubModules")("SubModule")("Name")("@value")
                 'Dim subModuleClassType As String = jsondata("Module")("SubModules")("SubModule")("SubModuleClassType")("@value")
                 'subModuleClassType = subModuleClassType.Substring(0, subModuleClassType.IndexOf("."))
-                Dim modId = jsondata("Module")("Id")("@value")
-                jsondata("isFaultingMod") = exceptionData.StackTrace.Contains(subModuleClassType) Or exceptionData.StackTrace.Contains(modId) And jsondata("isModLoaded")
-                If exceptionData.InnerException IsNot Nothing Then
-                    jsondata("isFaultingMod") = jsondata("isFaultingMod") Or exceptionData.InnerException.StackTrace.Contains(subModuleClassType)
-                End If
+                Dim modId As String = jsondata("Module")("Id")("@value")
+                If isLoaded AndAlso (inStack(subModuleClassType) OrElse inStack(modId)) Then jsondata("isFaultingMod") = True
                 If (jsondata("isFaultingMod")) Then
                     problematicModules.Add(modId)
                 End If
@@ -684,9 +686,9 @@ Public Class ErrorWindow
                 End If
                 For Each dll In jsondata("Module")("SubModules")("SubModule")
                     Dim name As String = dll("Name")("@value")
-                    Dim modId = jsondata("Module")("Id")("@value")
+                    Dim modId As String = jsondata("Module")("Id")("@value")
                     'subModuleClassType = subModuleClassType.Substring(0, subModuleClassType.IndexOf("."))
-                    jsondata("isFaultingMod") = exceptionData.StackTrace.Contains(name) Or exceptionData.StackTrace.Contains(modId) And jsondata("isModLoaded")
+                    If isLoaded AndAlso (inStack(name) OrElse inStack(modId)) Then jsondata("isFaultingMod") = True ' never cleared by a later submodule
                     Dim result = CheckIsAssemblyLoaded(dll("DLLName")("@value"))
                     If result Then
                         dll("isLoadedInMemory") = True
@@ -703,7 +705,7 @@ Public Class ErrorWindow
             ' A transpiler's code runs inside the game method, so its mod never shows up in the stack text above.
             Try
                 Dim modId As String = jsondata("Module")("Id")("@value")
-                If Context IsNot Nothing AndAlso Context.TranspilerModules.Contains(modId) AndAlso jsondata("isModLoaded") Then
+                If Context IsNot Nothing AndAlso Context.TranspilerModules.Contains(modId) AndAlso isLoaded Then
                     jsondata("isFaultingMod") = True
                     problematicModules.Add(modId)
                 End If
