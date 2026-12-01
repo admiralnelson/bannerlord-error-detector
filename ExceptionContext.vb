@@ -8,6 +8,23 @@ Imports TaleWorlds.ModuleManager
 Imports TaleWorlds.MountAndBlade
 Imports Debug = TaleWorlds.Library.Debug
 
+''' <summary>What an exception most likely interrupted, judged from its stack and the game state.</summary>
+Public Enum ImpactKind
+    Unknown
+    ''' <summary>Only interface code (view models, Gauntlet, screens): the campaign world is probably untouched.</summary>
+    UserInterface
+    ''' <summary>A campaign action or event was interrupted: the world may be half-changed.</summary>
+    WorldChange
+    ''' <summary>The error happened in a battle or other mission.</summary>
+    Mission
+    ''' <summary>The error happened while saving: saving again will most likely fail the same way.</summary>
+    DuringSave
+    ''' <summary>The error happened while loading: the campaign may be only partly initialised.</summary>
+    DuringLoad
+    ''' <summary>The error happened while modules were loading (no game yet).</summary>
+    ModuleLoad
+End Enum
+
 ''' <summary>
 ''' What the game was doing when an exception was caught. Captured before the error window opens; every field is
 ''' read defensively (a failing read leaves its default) so capturing can never throw.
@@ -27,6 +44,11 @@ Public Class ExceptionContext
     Public Property CulpritModule As String = ""
     ''' <summary>Assembly of that frame.</summary>
     Public Property CulpritAssembly As String = ""
+    Public Property Impact As ImpactKind = ImpactKind.Unknown
+    ''' <summary>Innermost campaign action on the stack, e.g. "KillCharacterAction.ApplyInternal", or "".</summary>
+    Public Property InterruptedAction As String = ""
+    ''' <summary>Innermost campaign event dispatch on the stack, e.g. "CampaignEventDispatcher.OnHeroKilled", or "".</summary>
+    Public Property InterruptedEvent As String = ""
 
     Private Shared mainThreadId As Integer = -1
 
@@ -76,8 +98,73 @@ Public Class ExceptionContext
             Next
         Catch
         End Try
+        Try
+            Classify(context, ChainFrames(ex))
+        Catch
+        End Try
         Return context
     End Function
+
+    ''' <summary>Sets Impact, InterruptedAction and InterruptedEvent from the frames and the captured state.</summary>
+    Private Shared Sub Classify(context As ExceptionContext, frames As List(Of StackFrame))
+        Dim duringLoad = False, duringSave = context.IsSaving, worldChange = False, userInterface = False
+        For Each frame In frames
+            Dim method = frame.GetMethod()
+            Dim type = method?.DeclaringType
+            If type Is Nothing Then Continue For
+            While type.DeclaringType IsNot Nothing ' closures and iterators: use the type that declares them
+                type = type.DeclaringType
+            End While
+            Dim ns = If(type.Namespace, "")
+            Dim name = method.Name
+
+            If ns = "TaleWorlds.CampaignSystem.Actions" Then
+                If context.InterruptedAction = "" Then context.InterruptedAction = type.Name & "." & name
+                worldChange = True
+            ElseIf type.FullName = "TaleWorlds.CampaignSystem.CampaignEventDispatcher" Then
+                If context.InterruptedEvent = "" Then context.InterruptedEvent = type.Name & "." & name
+                worldChange = True
+            ElseIf (type.Name = "MapEvent" AndAlso (name.StartsWith("Finalize") OrElse name = "FinishBattle")) OrElse
+                   (type.Name = "Army" AndAlso name.StartsWith("Disperse")) OrElse
+                   (type.Name = "MobileParty" AndAlso name = "RemoveParty") OrElse
+                   (type.Name = "PlayerEncounter" AndAlso name = "Finish") OrElse
+                   type.Name = "SiegeEvent" Then
+                worldChange = True
+            End If
+
+            If ns.StartsWith("TaleWorlds.SaveSystem.Load") OrElse
+               (type.Name = "MBSaveLoad" AndAlso name.StartsWith("Load")) OrElse
+               name = "OnGameLoaded" OrElse name = "OnAfterGameLoaded" OrElse
+               (type.Name = "CampaignBehaviorManager" AndAlso name = "LoadBehaviorData") Then
+                duringLoad = True
+            End If
+            If ns.StartsWith("TaleWorlds.SaveSystem.Save") OrElse type.Name = "SaveHandler" OrElse
+               (type.Name = "MBSaveLoad" AndAlso name.Contains("Save")) OrElse
+               (type.Name = "CampaignBehaviorDataStore" AndAlso name = "SaveBehaviorData") Then
+                duringSave = True
+            End If
+            If ns.Contains("ViewModelCollection") OrElse ns.Contains("GauntletUI") OrElse ns.Contains(".View") OrElse
+               ns.StartsWith("TaleWorlds.ScreenSystem") Then
+                userInterface = True
+            End If
+        Next
+
+        Dim missionSite = context.Site = CatchSite.MissionTick OrElse context.Site = CatchSite.MissionBehaviourTick OrElse
+                          context.Site = CatchSite.MissionScreenTick
+        If duringLoad Then
+            context.Impact = ImpactKind.DuringLoad
+        ElseIf duringSave Then
+            context.Impact = ImpactKind.DuringSave
+        ElseIf context.Site = CatchSite.SubModuleLoad Then
+            context.Impact = ImpactKind.ModuleLoad
+        ElseIf worldChange Then
+            context.Impact = ImpactKind.WorldChange
+        ElseIf missionSite OrElse context.InMission Then
+            context.Impact = ImpactKind.Mission
+        ElseIf userInterface Then
+            context.Impact = ImpactKind.UserInterface
+        End If
+    End Sub
 
     ''' <summary>
     ''' Frames of the whole exception chain: the innermost exception first (it is where the error really happened),
@@ -145,7 +232,10 @@ Public Class ExceptionContext
 
     ''' <summary>One line for rgl_log and stdout.</summary>
     Public Function Describe() As String
-        Return "site=" & Site.ToString() &
+        Return "impact=" & Impact.ToString() &
+               " action=" & If(InterruptedAction = "", "-", InterruptedAction) &
+               " event=" & If(InterruptedEvent = "", "-", InterruptedEvent) &
+               " site=" & Site.ToString() &
                " thread=" & If(OnMainThread, "main", "worker") &
                " state=" & If(GameState = "", "-", GameState) &
                " campaign=" & YesNo(HasCampaign) &
