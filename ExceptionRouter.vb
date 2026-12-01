@@ -64,20 +64,27 @@ Public Module ExceptionRouter
     ''' <summary>Exceptions the user chose to ignore for the rest of the session (swallowed without a window).</summary>
     Private ReadOnly suppressed As New HashSet(Of String)
 
-    ''' <summary>Number of top stack frames that identify "the same" exception.</summary>
-    Private Const HashFrames As Integer = 8
-
     ''' <summary>
-    ''' Identifies repeats of the same error: exception type plus its top stack frames (the message is left out,
-    ''' it often contains object names or ids that change between repeats).
+    ''' Identifies repeats of the same error: the type and the full stack trace of every exception in the chain
+    ''' (outer wrapper and all inner exceptions). A wrapper such as TargetInvocationException has the same outer
+    ''' stack for every UI command, and the inner stack stops at the reflective call, so both are needed to keep
+    ''' two different errors apart; ignoring one must never hide another. The stack only spans the throw point up
+    ''' to the method BEW patched, so it is bounded and stable between repeats.
+    ''' Left out: messages (they often contain object names or ids that change between repeats) and
+    ''' "in file:line" (only present when a pdb is found).
     ''' </summary>
     Public Function GetExceptionHash(ex As Exception) As String
-        ex = Unwrap(ex)
-        Dim frames = If(ex.StackTrace, "").Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries) _
-                                         .Select(Function(f) f.Trim()) _
-                                         .Select(Function(f) If(f.Contains(" in "), f.Substring(0, f.IndexOf(" in ")), f)) _
-                                         .Take(HashFrames)
-        Return ex.GetType().FullName & "|" & String.Join("|", frames)
+        Dim parts As New List(Of String)
+        Dim seen As New HashSet(Of Exception)
+        Dim current = ex
+        While current IsNot Nothing AndAlso seen.Add(current)
+            parts.Add(current.GetType().FullName)
+            parts.AddRange(If(current.StackTrace, "").Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries) _
+                                                     .Select(Function(f) f.Trim()) _
+                                                     .Select(Function(f) If(f.Contains(" in "), f.Substring(0, f.IndexOf(" in ")), f)))
+            current = current.InnerException
+        End While
+        Return String.Join("|", parts)
     End Function
 
     ''' <summary>
