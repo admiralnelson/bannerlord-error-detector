@@ -109,7 +109,7 @@ Public Module BewConfigurationUserInterface
                     End Sub),
                     Function(boolBuilder)
                         Return boolBuilder _
-                               .SetHintText("{=DisableBewButterlibExceptionHint}Uncheck this options if you want to restore the old behaviour, Butterlib exception then followed by BEW window. Restart the game to take effect.")
+                               .SetHintText("{=DisableBewButterlibExceptionHint}Uncheck to restore the old behaviour: the ButterLib exception window first, then the BEW window. Restart the game to take effect.")
                     End Function) _
                     .AddBool(
                     "CatchNative2Managed",
@@ -125,7 +125,7 @@ Public Module BewConfigurationUserInterface
                     End Sub),
                     Function(boolBuilder)
                         Return boolBuilder _
-                               .SetHintText("{=CatchNative2ManagedHint}This will put exception handlers in Native code to Managed code procedures. Uncheck this if you're experiencing slowdowns in mission or battles.")
+                               .SetHintText("{=CatchNative2ManagedHint}Puts exception handlers on the calls from native code into managed code. Uncheck this when missions or battles slow down.")
                     End Function)
             End Function) _
            .CreateGroup("Dnspy Debugger",
