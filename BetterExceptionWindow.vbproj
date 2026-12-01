@@ -269,6 +269,7 @@
     <Compile Include="CrashTests.vb" />
     <Compile Include="EmergencySave.vb" />
     <Compile Include="ExceptionContext.vb" />
+    <Compile Include="EventListeners.vb" />
     <Compile Include="ExceptionRouter.vb" />
     <Compile Include="FrmXmlVerifier.Designer.vb">
       <DependentUpon>FrmXmlVerifier.vb</DependentUpon>

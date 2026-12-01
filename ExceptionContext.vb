@@ -55,6 +55,12 @@ Public Class ExceptionContext
     Public Property InterruptedEvent As String = ""
     ''' <summary>The last recorded campaign events and actions, newest first (see Breadcrumbs).</summary>
     Public Property RecentEvents As New List(Of String)
+    ''' <summary>"Type.Method (module)" of the campaign event listener that threw, or "".</summary>
+    Public Property ThrowingListener As String = ""
+    ''' <summary>Listeners of the same event that never ran because of it (see EventListeners).</summary>
+    Public Property SkippedListeners As New List(Of String)
+    ''' <summary>Number of listeners on that event.</summary>
+    Public Property ListenerCount As Integer
 
     Private Shared mainThreadId As Integer = -1
 
@@ -90,8 +96,12 @@ Public Class ExceptionContext
             End If
         Catch
         End Try
+        Dim frames As New List(Of StackFrame)
         Try
-            Dim frames = ChainFrames(ex)
+            frames = ChainFrames(ex)
+        Catch
+        End Try
+        Try
             For Each frame In frames
                 Dim asm = frame.GetMethod()?.DeclaringType?.Assembly
                 If asm Is Nothing OrElse IsFrameworkAssembly(asm) Then Continue For
@@ -108,7 +118,19 @@ Public Class ExceptionContext
         Catch
         End Try
         Try
-            Classify(context, ChainFrames(ex))
+            Classify(context, frames)
+        Catch
+        End Try
+        Try
+            ' Reflection over live campaign objects: only on the game thread, where the world is frozen.
+            If context.OnMainThread AndAlso context.InterruptedEvent <> "" Then
+                Dim listeners = EventListeners.Analyze(frames, AddressOf ModuleIdOf)
+                If listeners IsNot Nothing Then
+                    context.ThrowingListener = listeners.Thrower
+                    context.SkippedListeners = listeners.Skipped
+                    context.ListenerCount = listeners.Total
+                End If
+            End If
         Catch
         End Try
         Try
