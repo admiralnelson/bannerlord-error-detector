@@ -1036,6 +1036,8 @@
         var BewHarmonyId = "org.calradia.admiralnelson.betterexceptionwindow";
         var ButrAssemblyPrefixes = ["bannerlord.butterlib", "bannerlord.uiextenderex", "bannerlord.harmony",
             "bannerlord.blse", "bannerlord.butrloader", "bannerlord.modulemanager", "mcmv5", "mcm."];
+        // Harmony ids of the same infrastructure mods (MBOptionScreen is MCM's Harmony id).
+        var ButrOwnerPrefixes = ["bannerlord.butterlib", "bannerlord.uiextenderex", "bannerlord.mboptionscreen"];
 
         function GetPatchAssemblyName(patch) {
             return (patch.PatchMethod && patch.PatchMethod.AssemblyName ? patch.PatchMethod.AssemblyName : "").toLowerCase();
@@ -1049,9 +1051,9 @@
         function IsButrPatch(patch) {
             var assembly = GetPatchAssemblyName(patch);
             var owner = (patch.owner || "").toLowerCase();
-            if (owner.indexOf("bannerlord.butterlib") == 0 ||
-                owner.indexOf("bannerlord.uiextenderex") == 0 ||
-                owner.indexOf("bannerlord.mboptionscreen")) return true;
+            for (var j = 0; j < ButrOwnerPrefixes.length; j++) {
+                if (owner.indexOf(ButrOwnerPrefixes[j]) == 0) return true;
+            }
             for (var i = 0; i < ButrAssemblyPrefixes.length; i++) {
                 if (assembly.indexOf(ButrAssemblyPrefixes[i]) == 0) return true;
             }
