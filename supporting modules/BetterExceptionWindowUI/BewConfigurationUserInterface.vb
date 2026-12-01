@@ -6,8 +6,6 @@ Public Module BewConfigurationUserInterface
     Dim dontshowMessageBox = False
     ReadOnly BewConfigUIVersion = GetAssemblyByDll("BetterExceptionWindowConfigUI.dll").GetName().Version.ToString()
     Private Declare Sub CrashMe Lib "BewNativeCodeCrashTest.dll" ()
-    ''' <summary>Owner of the crash-test campaign listener (non-serialized, gone with the campaign).</summary>
-    Private ReadOnly CrashTestOwner As New Object()
 
 
     Private Sub ShowRestartMessageBox()
@@ -287,7 +285,7 @@ Public Module BewConfigurationUserInterface
                 End Function) _
                 .AddButton(
                 "CrashtestCampaignHourly",
-                "{=CrashTestHourly}Crash Test: throw on every campaign hour",
+                "{=CrashTestHourly}Crash Test: throw on every campaign hour (on/off)",
                 New ProxyRef(Of Action)(
                     Function() As Action
                         Return Sub()
@@ -295,12 +293,14 @@ Public Module BewConfigurationUserInterface
                                        MsgBoxBannerlord("Crash test", "Start or load a campaign first.")
                                        Exit Sub
                                    End If
-                                   MsgBoxBannerlord("Warning!", "An exception will be thrown on every campaign hour until you restart the game, like a broken mod listener. Use it to test repeated errors, pausing, ignoring, tainted saves and the emergency save. Do not save over a save you care about.",
+                                   If CrashTests.IsHourlyCrashOn Then
+                                       CrashTests.SetHourlyCrash(False)
+                                       MsgBoxBannerlord("Crash test", "Hourly crash test is OFF.")
+                                       Exit Sub
+                                   End If
+                                   MsgBoxBannerlord("Warning!", "An exception will be thrown on every campaign hour, like a broken mod listener, until you press this button again or type bew.crash_hourly off in the console. Use it to test repeated errors, pausing, ignoring, tainted saves and the emergency save. Do not save over a save you care about.",
                                 Sub()
-                                    TaleWorlds.CampaignSystem.CampaignEvents.HourlyTickEvent.AddNonSerializedListener(CrashTestOwner,
-                                        Sub()
-                                            Throw New InvalidOperationException("BEW crash test: exception in an hourly campaign listener")
-                                        End Sub)
+                                    CrashTests.SetHourlyCrash(True)
                                 End Sub,
                                 Sub()
 
