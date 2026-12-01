@@ -21,6 +21,8 @@ Public Class ErrorWindow
     Public Shared exceptionData As Exception
     ''' <summary>False when swallowing this exception would hand native code a null pointer.</summary>
     Public Shared CanContinue As Boolean = True
+    ''' <summary>How many times this same exception (type + top frames) was caught this session, including now.</summary>
+    Public Shared OccurrenceCount As Integer = 1
     Shared errorCount = 0
     Dim problematicModules = New SortedSet(Of String)
     Dim html = File.ReadAllText(BewBasePath() & "\errorui.htm")
@@ -42,6 +44,9 @@ Public Class ErrorWindow
             additionalInfo = additionalInfo & "<br />"
         End If
         errorCount = errorCount + 1
+        If OccurrenceCount > 1 Then
+            additionalInfo = additionalInfo & "<b>" & New TextObject("{=BewRepeatedException}This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more.").SetTextVariable("COUNT", OccurrenceCount).ToString() & "</b><br /><br />"
+        End If
         additionalInfo = additionalInfo & GetAdviseOnAttemptContinue()
         If CheckIsAssemblyLoaded("Bannerlord.ButterLib.dll") Then
             html = html.Replace("{butterlibMessage}",

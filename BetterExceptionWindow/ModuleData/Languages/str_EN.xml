@@ -41,6 +41,7 @@
    <!-- ErrorWindow.vb -->
    <string id="BewShowButterlib" text="&lt;a href=&apos;#&apos; onclick=&apos;window.external.ShowButterlibException()&apos;&gt;Click here&lt;/a&gt; to show Butterlib exception.&lt;br /&gt;&lt;br /&gt;"/>
    <string id="BewNoInnterException" text="No inner exception was thrown"/>
+   <string id="BewRepeatedException" text="This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more."/>
 
    <!-- EmergencySave.vb -->
    <string id="BewEmergencySaveBadName" text="This name cannot be used as a file name."/>

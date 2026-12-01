@@ -31,11 +31,36 @@ Public Module ExceptionRouter
         ' A swallowed exception makes a callback return default(T). For pointer results native code then
         ' receives a null pointer and crashes later without a managed stack, so continuing is not offered.
         Dim canContinue = Not (site = CatchSite.NativeCallback AndAlso ReturnsPointer(callback))
+        Dim hash = GetExceptionHash(ex)
+        Dim count = 1
+        SyncLock occurrences
+            If occurrences.TryGetValue(hash, count) Then count += 1 Else count = 1
+            occurrences(hash) = count
+        End SyncLock
         Dim window As New ErrorWindow
         ErrorWindow.exceptionData = ex
         ErrorWindow.CanContinue = canContinue
+        ErrorWindow.OccurrenceCount = count
         If window.ShowDialog() = DialogResult.Retry AndAlso canContinue Then Return Nothing
         Return ex
+    End Function
+
+    ''' <summary>How many times each exception (by <see cref="GetExceptionHash"/>) was caught this session.</summary>
+    Private ReadOnly occurrences As New Dictionary(Of String, Integer)
+
+    ''' <summary>Number of top stack frames that identify "the same" exception.</summary>
+    Private Const HashFrames As Integer = 8
+
+    ''' <summary>
+    ''' Identifies repeats of the same error: exception type plus its top stack frames (the message is left out,
+    ''' it often contains object names or ids that change between repeats).
+    ''' </summary>
+    Public Function GetExceptionHash(ex As Exception) As String
+        Dim frames = If(ex.StackTrace, "").Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries) _
+                                         .Select(Function(f) f.Trim()) _
+                                         .Select(Function(f) If(f.Contains(" in "), f.Substring(0, f.IndexOf(" in ")), f)) _
+                                         .Take(HashFrames)
+        Return ex.GetType().FullName & "|" & String.Join("|", frames)
     End Function
 
     Private Function ReturnsPointer(callback As MethodBase) As Boolean
