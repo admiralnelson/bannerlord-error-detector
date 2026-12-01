@@ -67,7 +67,7 @@
   <string id="htmlXXheader1" text="Bannerlord has encountered a problem and needs to close. We are sorry for the inconvenience. " />
   <string id="htmlXXheader2" text="If you were in the middle of something, the progress you were working on might be lost." />
   <string id="htmlXXheader3" text="Attempt to continue ignores this error once and keeps the game running, at the risk of leaving your game in a corrupted state. To ignore it for the rest of the session, or to pause the campaign first, use the &lt;a href=&quot;#ignore-error&quot; onclick=&quot;GoToTroubleshootOption(&apos;ignore-error&apos;)&quot;&gt;troubleshoot options&lt;/a&gt;." />
-  <string id="htmlXXheader5" text="If this keeps happening, consider saving the error report and send it to the module authors or run a &lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;troubleshoot&lt;/a&gt; to solve the issues." />
+  <string id="htmlXXheader5" text="Keeps happening? Save this error report and send it to the mod authors, or try the &lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;troubleshoot&lt;/a&gt; options to solve it." />
   <string id="htmlXXheader6" text="You can control Better Exception Window behaviour by editing &lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt; in BetterExceptionWindow submodule folder." />
    <!-- exception section -->
   <string id="htmlXXreasons" text="Reasons" />
@@ -101,7 +101,7 @@
    <!-- pause campaign -->
    <string id="htmlXXpauseCampaign" text="Pause the campaign and continue. &lt;br /&gt; Stops campaign time, then continues past this error. Hourly and daily campaign events re-run until the failing one succeeds, so a paused campaign stops them from applying their effects again and again."/>
    <!-- xml checker -->
-   <string id="htmlXXcheckForXml" text=" Check for XML typos if an error were caused by faulty XMLs, tap the button on the right to validate them."/>
+   <string id="htmlXXcheckForXml" text="Check XML files for typos. A faulty XML file can cause errors like this one; tap the button on the right to validate them."/>
    <string id="htmlXXcheckXmlButton" text="Check XML validity"/>
    <!-- disable mods -->
    <string id="htmlXXdisableMods" text="Attempt to disable faulty mods. This option may only work with the original Taleworlds Launcher."/>
@@ -141,7 +141,7 @@
    <string id="javascriptXXxmlChecksDone" text="XML checks done." />
    
    <!-- function saveEmergencyCampaign() { -->
-   <string id="javascriptXXemergencySaveConfirm" text="Depending on the crash, the saved file could be on invalid state.\nOnly use this if the crash is not player data related (i.e crash was caused by user interface bugs, not player data or AI state related)\nContinue to forcefully save the game?" />
+   <string id="javascriptXXemergencySaveConfirm" text="Depending on the crash, the saved file could be in an invalid state.\nUse this only when the crash is not related to player data (for example a user interface bug, not player data or AI state).\nContinue to forcefully save the game?" />
    <string id="javascriptXXemergencySaveAs" text="Save as" />
    <string id="javascriptXXemergencySaveInvalidName" text="Invalid name!" />
    <string id="javascriptXXemergencySaveOk" text="Game saved as: " />
