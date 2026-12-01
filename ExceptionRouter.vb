@@ -38,6 +38,7 @@ Public Module ExceptionRouter
             occurrences(hash) = count
             If canContinue AndAlso suppressed.Contains(hash) Then
                 Console.WriteLine("BetterExceptionWindow: ignored (suppressed for this session, #" & count & "): " & ex.GetType().Name & ": " & ex.Message)
+                SessionTaint.Mark(ex, hash)
                 Return Nothing
             End If
         End SyncLock
@@ -52,6 +53,7 @@ Public Module ExceptionRouter
                     suppressed.Add(hash)
                 End SyncLock
             End If
+            SessionTaint.Mark(ex, hash)
             Return Nothing
         End If
         Return ex

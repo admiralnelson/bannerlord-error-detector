@@ -1,0 +1,65 @@
+Imports System.Security.Cryptography
+Imports System.Text
+
+''' <summary>
+''' A campaign is "tainted" once an exception was swallowed while it was running ("Attempt to continue" or an
+''' ignored repeat). The interrupted game logic is left half-applied and nothing is rolled back, so saves made
+''' afterwards may contain broken world state.
+''' </summary>
+Public Module SessionTaint
+    Private taintedCampaign As WeakReference = Nothing
+    Private swallowedCount As Integer = 0
+    Private lastHash As String = ""
+    Private culpritModule As String = ""
+
+    ''' <summary>True when the current campaign had an exception swallowed.</summary>
+    Public ReadOnly Property IsTainted As Boolean
+        Get
+            Dim current = TaleWorlds.CampaignSystem.Campaign.Current
+            Return current IsNot Nothing AndAlso taintedCampaign IsNot Nothing AndAlso taintedCampaign.Target Is current
+        End Get
+    End Property
+
+    ''' <summary>Records a swallowed exception. Does nothing outside a campaign.</summary>
+    Public Sub Mark(ex As Exception, hash As String)
+        Dim current = TaleWorlds.CampaignSystem.Campaign.Current
+        If current Is Nothing Then Exit Sub
+        If Not IsTainted Then
+            taintedCampaign = New WeakReference(current)
+            swallowedCount = 0
+        End If
+        swallowedCount += 1
+        lastHash = ShortHash(hash)
+        culpritModule = FindCulprit(ex)
+    End Sub
+
+    ''' <summary>"&lt;hash of last exception&gt;;&lt;swallowed count&gt;;&lt;culprit assembly&gt;"</summary>
+    Public Function Describe() As String
+        Return lastHash & ";" & swallowedCount & ";" & culpritModule
+    End Function
+
+    Private Function ShortHash(text As String) As String
+        Using md5 = System.Security.Cryptography.MD5.Create()
+            Dim bytes = md5.ComputeHash(Encoding.UTF8.GetBytes(If(text, "")))
+            Return BitConverter.ToString(bytes, 0, 4).Replace("-", "").ToLowerInvariant()
+        End Using
+    End Function
+
+    ''' <summary>Assembly of the top stack frame that is neither the game, the runtime, Harmony nor BEW.</summary>
+    Private Function FindCulprit(ex As Exception) As String
+        Try
+            Dim own = GetType(SessionTaint).Assembly
+            For Each frame In New StackTrace(ex, False).GetFrames()
+                Dim asm = frame.GetMethod()?.DeclaringType?.Assembly
+                If asm Is Nothing OrElse asm Is own Then Continue For
+                Dim name = asm.GetName().Name
+                If name.StartsWith("TaleWorlds.") OrElse name = "SandBox" OrElse name.StartsWith("SandBox.") OrElse
+                   name.StartsWith("StoryMode") OrElse name = "mscorlib" OrElse name.StartsWith("System") OrElse
+                   name = "0Harmony" OrElse name.StartsWith("Microsoft.") Then Continue For
+                Return name
+            Next
+        Catch
+        End Try
+        Return ""
+    End Function
+End Module
