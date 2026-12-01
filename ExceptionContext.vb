@@ -64,6 +64,13 @@ Public Class ExceptionContext
     Public Property SkippedListeners As New List(Of String)
     ''' <summary>Number of listeners on that event.</summary>
     Public Property ListenerCount As Integer
+    ''' <summary>
+    ''' Game methods on the stack that other mods patched with Harmony, innermost first, as
+    ''' "Type.Method: Module (kind PatchType.PatchMethod), ...". The stack only shows such a method as "Method_PatchN";
+    ''' code from a transpiler runs as part of the method itself, so an error that seems to come from game code can
+    ''' come from one of these mods. BEW's own patches are left out.
+    ''' </summary>
+    Public Property PatchedMethods As New List(Of String)
 
     Private Shared mainThreadId As Integer = -1
 
@@ -130,6 +137,10 @@ Public Class ExceptionContext
         End Try
         Try
             Classify(context, frames)
+        Catch
+        End Try
+        Try
+            context.PatchedMethods = DescribePatchedFrames(frames)
         Catch
         End Try
         Try
@@ -245,6 +256,42 @@ Public Class ExceptionContext
         End Try
     End Function
 
+    Private Const BewHarmonyId As String = "org.calradia.admiralnelson.betterexceptionwindow"
+
+    ''' <summary>See <see cref="PatchedMethods"/>.</summary>
+    Private Shared Function DescribePatchedFrames(frames As List(Of StackFrame)) As List(Of String)
+        Dim result As New List(Of String)
+        Dim seen As New HashSet(Of MethodBase)
+        For Each frame In frames
+            Dim raw = frame.GetMethod()
+            Dim original = FrameMethod(frame)
+            If original Is Nothing OrElse (raw IsNot Nothing AndAlso raw.Equals(original)) Then Continue For ' not patched
+            If Not seen.Add(original) Then Continue For
+            Dim info = Harmony.GetPatchInfo(original)
+            If info Is Nothing Then Continue For
+            Dim owners As New List(Of String)
+            AddPatchOwners(owners, info.Transpilers, "transpiler")
+            AddPatchOwners(owners, info.Prefixes, "prefix")
+            AddPatchOwners(owners, info.Postfixes, "postfix")
+            AddPatchOwners(owners, info.Finalizers, "finalizer")
+            If owners.Count = 0 Then Continue For
+            result.Add(If(original.DeclaringType?.Name, "?") & "." & original.Name & ": " & String.Join(", ", owners))
+        Next
+        Return result
+    End Function
+
+    Private Shared Sub AddPatchOwners(owners As List(Of String), patches As IEnumerable(Of Patch), kind As String)
+        If patches Is Nothing Then Return
+        For Each patch In patches
+            If patch Is Nothing OrElse patch.owner = BewHarmonyId Then Continue For
+            Dim method = patch.PatchMethod
+            Dim asm = method?.DeclaringType?.Assembly
+            Dim moduleId = If(asm Is Nothing, "", ModuleIdOf(asm))
+            Dim name = If(moduleId <> "", moduleId, If(asm?.GetName().Name, If(patch.owner, "?")))
+            owners.Add(name & " (" & kind & " " & If(method?.DeclaringType?.Name, "?") & "." & If(method?.Name, "?") & ")")
+        Next
+    End Sub
+
     Private Shared Function IsFrameworkAssembly(asm As Assembly) As Boolean
         If asm.IsDynamic Then Return True ' Harmony patch wrappers and other generated code
         Dim name = asm.GetName().Name
@@ -314,6 +361,9 @@ Public Class ExceptionContext
                 WriteLog("BetterExceptionWindow:   skipped listener " & listener)
             Next
         End If
+        For Each patched In PatchedMethods
+            WriteLog("BetterExceptionWindow:   patched method on the stack " & patched)
+        Next
         For Each crumb In RecentEvents.Take(10)
             WriteLog("BetterExceptionWindow:   breadcrumb " & crumb)
         Next
