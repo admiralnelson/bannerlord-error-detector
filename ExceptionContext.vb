@@ -71,6 +71,11 @@ Public Class ExceptionContext
     ''' come from one of these mods. BEW's own patches are left out.
     ''' </summary>
     Public Property PatchedMethods As New List(Of String)
+    ''' <summary>
+    ''' Ids of the modules with a transpiler on a game method on the stack. The stack never shows them (their code runs
+    ''' as part of the game method), so the mod list marks them as possible culprits.
+    ''' </summary>
+    Public Property TranspilerModules As New List(Of String)
 
     Private Shared mainThreadId As Integer = -1
 
@@ -140,7 +145,7 @@ Public Class ExceptionContext
         Catch
         End Try
         Try
-            context.PatchedMethods = DescribePatchedFrames(frames)
+            context.PatchedMethods = DescribePatchedFrames(frames, context.TranspilerModules)
         Catch
         End Try
         Try
@@ -259,7 +264,7 @@ Public Class ExceptionContext
     Private Const BewHarmonyId As String = "org.calradia.admiralnelson.betterexceptionwindow"
 
     ''' <summary>See <see cref="PatchedMethods"/>.</summary>
-    Private Shared Function DescribePatchedFrames(frames As List(Of StackFrame)) As List(Of String)
+    Private Shared Function DescribePatchedFrames(frames As List(Of StackFrame), transpilerModules As List(Of String)) As List(Of String)
         Dim result As New List(Of String)
         Dim seen As New HashSet(Of MethodBase)
         For Each frame In frames
@@ -270,23 +275,25 @@ Public Class ExceptionContext
             Dim info = Harmony.GetPatchInfo(original)
             If info Is Nothing Then Continue For
             Dim owners As New List(Of String)
-            AddPatchOwners(owners, info.Transpilers, "transpiler")
-            AddPatchOwners(owners, info.Prefixes, "prefix")
-            AddPatchOwners(owners, info.Postfixes, "postfix")
-            AddPatchOwners(owners, info.Finalizers, "finalizer")
+            AddPatchOwners(owners, info.Transpilers, "transpiler", transpilerModules)
+            AddPatchOwners(owners, info.Prefixes, "prefix", Nothing)
+            AddPatchOwners(owners, info.Postfixes, "postfix", Nothing)
+            AddPatchOwners(owners, info.Finalizers, "finalizer", Nothing)
             If owners.Count = 0 Then Continue For
             result.Add(If(original.DeclaringType?.Name, "?") & "." & original.Name & ": " & String.Join(", ", owners))
         Next
         Return result
     End Function
 
-    Private Shared Sub AddPatchOwners(owners As List(Of String), patches As IEnumerable(Of Patch), kind As String)
+    Private Shared Sub AddPatchOwners(owners As List(Of String), patches As IEnumerable(Of Patch), kind As String,
+                                      ownerModules As List(Of String))
         If patches Is Nothing Then Return
         For Each patch In patches
             If patch Is Nothing OrElse patch.owner = BewHarmonyId Then Continue For
             Dim method = patch.PatchMethod
             Dim asm = method?.DeclaringType?.Assembly
             Dim moduleId = If(asm Is Nothing, "", ModuleIdOf(asm))
+            If ownerModules IsNot Nothing AndAlso moduleId <> "" AndAlso Not ownerModules.Contains(moduleId) Then ownerModules.Add(moduleId)
             Dim name = If(moduleId <> "", moduleId, If(asm?.GetName().Name, If(patch.owner, "?")))
             owners.Add(name & " (" & kind & " " & If(method?.DeclaringType?.Name, "?") & "." & If(method?.Name, "?") & ")")
         Next
