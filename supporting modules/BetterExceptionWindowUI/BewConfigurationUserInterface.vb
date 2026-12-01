@@ -1,6 +1,7 @@
-﻿Imports MCM.Abstractions.FluentBuilder
+﻿Imports BetterExceptionWindow
+Imports MCM.Abstractions.FluentBuilder
 Imports MCM.Common
-Imports BetterExceptionWindow
+Imports TaleWorlds.CampaignSystem
 Public Module BewConfigurationUserInterface
     Dim registered = False
     Dim dontshowMessageBox = False
@@ -289,7 +290,7 @@ Public Module BewConfigurationUserInterface
                 New ProxyRef(Of Action)(
                     Function() As Action
                         Return Sub()
-                                   If TaleWorlds.CampaignSystem.Campaign.Current Is Nothing Then
+                                   If Campaign.Current Is Nothing Then
                                        MsgBoxBannerlord("Crash test", "Start or load a campaign first.")
                                        Exit Sub
                                    End If
