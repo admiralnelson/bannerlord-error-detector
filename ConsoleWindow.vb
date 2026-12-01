@@ -1,5 +1,6 @@
 ﻿Imports System.IO
 Imports System.Text
+Imports Debug = TaleWorlds.Library.Debug
 
 Public Module ConsoleWindow
     Dim consoleSpawned = False
@@ -35,7 +36,7 @@ Public Module ConsoleWindow
         If IsEngineStreamActive Then
             ' Already capturing: replay what was logged before the console existed.
             For Each line In GetEngineLog().Split({vbCrLf, vbLf}, StringSplitOptions.None)
-                WriteCapturedLine("engine", line, TaleWorlds.Library.Debug.DebugColor.White)
+                WriteCapturedLine("engine", line, Debug.DebugColor.White)
             Next
             AddHandler LineCaptured, AddressOf WriteCapturedLine
         Else
@@ -51,28 +52,28 @@ Public Module ConsoleWindow
     End Sub
 
     Private ReadOnly consoleLock As New Object()
-    Private ReadOnly ColorMap As New Dictionary(Of TaleWorlds.Library.Debug.DebugColor, ConsoleColor) From {
-        {TaleWorlds.Library.Debug.DebugColor.White, ConsoleColor.White},
-        {TaleWorlds.Library.Debug.DebugColor.Red, ConsoleColor.Red},
-        {TaleWorlds.Library.Debug.DebugColor.Blue, ConsoleColor.Blue},
-        {TaleWorlds.Library.Debug.DebugColor.Green, ConsoleColor.Green},
-        {TaleWorlds.Library.Debug.DebugColor.Yellow, ConsoleColor.Yellow},
-        {TaleWorlds.Library.Debug.DebugColor.Cyan, ConsoleColor.Cyan},
-        {TaleWorlds.Library.Debug.DebugColor.Magenta, ConsoleColor.Magenta},
-        {TaleWorlds.Library.Debug.DebugColor.Purple, ConsoleColor.Magenta},
-        {TaleWorlds.Library.Debug.DebugColor.BrightWhite, ConsoleColor.White},
-        {TaleWorlds.Library.Debug.DebugColor.DarkRed, ConsoleColor.DarkRed},
-        {TaleWorlds.Library.Debug.DebugColor.DarkBlue, ConsoleColor.DarkBlue},
-        {TaleWorlds.Library.Debug.DebugColor.DarkGreen, ConsoleColor.DarkGreen},
-        {TaleWorlds.Library.Debug.DebugColor.DarkCyan, ConsoleColor.DarkCyan},
-        {TaleWorlds.Library.Debug.DebugColor.DarkYellow, ConsoleColor.DarkYellow}
+    Private ReadOnly ColorMap As New Dictionary(Of Debug.DebugColor, ConsoleColor) From {
+        {Debug.DebugColor.White, ConsoleColor.White},
+        {Debug.DebugColor.Red, ConsoleColor.Red},
+        {Debug.DebugColor.Blue, ConsoleColor.Blue},
+        {Debug.DebugColor.Green, ConsoleColor.Green},
+        {Debug.DebugColor.Yellow, ConsoleColor.Yellow},
+        {Debug.DebugColor.Cyan, ConsoleColor.Cyan},
+        {Debug.DebugColor.Magenta, ConsoleColor.Magenta},
+        {Debug.DebugColor.Purple, ConsoleColor.Magenta},
+        {Debug.DebugColor.BrightWhite, ConsoleColor.White},
+        {Debug.DebugColor.DarkRed, ConsoleColor.DarkRed},
+        {Debug.DebugColor.DarkBlue, ConsoleColor.DarkBlue},
+        {Debug.DebugColor.DarkGreen, ConsoleColor.DarkGreen},
+        {Debug.DebugColor.DarkCyan, ConsoleColor.DarkCyan},
+        {Debug.DebugColor.DarkYellow, ConsoleColor.DarkYellow}
     }
 
     ''' <summary>
     ''' Engine stream active: show the engine lines (managed logs already flow through it), plus managed lines
     ''' tagged [managed] when verbose capture is on. Engine stream off: show managed lines as before.
     ''' </summary>
-    Private Sub WriteCapturedLine(channel As String, line As String, color As TaleWorlds.Library.Debug.DebugColor)
+    Private Sub WriteCapturedLine(channel As String, line As String, color As Debug.DebugColor)
         Dim engineActive = IsEngineStreamActive
         Dim text = line
         Dim fg As ConsoleColor
