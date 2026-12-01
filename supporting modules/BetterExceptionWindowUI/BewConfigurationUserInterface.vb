@@ -94,6 +94,23 @@ Public Module BewConfigurationUserInterface
                         Return boolBuilder _
                                .SetHintText("{=CaptureVerboseLogHint}Record every Debug.Print from the game and mods at all log levels, including messages the engine does not write to rgl_log. Added to the error report.")
                     End Function) _
+                .AddBool(
+                    "RecordBreadcrumbs",
+                    "{=RecordBreadcrumbs}Record recent campaign and battle events",
+                    New ProxyRef(Of Boolean)(
+                    Function() As Boolean
+                        Return RecordBreadcrumbs
+                    End Function,
+                    Sub(o As Boolean)
+                        RecordBreadcrumbs = o
+                        If Not o Then Breadcrumbs.Clear()
+                        If o AndAlso Not Breadcrumbs.IsInstalled Then ShowRestartMessageBox()
+                        SaveSettings()
+                    End Sub),
+                    Function(boolBuilder)
+                        Return boolBuilder _
+                               .SetHintText("{=RecordBreadcrumbsHint}Keep a short list of the last campaign events, campaign actions, battle events and player actions, shown in the error report to tell which objects were involved. Switching it off stops recording at once; restart the game to remove its hooks completely.")
+                    End Function) _
                     .AddBool(
                     "DisableBewButterlibException",
                     "{=DisableBewButterlibException}Disable BewButterlib Exception",

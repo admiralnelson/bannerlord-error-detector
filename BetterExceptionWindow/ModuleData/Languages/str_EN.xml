@@ -13,6 +13,8 @@
   <string id="StreamGameLog" text="Stream game engine log live"/>
   <string id="StreamGameLogHint" text="Capture rgl_log directly from the engine while the game runs, instead of reading the log file after a crash. Also shown live in the console. Restart the game to take effect."/>
   <string id="CaptureVerboseLog" text="Capture verbose managed log"/>
+  <string id="RecordBreadcrumbs" text="Record recent campaign and battle events"/>
+  <string id="RecordBreadcrumbsHint" text="Keep a short list of the last campaign events, campaign actions, battle events and player actions, shown in the error report to tell which objects were involved. Switching it off stops recording at once; restart the game to remove its hooks completely."/>
   <string id="CaptureVerboseLogHint" text="Record every Debug.Print from the game and mods at all log levels, including messages the engine does not write to rgl_log. Added to the error report."/>
   <string id="DisableBewButterlibException" text="Disable BewButterlib Exception"/>
   <string id="DisableBewButterlibExceptionHint" text="Uncheck to restore the old behaviour: the ButterLib exception window first, then the BEW window. Restart the game to take effect."/>
