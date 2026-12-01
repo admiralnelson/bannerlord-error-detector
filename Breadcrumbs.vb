@@ -67,6 +67,22 @@ Public Module Breadcrumbs
         "UseGameObject", "StopUsingGameObject", "EquipWeaponWithNewEntity", "Mount", "Die"}
     Private Const PlayerLabelPrefix As String = "Player "
 
+    ''' <summary>True once the hooks are in place (they are only added at startup).</summary>
+    Public ReadOnly Property IsInstalled As Boolean
+        Get
+            Return labels.Count > 0
+        End Get
+    End Property
+
+    ''' <summary>Called when the option is switched off at runtime: recording stops now; the hooks go away on restart.</summary>
+    Public Sub Clear()
+        SyncLock gate
+            Array.Clear(entries, 0, Capacity)
+            nextIndex = 0
+            filled = 0
+        End SyncLock
+    End Sub
+
     ''' <summary>Patches the recorded methods. Called once from Patches.InitPatch.</summary>
     Public Sub Install(harmony As Harmony)
         If Not RecordBreadcrumbs Then Exit Sub
@@ -119,6 +135,7 @@ Public Module Breadcrumbs
     ''' <summary>Harmony prefix on every recorded method. Must never throw.</summary>
     Private Sub RecordPrefix(__instance As Object, __originalMethod As MethodBase, __args As Object())
         Try
+            If Not RecordBreadcrumbs Then Exit Sub ' switched off at runtime
             Dim label As String = Nothing
             If Not labels.TryGetValue(__originalMethod, label) Then Exit Sub
             ' Agent methods: only the player's agent, not every soldier on the field.
