@@ -1,5 +1,12 @@
 Imports System.Security.Cryptography
 Imports System.Text
+Imports HarmonyLib
+Imports TaleWorlds.CampaignSystem
+Imports TaleWorlds.Core
+Imports TaleWorlds.Library
+Imports TaleWorlds.Localization
+Imports TaleWorlds.SaveSystem
+Imports TaleWorlds.SaveSystem.Load
 
 ''' <summary>
 ''' A campaign is "tainted" once an exception was swallowed while it was running ("Attempt to continue" or an
@@ -17,14 +24,14 @@ Public Module SessionTaint
     ''' <summary>True when the current campaign had an exception swallowed.</summary>
     Public ReadOnly Property IsTainted As Boolean
         Get
-            Dim current = TaleWorlds.CampaignSystem.Campaign.Current
+            Dim current = Campaign.Current
             Return current IsNot Nothing AndAlso taintedCampaign IsNot Nothing AndAlso taintedCampaign.Target Is current
         End Get
     End Property
 
     ''' <summary>Records a swallowed exception. Does nothing outside a campaign.</summary>
     Public Sub Mark(ex As Exception, hash As String)
-        Dim current = TaleWorlds.CampaignSystem.Campaign.Current
+        Dim current = Campaign.Current
         If current Is Nothing Then Exit Sub
         If Not IsTainted Then
             taintedCampaign = New WeakReference(current)
@@ -43,9 +50,9 @@ Public Module SessionTaint
     ''' Remembers whether the save being loaded was tainted. Loading builds a new campaign object, so without this
     ''' a tainted save could be "cleaned" by loading it and saving again.
     ''' </summary>
-    <HarmonyLib.HarmonyPatch(GetType(TaleWorlds.Core.MBSaveLoad), "LoadSaveGameData")>
+    <HarmonyPatch(GetType(MBSaveLoad), "LoadSaveGameData")>
     Public Class LoadedSavePatch
-        Private Shared Sub Postfix(__result As TaleWorlds.SaveSystem.Load.LoadResult)
+        Private Shared Sub Postfix(__result As LoadResult)
             Try
                 loadedSaveMarker = Nothing
                 Dim meta = __result?.MetaData
@@ -65,7 +72,7 @@ Public Module SessionTaint
     Public Sub OnCampaignLoaded()
         Dim marker = loadedSaveMarker
         loadedSaveMarker = Nothing
-        Dim current = TaleWorlds.CampaignSystem.Campaign.Current
+        Dim current = Campaign.Current
         If marker Is Nothing OrElse current Is Nothing Then Exit Sub
         Dim parts = marker.Split(";"c)
         taintedCampaign = New WeakReference(current)
@@ -74,8 +81,8 @@ Public Module SessionTaint
         Dim count As Integer
         swallowedCount = If(parts.Length > 1 AndAlso Integer.TryParse(parts(1), count), count, 1)
         culpritModule = If(parts.Length > 2, parts(2), "")
-        Dim warning = New TaleWorlds.Localization.TextObject("{=BewTaintedSaveLoaded}Better Exception Window: this save was made after an error was ignored, so its state may be broken. Saves that would overwrite an existing save go to a new slot instead.").ToString()
-        TaleWorlds.Library.InformationManager.DisplayMessage(New TaleWorlds.Library.InformationMessage(warning, TaleWorlds.Library.Color.FromUint(&HFFFF8800UI)))
+        Dim warning = New TextObject("{=BewTaintedSaveLoaded}Better Exception Window: this save was made after an error was ignored, so its state may be broken. Saves that would overwrite an existing save go to a new slot instead.").ToString()
+        InformationManager.DisplayMessage(New InformationMessage(warning, Color.FromUint(&HFFFF8800UI)))
         Console.WriteLine(warning)
     End Sub
 
@@ -91,9 +98,9 @@ Public Module SessionTaint
     ''' MBSaveLoad.GetSaveMetaData builds the metadata of every save: normal saves, autosaves, quicksaves and BEW's
     ''' emergency save. Later loads, BEW and save tools can then tell that the save may hold broken world state.
     ''' </summary>
-    <HarmonyLib.HarmonyPatch(GetType(TaleWorlds.Core.MBSaveLoad), "GetSaveMetaData")>
+    <HarmonyPatch(GetType(MBSaveLoad), "GetSaveMetaData")>
     Public Class SaveMetaDataPatch
-        Private Shared Sub Postfix(ByRef __result As TaleWorlds.SaveSystem.MetaData)
+        Private Shared Sub Postfix(ByRef __result As MetaData)
             Try
                 If __result IsNot Nothing AndAlso IsTainted Then __result(MetaDataKey) = Describe()
             Catch ex As Exception
@@ -107,30 +114,30 @@ Public Module SessionTaint
     ''' campaign a save that would replace an existing file is written to a new slot instead, so the last good save
     ''' is kept, and the player is warned.
     ''' </summary>
-    <HarmonyLib.HarmonyPatch(GetType(TaleWorlds.Core.MBSaveLoad), "OverwriteSaveAux")>
+    <HarmonyPatch(GetType(MBSaveLoad), "OverwriteSaveAux")>
     Public Class RedirectSavePatch
         Private Shared Sub Prefix(ByRef saveName As String)
             Try
                 If Not IsTainted OrElse String.IsNullOrEmpty(saveName) Then Exit Sub
                 ' Files written after the taint may be overwritten again (quicksave, autosave rotation).
                 If redirects.ContainsValue(saveName) Then Exit Sub
-                If Not TaleWorlds.Core.MBSaveLoad.IsSaveGameFileExists(saveName) Then Exit Sub
+                If Not MBSaveLoad.IsSaveGameFileExists(saveName) Then Exit Sub
                 Dim original = saveName
                 Dim candidate As String = Nothing
                 If Not redirects.TryGetValue(original, candidate) Then
                     Dim baseName = original & "_BEW_" & DateTime.Now.ToString("yyyyMMdd_HHmmss")
                     candidate = baseName
                     Dim i = 2
-                    While TaleWorlds.Core.MBSaveLoad.IsSaveGameFileExists(candidate)
+                    While MBSaveLoad.IsSaveGameFileExists(candidate)
                         candidate = baseName & "_" & i
                         i += 1
                     End While
                     redirects(original) = candidate
                 End If
                 saveName = candidate
-                Dim warning = New TaleWorlds.Localization.TextObject("{=BewTaintedSaveRedirected}Better Exception Window: this campaign continued after an error, so its state may be broken. To keep your previous save, the game was saved as ""{NEW}"" instead of overwriting ""{OLD}"".") _
+                Dim warning = New TextObject("{=BewTaintedSaveRedirected}Better Exception Window: this campaign continued after an error, so its state may be broken. To keep your previous save, the game was saved as ""{NEW}"" instead of overwriting ""{OLD}"".") _
                     .SetTextVariable("NEW", candidate).SetTextVariable("OLD", original).ToString()
-                TaleWorlds.Library.InformationManager.DisplayMessage(New TaleWorlds.Library.InformationMessage(warning, TaleWorlds.Library.Color.FromUint(&HFFFF8800UI)))
+                InformationManager.DisplayMessage(New InformationMessage(warning, Color.FromUint(&HFFFF8800UI)))
                 Console.WriteLine(warning)
             Catch ex As Exception
                 Console.WriteLine("BetterExceptionWindow: could not redirect the save: " & ex.Message)
@@ -139,8 +146,8 @@ Public Module SessionTaint
     End Class
 
     Private Function ShortHash(text As String) As String
-        Using md5 = System.Security.Cryptography.MD5.Create()
-            Dim bytes = md5.ComputeHash(Encoding.UTF8.GetBytes(If(text, "")))
+        Using hasher = MD5.Create()
+            Dim bytes = hasher.ComputeHash(Encoding.UTF8.GetBytes(If(text, "")))
             Return BitConverter.ToString(bytes, 0, 4).Replace("-", "").ToLowerInvariant()
         End Using
     End Function
