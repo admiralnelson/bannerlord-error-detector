@@ -64,6 +64,13 @@ Public Class ExceptionContext
 
     Private Shared mainThreadId As Integer = -1
 
+    ''' <summary>True on the game thread (and before the first tick, when it is not known yet).</summary>
+    Public Shared ReadOnly Property IsMainThread As Boolean
+        Get
+            Return mainThreadId = -1 OrElse Thread.CurrentThread.ManagedThreadId = mainThreadId
+        End Get
+    End Property
+
     ''' <summary>
     ''' Called on every application tick (Main.OnApplicationTick), which runs on the game thread; only the first call
     ''' counts. OnSubModuleLoad is not used: modules load on a different thread than the one that ticks the game.

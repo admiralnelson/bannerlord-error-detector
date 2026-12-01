@@ -45,6 +45,8 @@ Public Module Breadcrumbs
         Public Calls As Long
         ''' <summary>Stopwatch ticks spent inside the prefix.</summary>
         Public Ticks As Long
+        ''' <summary>Calls made from a thread other than the game thread (parallel ticks): these contend for the buffer lock.</summary>
+        Public WorkerCalls As Long
     End Class
 
     Private ReadOnly targets As New Dictionary(Of MethodBase, Target)
@@ -164,6 +166,7 @@ Public Module Breadcrumbs
             If target IsNot Nothing Then
                 Interlocked.Increment(target.Calls)
                 Interlocked.Add(target.Ticks, Stopwatch.GetTimestamp() - started)
+                If Not ExceptionContext.IsMainThread Then Interlocked.Increment(target.WorkerCalls)
             End If
         End Try
     End Sub
@@ -187,17 +190,17 @@ Public Module Breadcrumbs
     Public Function StatsReport(Optional top As Integer = 20) As String
         If targets.Count = 0 Then Return "Breadcrumbs are not installed (switched off at startup)."
         Dim seconds = Math.Max(0.001, (Stopwatch.GetTimestamp() - installedAt) / CDbl(Stopwatch.Frequency))
-        Dim list = targets.Values.Select(Function(t) New With {t.Label, .Calls = Interlocked.Read(t.Calls), .Ticks = Interlocked.Read(t.Ticks)}).ToList()
+        Dim list = targets.Values.Select(Function(t) New With {t.Label, .Calls = Interlocked.Read(t.Calls), .Ticks = Interlocked.Read(t.Ticks), .Worker = Interlocked.Read(t.WorkerCalls)}).ToList()
         Dim totalCalls = list.Sum(Function(t) t.Calls)
         Dim totalMs = list.Sum(Function(t) t.Ticks) * 1000.0 / Stopwatch.Frequency
         Dim sb As New StringBuilder()
         sb.AppendLine(String.Format("Breadcrumb hooks: {0} methods, {1:N0} calls in {2:N0} s ({3:N1}/s), {4:N1} ms inside hooks ({5:N3} ms per second of play). Recording is {6}.",
                                     targets.Count, totalCalls, seconds, totalCalls / seconds, totalMs, totalMs / seconds, If(RecordBreadcrumbs, "on", "off")))
-        sb.AppendLine("calls      per s      ms total  avg us  method")
+        sb.AppendLine("calls      per s      ms total  avg us  worker  method")
         For Each t In list.OrderByDescending(Function(x) x.Calls).Take(top)
             If t.Calls = 0 Then Exit For
             Dim ms = t.Ticks * 1000.0 / Stopwatch.Frequency
-            sb.AppendLine(String.Format("{0,-10:N0} {1,-10:N1} {2,-9:N1} {3,-7:N2} {4}", t.Calls, t.Calls / seconds, ms, ms * 1000.0 / t.Calls, t.Label))
+            sb.AppendLine(String.Format("{0,-10:N0} {1,-10:N1} {2,-9:N1} {3,-7:N2} {4,-7:N0} {5}", t.Calls, t.Calls / seconds, ms, ms * 1000.0 / t.Calls, t.Worker, t.Label))
         Next
         Return sb.ToString()
     End Function
