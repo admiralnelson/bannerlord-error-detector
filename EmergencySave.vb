@@ -1,7 +1,11 @@
 Imports System.Reflection
 Imports System.Threading.Tasks
+Imports HarmonyLib
+Imports Newtonsoft.Json
+Imports TaleWorlds.CampaignSystem
 Imports TaleWorlds.Core
 Imports TaleWorlds.Library
+Imports TaleWorlds.Localization
 Imports TaleWorlds.SaveSystem
 Imports TaleWorlds.SaveSystem.Save
 
@@ -40,17 +44,17 @@ Public Module EmergencySave
                 Return False
             End If
             If String.IsNullOrWhiteSpace(filename) OrElse filename.IndexOfAny(IO.Path.GetInvalidFileNameChars()) >= 0 Then
-                MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveBadName}This name cannot be used as a file name.").ToString(), MsgBoxStyle.Critical)
+                MsgBox(New TextObject("{=BewEmergencySaveBadName}This name cannot be used as a file name.").ToString(), MsgBoxStyle.Critical)
                 Return False
             End If
             ' The file driver opens with FileMode.Create: an existing save would be replaced without a warning,
             ' and a good save must never be overwritten by a snapshot of a broken session.
             If MBSaveLoad.IsSaveGameFileExists(filename) Then
-                MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveExists}A save with this name already exists. Choose a new name: the emergency save never overwrites an existing save.").ToString(), MsgBoxStyle.Critical)
+                MsgBox(New TextObject("{=BewEmergencySaveExists}A save with this name already exists. Choose a new name: the emergency save never overwrites an existing save.").ToString(), MsgBoxStyle.Critical)
                 Return False
             End If
             Dim behaviorProblems = RefreshBehaviorData()
-            Dim campaignSaveMetaData = TaleWorlds.CampaignSystem.Campaign.Current.SaveHandler.GetSaveMetaData()
+            Dim campaignSaveMetaData = Campaign.Current.SaveHandler.GetSaveMetaData()
 
             Dim getSaveMetaData = GetType(MBSaveLoad).GetMethod("GetSaveMetaData", BindingFlags.NonPublic Or BindingFlags.Static)
             Dim saveMetaData As MetaData = getSaveMetaData.Invoke(Nothing, {campaignSaveMetaData})
@@ -93,12 +97,12 @@ Public Module EmergencySave
             Catch
             End Try
             If written Is Nothing OrElse written(MetaDataKey) Is Nothing Then
-                MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveUnreadable}The save was written but its header cannot be read back. Do not rely on this save.").ToString(), MsgBoxStyle.Critical)
+                MsgBox(New TextObject("{=BewEmergencySaveUnreadable}The save was written but its header cannot be read back. Do not rely on this save.").ToString(), MsgBoxStyle.Critical)
                 Return False
             End If
             WriteReport(filename, behaviorProblems)
             If behaviorProblems.Count > 0 Then
-                MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveBehaviorsFailed}The game was saved, but the data of these campaign behaviors could not be saved (they will start fresh when this save is loaded). The mod that owns them is a likely cause of the crash:").ToString() &
+                MsgBox(New TextObject("{=BewEmergencySaveBehaviorsFailed}The game was saved, but the data of these campaign behaviors could not be saved (they will start fresh when this save is loaded). The mod that owns them is a likely cause of the crash:").ToString() &
                        vbCrLf & vbCrLf & String.Join(vbCrLf, behaviorProblems), MsgBoxStyle.Exclamation)
             End If
             Return True
@@ -119,11 +123,11 @@ Public Module EmergencySave
     Private Function RefreshBehaviorData() As List(Of String)
         Dim problems As New List(Of String)
         Try
-            Dim manager = TaleWorlds.CampaignSystem.Campaign.Current.CampaignBehaviorManager
-            Dim behaviors = TryCast(HarmonyLib.AccessTools.Field(manager.GetType(), "_campaignBehaviors")?.GetValue(manager), IEnumerable(Of TaleWorlds.CampaignSystem.CampaignBehaviorBase))
-            Dim store = HarmonyLib.AccessTools.Field(manager.GetType(), "_campaignBehaviorDataStore")?.GetValue(manager)
-            Dim clear = If(store Is Nothing, Nothing, HarmonyLib.AccessTools.Method(store.GetType(), "ClearBehaviorData"))
-            Dim saveOne = If(store Is Nothing, Nothing, HarmonyLib.AccessTools.Method(store.GetType(), "SaveBehaviorData"))
+            Dim manager = Campaign.Current.CampaignBehaviorManager
+            Dim behaviors = TryCast(AccessTools.Field(manager.GetType(), "_campaignBehaviors")?.GetValue(manager), IEnumerable(Of CampaignBehaviorBase))
+            Dim store = AccessTools.Field(manager.GetType(), "_campaignBehaviorDataStore")?.GetValue(manager)
+            Dim clear = If(store Is Nothing, Nothing, AccessTools.Method(store.GetType(), "ClearBehaviorData"))
+            Dim saveOne = If(store Is Nothing, Nothing, AccessTools.Method(store.GetType(), "SaveBehaviorData"))
             If behaviors Is Nothing OrElse clear Is Nothing OrElse saveOne Is Nothing Then
                 problems.Add("(behavior data store not found in this game version: behavior data may be missing or stale)")
                 Return problems
@@ -160,7 +164,7 @@ Public Module EmergencySave
                 {"SaveProblems", problems}
             }
             Dim savePath = FileDriver.GetSaveFilePath(filename & ".sav").FileFullPath
-            IO.File.WriteAllText(IO.Path.ChangeExtension(savePath, ".bew.json"), Newtonsoft.Json.JsonConvert.SerializeObject(report, Newtonsoft.Json.Formatting.Indented))
+            IO.File.WriteAllText(IO.Path.ChangeExtension(savePath, ".bew.json"), JsonConvert.SerializeObject(report, Formatting.Indented))
         Catch e As Exception
             Console.WriteLine("BetterExceptionWindow: could not write the emergency save report: " & e.Message)
         End Try
@@ -168,8 +172,8 @@ Public Module EmergencySave
 
     Private Function GetGameHandlers() As List(Of GameHandler)
         Try
-            Dim system = HarmonyLib.AccessTools.Field(GetType(Game), "_gameEntitySystem")?.GetValue(Game.Current)
-            Dim components = If(system Is Nothing, Nothing, HarmonyLib.AccessTools.Property(system.GetType(), "Components")?.GetValue(system))
+            Dim system = AccessTools.Field(GetType(Game), "_gameEntitySystem")?.GetValue(Game.Current)
+            Dim components = If(system Is Nothing, Nothing, AccessTools.Property(system.GetType(), "Components")?.GetValue(system))
             Dim list = TryCast(components, IEnumerable)
             If list IsNot Nothing Then Return list.OfType(Of GameHandler)().ToList()
         Catch
