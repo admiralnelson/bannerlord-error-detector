@@ -200,6 +200,7 @@
   <!-- function CheckCampaignIsRunning() { and function SaveGameAttachement() {  -->
   <string id="javascriptXXgameIsNotRunningCampaign" text="This option is not available because the game is not running campaign." />
   <string id="javascriptXXpauseNotInMission" text="Not available during a battle or mission: campaign time does not run there. To stop this error from coming back every frame, ignore it for this session instead." />
+  <string id="javascriptXXcannotIgnoreMemoryCorruption" text="Not available for this error: the game engine accessed invalid memory, so memory may already be corrupt. You can still attempt to continue once, but this error is not hidden silently." />
   <string id="javascriptXXcannotContinueThisError" text="Not available for this error: the game cannot safely continue past it." />
 
    <!-- function SaveGameAttachement() {  and function AttachSaveGame() { -->

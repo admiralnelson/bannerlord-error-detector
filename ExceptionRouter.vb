@@ -31,12 +31,14 @@ Public Module ExceptionRouter
         ' A swallowed exception makes a callback return default(T). For pointer results native code then
         ' receives a null pointer and crashes later without a managed stack, so continuing is not offered.
         Dim canContinue = Not (site = CatchSite.NativeCallback AndAlso ReturnsPointer(callback))
+        ' Continuing once after memory corruption is the player's call, but repeating it silently every tick is not.
+        Dim canIgnoreForSession = canContinue AndAlso Not IsCorruptedState(ex)
         Dim hash = GetExceptionHash(ex)
         Dim count = 1
         SyncLock occurrences
             If occurrences.TryGetValue(hash, count) Then count += 1 Else count = 1
             occurrences(hash) = count
-            If canContinue AndAlso suppressed.Contains(hash) Then
+            If canIgnoreForSession AndAlso suppressed.Contains(hash) Then
                 LogSuppressed(ex, count)
                 SessionTaint.Mark(ex, hash)
                 Return Nothing
@@ -45,10 +47,11 @@ Public Module ExceptionRouter
         Dim window As New ErrorWindow
         ErrorWindow.exceptionData = ex
         ErrorWindow.CanContinue = canContinue
+        ErrorWindow.CanIgnoreForSession = canIgnoreForSession
         ErrorWindow.OccurrenceCount = count
         ErrorWindow.SuppressRequested = False
         If window.ShowDialog() = DialogResult.Retry AndAlso canContinue Then
-            If ErrorWindow.SuppressRequested Then
+            If ErrorWindow.SuppressRequested AndAlso canIgnoreForSession Then
                 SyncLock occurrences
                     suppressed.Add(hash)
                 End SyncLock
@@ -120,6 +123,21 @@ Public Module ExceptionRouter
         End Try
         Console.WriteLine(line)
     End Sub
+
+    ''' <summary>
+    ''' True when the chain holds an access violation: native code read or wrote invalid memory, and the process
+    ''' memory may already be corrupt. (These reach BEW as managed exceptions because the launcher config enables
+    ''' legacyCorruptedStateExceptionsPolicy.)
+    ''' </summary>
+    Public Function IsCorruptedState(ex As Exception) As Boolean
+        Dim seen As New HashSet(Of Exception)
+        Dim current = ex
+        While current IsNot Nothing AndAlso seen.Add(current)
+            If TypeOf current Is AccessViolationException Then Return True
+            current = current.InnerException
+        End While
+        Return False
+    End Function
 
     Private Function ReturnsPointer(callback As MethodBase) As Boolean
         Dim info = TryCast(callback, MethodInfo)

@@ -25,6 +25,8 @@ Public Class ErrorWindow
     Public Shared OccurrenceCount As Integer = 1
     ''' <summary>Set when the user continues with "ignore this error for the rest of the session".</summary>
     Public Shared SuppressRequested As Boolean = False
+    ''' <summary>False for errors that must not be ignored silently for the session (memory corruption).</summary>
+    Public Shared CanIgnoreForSession As Boolean = True
     Shared errorCount = 0
     Dim problematicModules = New SortedSet(Of String)
     Dim html = File.ReadAllText(BewBasePath() & "\errorui.htm")
@@ -277,8 +279,11 @@ Public Class ErrorWindow
     Public Function IsInMission() As Boolean
         Return TaleWorlds.MountAndBlade.Mission.Current IsNot Nothing
     End Function
+    Public Function CanIgnoreThisForSession() As Boolean
+        Return CanIgnoreForSession
+    End Function
     Public Sub SuppressAndContinue()
-        If Not CanContinue Then Exit Sub
+        If Not CanContinue OrElse Not CanIgnoreForSession Then Exit Sub
         SuppressRequested = True
         AttemptToContinue()
     End Sub
