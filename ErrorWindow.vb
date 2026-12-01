@@ -4,15 +4,19 @@ Imports System.IO
 Imports System.Reflection
 Imports System.Runtime.InteropServices
 Imports System.Security.Permissions
+Imports System.Text
 Imports System.Text.RegularExpressions
 Imports System.Windows.Forms
 Imports System.Windows.Forms.LinkLabel
 Imports System.Xml
 Imports HarmonyLib
 Imports Newtonsoft.Json
+Imports Newtonsoft.Json.Linq
+Imports TaleWorlds.CampaignSystem
 Imports TaleWorlds.Core
 Imports TaleWorlds.Library
 Imports TaleWorlds.Localization
+Imports TaleWorlds.MountAndBlade
 Imports TaleWorlds.SaveSystem
 
 <PermissionSet(SecurityAction.Demand, Name:="FullTrust")>
@@ -134,7 +138,7 @@ Public Class ErrorWindow
         End If
         Try
             Dim text = File.ReadAllText(BewBasePath() & "\solutions.json")
-            Dim entries = Newtonsoft.Json.Linq.JArray.Parse(text)
+            Dim entries = JArray.Parse(text)
             Dim haystack = BuildExceptionHaystack(exceptionData)
             ' An entry matches when ALL of its keywords appear somewhere in the exception chain
             ' (type names, messages, stack traces).
@@ -152,9 +156,9 @@ Public Class ErrorWindow
                 If words.Count = 0 OrElse Not words.All(Function(k) haystack.Contains(k)) Then Continue For
                 Dim priority = 0
                 Dim priorityToken = entry("Priority")
-                If priorityToken IsNot Nothing AndAlso priorityToken.Type = Newtonsoft.Json.Linq.JTokenType.Integer Then priority = CInt(priorityToken)
+                If priorityToken IsNot Nothing AndAlso priorityToken.Type = JTokenType.Integer Then priority = CInt(priorityToken)
                 Dim fallbackToken = entry("Fallback")
-                Dim isFallback = fallbackToken IsNot Nothing AndAlso fallbackToken.Type = Newtonsoft.Json.Linq.JTokenType.Boolean AndAlso CBool(fallbackToken)
+                Dim isFallback = fallbackToken IsNot Nothing AndAlso fallbackToken.Type = JTokenType.Boolean AndAlso CBool(fallbackToken)
                 matched.Add(Tuple.Create(priority, index, isFallback, reason))
             Next
             Dim hasSpecific = matched.Any(Function(m) Not m.Item3 AndAlso m.Item1 >= 0)
@@ -170,7 +174,7 @@ Public Class ErrorWindow
 
     ''' <summary>Type name + message + stack trace of the exception and everything nested inside it.</summary>
     Private Shared Function BuildExceptionHaystack(root As Exception) As String
-        Dim sb As New System.Text.StringBuilder()
+        Dim sb As New StringBuilder()
         Dim pending As New Stack(Of Exception)
         Dim seen As New HashSet(Of Exception)
         If root IsNot Nothing Then pending.Push(root)
@@ -280,7 +284,7 @@ Public Class ErrorWindow
     ''' pausing the campaign does nothing there.
     ''' </summary>
     Public Function IsInMission() As Boolean
-        Return TaleWorlds.MountAndBlade.Mission.Current IsNot Nothing
+        Return Mission.Current IsNot Nothing
     End Function
     Public Function CanIgnoreThisForSession() As Boolean
         Return CanIgnoreForSession
@@ -297,8 +301,8 @@ Public Class ErrorWindow
     Public Sub StopTimeAndContinue()
         If Not CanContinue Then Exit Sub
         Try
-            Dim campaign = TaleWorlds.CampaignSystem.Campaign.Current
-            If campaign IsNot Nothing Then campaign.TimeControlMode = TaleWorlds.CampaignSystem.CampaignTimeControlMode.Stop
+            Dim current = Campaign.Current
+            If current IsNot Nothing Then current.TimeControlMode = CampaignTimeControlMode.Stop
         Catch ex As Exception
             Console.WriteLine("BetterExceptionWindow: could not stop campaign time: " & ex.Message)
         End Try
@@ -633,7 +637,7 @@ Public Class ErrorWindow
         If errorDetected Then widget.Document.InvokeScript("finishSearch", New Object() {errorDetected})
     End Sub
     Public Function IsCampaignRunning()
-        Return TaleWorlds.CampaignSystem.Campaign.Current IsNot Nothing
+        Return Campaign.Current IsNot Nothing
     End Function
     Public Function GetEmergencySaveName() As String
         Return EmergencySave.GetDefaultName()
