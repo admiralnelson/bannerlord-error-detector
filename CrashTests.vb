@@ -1,5 +1,6 @@
 Imports TaleWorlds.CampaignSystem
 Imports TaleWorlds.Library
+Imports TaleWorlds.MountAndBlade
 
 ''' <summary>
 ''' Crash tests for BEW's own features. Lives in the main BEW assembly (loaded at startup) so the console command is
@@ -57,4 +58,51 @@ Public Module CrashTests
                   "Hourly crash test is ON: an exception is thrown on every campaign hour. Turn it off with: bew.crash_hourly off",
                   "Hourly crash test is OFF.")
     End Function
+
+    ''' <summary>
+    ''' bew.crash_mission [once|every|off] — adds a mission logic that throws from its mission tick, like a broken mod
+    ''' behaviour: once (default) on the next tick, or every tick until switched off or the mission ends.
+    ''' </summary>
+    <CommandLineFunctionality.CommandLineArgumentFunction("crash_mission", "bew")>
+    Public Function CrashMissionCommand(args As List(Of String)) As String
+        Dim current = Mission.Current
+        If current Is Nothing Then Return "Start a battle or another mission first."
+        Dim arg = If(args IsNot Nothing AndAlso args.Count > 0, args(0).Trim().ToLowerInvariant(), "once")
+        Dim existing = current.GetMissionBehavior(Of CrashTestMissionLogic)()
+        Select Case arg
+            Case "off"
+                If existing IsNot Nothing Then current.RemoveMissionBehavior(existing)
+                Return "Mission crash test is OFF."
+            Case "once", "every"
+                If existing Is Nothing Then
+                    existing = New CrashTestMissionLogic()
+                    current.AddMissionBehavior(existing)
+                End If
+                existing.Arm(arg = "every")
+                Return If(arg = "every",
+                          "Mission crash test is ON: an exception is thrown on every mission tick. Turn it off with: bew.crash_mission off",
+                          "Mission crash test: an exception will be thrown on the next mission tick.")
+            Case Else
+                Return "Usage: bew.crash_mission [once|every|off]"
+        End Select
+    End Function
 End Module
+
+''' <summary>The mission logic added by bew.crash_mission.</summary>
+Public Class CrashTestMissionLogic
+    Inherits MissionLogic
+
+    Private every As Boolean
+    Private armed As Boolean
+
+    Public Sub Arm(everyTick As Boolean)
+        every = everyTick
+        armed = True
+    End Sub
+
+    Public Overrides Sub OnMissionTick(dt As Single)
+        If Not armed Then Exit Sub
+        If Not every Then armed = False
+        Throw New InvalidOperationException("BEW crash test: exception in a mission behaviour tick")
+    End Sub
+End Class
