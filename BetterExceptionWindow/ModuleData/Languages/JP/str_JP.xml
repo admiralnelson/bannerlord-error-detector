@@ -30,7 +30,6 @@
   <string id="AboutButton" text="このプログラムについて"/>
   <string id="AboutHint" text="このプログラムについてです。"/>
   <string id="FeedbackLabel" text="匿名のフィードバックを送信"/>
-  <string id="FeedbackButton" text="フィードバックを送る"/>
   <string id="FeedbackHint" text="オンラインサーベイのフォームから、Better Exception Window の現状に関してあなたの意見やフィードバックを提出します。記入は1分未満で終わります。"/>
 
   <!-- ErrorWindow.vb -->
@@ -215,6 +214,31 @@
   <string id="javascriptXXcannotIgnoreMemoryCorruption" text="このエラーには使用できません: ゲームエンジンが無効なメモリにアクセスしたため、メモリがすでに破損している可能性があります。一度だけ続行を試すことはできますが、このエラーを表示せずに隠すことはできません。"/>
   <string id="javascriptXXcannotContinueThisError" text="このエラーには使用できません: このエラーを無視して安全に続行することはできません。"/>
   <string id="javascriptXXsuppressConfirm" text="このエラーは、ゲームを再起動するまで表示されずに無視されます。\n失敗しているゲーム処理はバックグラウンドで失敗し続け、キャンペーンマップではエラーの前に実行された部分が何度も繰り返し適用される可能性があります。\n通常はキャンペーンを一時停止する方が安全です。それでも無視しますか?"/>
+  <!-- added in BEW v10 -->
+  <string id="htmlXXimpact" text="影響"/>
+  <string id="BewContextImpact" text="想定される影響"/>
+  <string id="BewContextCulprit" text="エラーを投げたモジュール"/>
+  <string id="BewContextCulpritNone" text="見つかりません（スタックにはゲームのコードしかありません）"/>
+  <string id="BewContextAction" text="中断されたキャンペーンアクション"/>
+  <string id="BewContextEvent" text="中断されたキャンペーンイベント"/>
+  <string id="BewContextState" text="ゲームの状態"/>
+  <string id="BewContextThrowingListener" text="エラーを投げたイベントリスナー"/>
+  <string id="BewContextSkippedListeners" text="スキップされたイベントリスナー"/>
+  <string id="BewContextSkippedListenersNote" text="同じイベントのこれらのリスナーは実行されなかったため、それぞれが担当するゲーム処理は行われていません："/>
+  <string id="BewContextNoSkippedListeners" text="なし：このイベントの最後のリスナーでした"/>
+  <string id="BewContextPatchedMethods" text="Modが変更したゲームメソッド"/>
+  <string id="BewContextPatchedMethodsNote" text="Modがスタック上のこれらのゲームメソッドを変更しています（スタックでは Method_PatchN と表示されます）。transpiler はメソッド自体のコードを書き換えるため、ゲームのコードから発生したように見えるエラーが、これらのModのいずれかによるものである可能性があります："/>
+  <string id="BewContextRecentEvents" text="最近のキャンペーンイベント（新しい順）"/>
+  <string id="BewImpactUserInterface" text="インターフェースのみ：キャンペーンの世界はおそらく影響を受けていません。"/>
+  <string id="BewImpactWorldChange" text="キャンペーンのアクションまたはイベントが中断されました：世界が中途半端に変更されている可能性があります。続行してセーブすると、その壊れた状態が残るおそれがあります。"/>
+  <string id="BewImpactMission" text="戦闘またはミッション：戦闘のキャンペーン側に影響がある可能性があります。"/>
+  <string id="BewImpactDuringSave" text="セーブ中：もう一度セーブしても同じように失敗する可能性が高いです。"/>
+  <string id="BewImpactDuringLoad" text="ロード中：キャンペーンが一部しか初期化されていない可能性があります。セーブしないでください。"/>
+  <string id="BewImpactModuleLoad" text="モジュールの読み込み中：まだゲームは開始されていませんでした。"/>
+  <string id="BewImpactUnknown" text="不明。"/>
+  <string id="FeedbackButton" text="フィードバックを送る"/>
+  <string id="RecordBreadcrumbs" text="最近のキャンペーンと戦闘のイベントを記録"/>
+  <string id="RecordBreadcrumbsHint" text="直近のキャンペーンイベント、キャンペーンアクション、戦闘イベント、プレイヤーの行動を短いリストとして保持し、どのオブジェクトが関係していたかをエラーレポートに表示します。オフにすると記録はすぐに止まります。フックを完全に取り除くにはゲームを再起動してください。"/>
 
  </strings>
 </base>

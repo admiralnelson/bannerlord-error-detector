@@ -221,6 +221,30 @@
    <string id="javascriptXXcannotIgnoreMemoryCorruption" text="此错误不可用：游戏引擎访问了无效内存，内存可能已经损坏。你仍然可以尝试继续一次，但此错误不会被静默隐藏。"/>
    <string id="javascriptXXcannotContinueThisError" text="此错误不可用：游戏无法安全地跳过它继续运行。"/>
    <string id="javascriptXXsuppressConfirm" text="在重启游戏之前，此错误将被静默忽略。\n出错的游戏逻辑会在后台持续失败，而在战役地图上，错误发生前已执行的部分可能会被一次又一次地重复应用。\n通常暂停战役更安全。仍要忽略吗？"/>
+   <!-- added in BEW v10 -->
+   <string id="htmlXXimpact" text="影响"/>
+   <string id="BewContextImpact" text="可能的影响"/>
+   <string id="BewContextCulprit" text="抛出错误的模组"/>
+   <string id="BewContextCulpritNone" text="未找到（调用栈中只有游戏代码）"/>
+   <string id="BewContextAction" text="被中断的战役行动"/>
+   <string id="BewContextEvent" text="被中断的战役事件"/>
+   <string id="BewContextState" text="游戏状态"/>
+   <string id="BewContextThrowingListener" text="抛出错误的事件监听器"/>
+   <string id="BewContextSkippedListeners" text="被跳过的事件监听器"/>
+   <string id="BewContextSkippedListenersNote" text="同一事件的这些监听器没有运行，因此它们负责的那部分游戏逻辑没有执行："/>
+   <string id="BewContextNoSkippedListeners" text="无：它是此事件的最后一个监听器"/>
+   <string id="BewContextPatchedMethods" text="被模组修改的游戏方法"/>
+   <string id="BewContextPatchedMethodsNote" text="模组修改了调用栈中的这些游戏方法（在调用栈中显示为 Method_PatchN）。transpiler 会改写方法本身的代码，因此看起来来自游戏代码的错误也可能来自这些模组之一："/>
+   <string id="BewContextRecentEvents" text="最近的战役事件（最新的在前）"/>
+   <string id="BewImpactUserInterface" text="仅界面：战役世界可能未受影响。"/>
+   <string id="BewImpactWorldChange" text="一个战役行动或事件被中断：世界可能只改变了一半。继续游戏并保存可能会保留这种损坏的状态。"/>
+   <string id="BewImpactMission" text="战斗或任务：这场战斗在战役层面的部分可能受到影响。"/>
+   <string id="BewImpactDuringSave" text="保存过程中：再次保存很可能会以同样的方式失败。"/>
+   <string id="BewImpactDuringLoad" text="加载过程中：战役可能只初始化了一部分。不要保存它。"/>
+   <string id="BewImpactModuleLoad" text="模块加载期间：当时还没有运行任何游戏。"/>
+   <string id="BewImpactUnknown" text="未知。"/>
+   <string id="RecordBreadcrumbs" text="记录最近的战役和战斗事件"/>
+   <string id="RecordBreadcrumbsHint" text="保留最近的战役事件、战役行动、战斗事件和玩家操作的简短列表，并显示在错误报告中，用来说明涉及了哪些对象。关闭后会立即停止记录；要完全移除其钩子，请重启游戏。"/>
 
  </strings>
 </base>

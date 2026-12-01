@@ -219,6 +219,30 @@
    <string id="javascriptXXcannotIgnoreMemoryCorruption" text="Bu hata için kullanılamaz: oyun motoru geçersiz belleğe erişti, bellek zaten bozulmuş olabilir. Yine de bir kez devam etmeyi deneyebilirsiniz, ancak bu hata sessizce gizlenmez."/>
    <string id="javascriptXXcannotContinueThisError" text="Bu hata için kullanılamaz: oyun bu hatayı güvenli şekilde atlayarak devam edemez."/>
    <string id="javascriptXXsuppressConfirm" text="Bu hata, oyunu yeniden başlatana kadar sessizce yok sayılacak.\nHatalı oyun mantığı arka planda hata vermeye devam eder ve sefer haritasında hatadan önce çalışan kısım tekrar tekrar uygulanabilir.\nSeferi duraklatmak genellikle daha güvenlidir. Yine de yok sayılsın mı?"/>
+   <!-- added in BEW v10 -->
+   <string id="htmlXXimpact" text="Etki"/>
+   <string id="BewContextImpact" text="Olası etki"/>
+   <string id="BewContextCulprit" text="Hatayı fırlatan modül"/>
+   <string id="BewContextCulpritNone" text="bulunamadı (yığında yalnızca oyun kodu var)"/>
+   <string id="BewContextAction" text="Yarıda kalan sefer eylemi"/>
+   <string id="BewContextEvent" text="Yarıda kalan sefer olayı"/>
+   <string id="BewContextState" text="Oyun durumu"/>
+   <string id="BewContextThrowingListener" text="Hatayı fırlatan olay dinleyicisi"/>
+   <string id="BewContextSkippedListeners" text="Atlanan olay dinleyicileri"/>
+   <string id="BewContextSkippedListenersNote" text="Aynı olayın bu dinleyicileri hiç çalışmadı, bu yüzden oyun mantığının onlara ait kısmı gerçekleşmedi:"/>
+   <string id="BewContextNoSkippedListeners" text="yok: bu olayın son dinleyicisiydi"/>
+   <string id="BewContextPatchedMethods" text="Modların değiştirdiği oyun yöntemleri"/>
+   <string id="BewContextPatchedMethodsNote" text="Modlar yığındaki bu oyun yöntemlerini değiştirdi (yığında Method_PatchN olarak görünürler). Bir transpiler yöntemin kendi kodunu yeniden yazar; bu yüzden oyun kodundan geliyormuş gibi görünen bir hata bu modlardan birinden kaynaklanıyor olabilir:"/>
+   <string id="BewContextRecentEvents" text="Son sefer olayları (en yenisi önce)"/>
+   <string id="BewImpactUserInterface" text="Yalnızca arayüz: sefer dünyası büyük olasılıkla etkilenmedi."/>
+   <string id="BewImpactWorldChange" text="Bir sefer eylemi veya olayı yarıda kaldı: dünya yarı yarıya değişmiş olabilir. Devam edip kaydetmek bu bozuk durumu kalıcı hale getirebilir."/>
+   <string id="BewImpactMission" text="Savaş veya görev: savaşın seferle ilgili kısmı etkilenmiş olabilir."/>
+   <string id="BewImpactDuringSave" text="Kaydetme sırasında: yeniden kaydetmek büyük olasılıkla aynı şekilde başarısız olur."/>
+   <string id="BewImpactDuringLoad" text="Yükleme sırasında: sefer yalnızca kısmen başlatılmış olabilir. Kaydetmeyin."/>
+   <string id="BewImpactModuleLoad" text="Modüller yüklenirken: henüz çalışan bir oyun yoktu."/>
+   <string id="BewImpactUnknown" text="Bilinmiyor."/>
+   <string id="RecordBreadcrumbs" text="Son sefer ve savaş olaylarını kaydet"/>
+   <string id="RecordBreadcrumbsHint" text="Son sefer olaylarının, sefer eylemlerinin, savaş olaylarının ve oyuncu eylemlerinin kısa bir listesini tutar ve hangi nesnelerin dahil olduğunu göstermek için hata raporunda gösterir. Kapatıldığında kayıt hemen durur; kancalarını tamamen kaldırmak için oyunu yeniden başlatın."/>
 
  </strings>
 </base>

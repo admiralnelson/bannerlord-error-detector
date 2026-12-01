@@ -229,6 +229,30 @@
 <string id="javascriptXXcannotIgnoreMemoryCorruption" text="Недоступно для этой ошибки: игровой движок обратился к недопустимой памяти, и память может быть уже повреждена. Вы все еще можете один раз попытаться продолжить, но эта ошибка не будет скрыта."/>
 <string id="javascriptXXcannotContinueThisError" text="Недоступно для этой ошибки: игра не может безопасно продолжить работу после нее."/>
 <string id="javascriptXXsuppressConfirm" text="Эта ошибка будет молча игнорироваться до перезапуска игры.\nСбойная игровая логика продолжит давать сбои в фоне, а на карте кампании часть, выполненная до ошибки, может применяться снова и снова.\nОбычно безопаснее поставить кампанию на паузу. Все равно игнорировать?"/>
+<!-- added in BEW v10 -->
+<string id="htmlXXimpact" text="Последствия"/>
+<string id="BewContextImpact" text="Вероятные последствия"/>
+<string id="BewContextCulprit" text="Модуль, вызвавший ошибку"/>
+<string id="BewContextCulpritNone" text="не найден (в стеке только код игры)"/>
+<string id="BewContextAction" text="Прерванное действие кампании"/>
+<string id="BewContextEvent" text="Прерванное событие кампании"/>
+<string id="BewContextState" text="Состояние игры"/>
+<string id="BewContextThrowingListener" text="Обработчик события, вызвавший ошибку"/>
+<string id="BewContextSkippedListeners" text="Пропущенные обработчики события"/>
+<string id="BewContextSkippedListenersNote" text="Эти обработчики того же события так и не были вызваны, поэтому их часть игровой логики не выполнилась:"/>
+<string id="BewContextNoSkippedListeners" text="нет: это был последний обработчик этого события"/>
+<string id="BewContextPatchedMethods" text="Методы игры, измененные модами"/>
+<string id="BewContextPatchedMethodsNote" text="Моды изменили эти методы игры из стека (там они показаны как Method_PatchN). Transpiler переписывает собственный код метода, поэтому ошибка, которая выглядит как ошибка в коде игры, может исходить от одного из этих модов:"/>
+<string id="BewContextRecentEvents" text="Последние события кампании (сначала новые)"/>
+<string id="BewImpactUserInterface" text="Только интерфейс: мир кампании, вероятно, не затронут."/>
+<string id="BewImpactWorldChange" text="Действие или событие кампании было прервано: мир может быть изменен лишь наполовину. Если продолжить и сохраниться, это поврежденное состояние может остаться в сохранении."/>
+<string id="BewImpactMission" text="Битва или миссия: может быть затронута часть битвы, относящаяся к кампании."/>
+<string id="BewImpactDuringSave" text="Во время сохранения: повторное сохранение, скорее всего, завершится такой же ошибкой."/>
+<string id="BewImpactDuringLoad" text="Во время загрузки: кампания может быть инициализирована лишь частично. Не сохраняйте ее."/>
+<string id="BewImpactModuleLoad" text="Во время загрузки модулей: игра еще не была запущена."/>
+<string id="BewImpactUnknown" text="Неизвестно."/>
+<string id="RecordBreadcrumbs" text="Записывать недавние события кампании и битв"/>
+<string id="RecordBreadcrumbsHint" text="Хранить короткий список последних событий кампании, действий кампании, событий битвы и действий игрока и показывать его в отчете об ошибке, чтобы было видно, какие объекты были затронуты. При отключении запись сразу прекращается; чтобы полностью убрать перехваты, перезапустите игру."/>
 
  </strings>
 </base>
