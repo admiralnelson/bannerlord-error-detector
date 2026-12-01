@@ -29,15 +29,8 @@ Public Module MemoryDumper
                                              ByVal CallackParam As IntPtr) As Boolean
     Public Function DumpFile(strDumpFile As String, Optional dumpFullMemory As Boolean = False) As Boolean
 
-        'Create An IO Stream
-        Dim ioDumpFile As IO.FileStream = Nothing
-
-        'Check Existance
-        If (IO.File.Exists(strDumpFile)) Then
-            ioDumpFile = IO.File.Open(strDumpFile, IO.FileMode.Append)
-        Else
-            ioDumpFile = IO.File.Create(strDumpFile)
-        End If
+        ' Always start a fresh file: a minidump appended to an older one cannot be opened.
+        Dim ioDumpFile As IO.FileStream = IO.File.Create(strDumpFile)
 
         'Get Current Process
         Dim ProcToDump As Process = Process.GetCurrentProcess()
