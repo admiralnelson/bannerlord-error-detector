@@ -80,13 +80,12 @@ Public Module ExceptionRouter
     End Function
 
     ''' <summary>
-    ''' An ignored exception still goes to the game log (rgl_log) and stdout: one line with the count and the top
-    ''' stack frame. The full stack trace was logged when the error window was shown for it.
+    ''' An ignored exception still goes to the game log (rgl_log) and stdout, in full: type, message and stack trace
+    ''' of the exception and all its inner exceptions (wrappers such as TargetInvocationException hide the real
+    ''' cause in the inner exception).
     ''' </summary>
     Private Sub LogSuppressed(ex As Exception, count As Integer)
-        Dim topFrame = If(ex.StackTrace, "").Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim()
-        Dim line = "BetterExceptionWindow: ignored exception (suppressed for this session, #" & count & "): " &
-                   ex.GetType().FullName & ": " & ex.Message & If(topFrame Is Nothing, "", " | " & topFrame)
+        Dim line = "BetterExceptionWindow: ignored exception (suppressed for this session, #" & count & "): " & ex.ToString()
         Try
             TaleWorlds.Library.Debug.Print(line)
         Catch
