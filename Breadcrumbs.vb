@@ -54,10 +54,11 @@ Public Module Breadcrumbs
     Private ReadOnly KeptTicks As New HashSet(Of String) From {"HourlyTick", "DailyTick", "WeeklyTick"}
     Private ReadOnly NoisyEvents As New HashSet(Of String) From {
         "OnPartyVisibilityChanged", "OnPartySizeChanged", "OnPlayerBodyPropertiesChanged",
-        "OnMobilePartyNavigationStateChanged", "OnMobilePartyRaftStateChanged", "OnClanInfluenceChanged"}
+        "OnMobilePartyNavigationStateChanged", "OnMobilePartyRaftStateChanged", "OnClanInfluenceChanged",
+        "OnHeroOrPartyTradedGold", "OnItemProduced", "OnItemConsumed", "OnCheckForIssue", "OnCaravanTransactionCompleted"}
     Private ReadOnly NoisyActions As New HashSet(Of String) From {
         "GiveGoldAction", "ChangeClanInfluenceAction", "GainKingdomInfluenceAction", "GainRenownAction",
-        "ChangeRelationAction", "ChangeCrimeRatingAction", "IncreaseSettlementHealthAction"}
+        "ChangeRelationAction", "ChangeCrimeRatingAction", "IncreaseSettlementHealthAction", "SellItemsAction"}
 
     ''' <summary>
     ''' Discrete mission events: mode and state changes, deployment, retreat/surrender/end, behaviours added or removed
