@@ -1,5 +1,6 @@
 Imports System.Reflection
 Imports System.Windows.Forms
+Imports Debug = TaleWorlds.Library.Debug
 
 ''' <summary>Where BEW caught an exception.</summary>
 Public Enum CatchSite
@@ -118,7 +119,7 @@ Public Module ExceptionRouter
     Private Sub LogSuppressed(ex As Exception, count As Integer)
         Dim line = "BetterExceptionWindow: ignored exception (suppressed for this session, #" & count & "): " & ex.ToString()
         Try
-            TaleWorlds.Library.Debug.Print(line)
+            Debug.Print(line)
         Catch
         End Try
         Console.WriteLine(line)
