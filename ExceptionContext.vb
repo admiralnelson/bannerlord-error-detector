@@ -76,6 +76,11 @@ Public Class ExceptionContext
     ''' as part of the game method), so the mod list marks them as possible culprits.
     ''' </summary>
     Public Property TranspilerModules As New List(Of String)
+    ''' <summary>
+    ''' When no culprit module was found: "Module (transpiler Type.Method), ..." of the transpilers on the game method that
+    ''' threw (the innermost non-framework frame). Their code is part of that method, so they are the likely culprit.
+    ''' </summary>
+    Public Property PossibleCulprit As String = ""
 
     Private Shared mainThreadId As Integer = -1
 
@@ -146,6 +151,10 @@ Public Class ExceptionContext
         End Try
         Try
             context.PatchedMethods = DescribePatchedFrames(frames, context.TranspilerModules)
+        Catch
+        End Try
+        Try
+            If context.CulpritModule = "" Then context.PossibleCulprit = TranspilersOfThrowingMethod(frames)
         Catch
         End Try
         Try
@@ -285,6 +294,23 @@ Public Class ExceptionContext
         Return result
     End Function
 
+    ''' <summary>See <see cref="PossibleCulprit"/>.</summary>
+    Private Shared Function TranspilersOfThrowingMethod(frames As List(Of StackFrame)) As String
+        For Each frame In frames
+            Dim original = FrameMethod(frame)
+            Dim asm = original?.DeclaringType?.Assembly
+            If asm Is Nothing OrElse IsFrameworkAssembly(asm) Then Continue For ' e.g. a List indexer the method called
+            Dim raw = frame.GetMethod()
+            If raw IsNot Nothing AndAlso raw.Equals(original) Then Return "" ' not patched
+            Dim info = Harmony.GetPatchInfo(original)
+            If info Is Nothing Then Return ""
+            Dim owners As New List(Of String)
+            AddPatchOwners(owners, info.Transpilers, "transpiler", Nothing)
+            Return String.Join(", ", owners)
+        Next
+        Return ""
+    End Function
+
     Private Shared Sub AddPatchOwners(owners As List(Of String), patches As IEnumerable(Of Patch), kind As String,
                                       ownerModules As List(Of String))
         If patches Is Nothing Then Return
@@ -356,7 +382,7 @@ Public Class ExceptionContext
                " encounter=" & YesNo(InPlayerEncounter) &
                " saving=" & YesNo(IsSaving) &
                " time=" & If(TimeMode = "", "-", TimeMode.Replace(" ", "")) &
-               " culprit=" & If(CulpritModule = "", "-", CulpritModule & If(CulpritAssembly <> CulpritModule, " (" & CulpritAssembly & ")", ""))
+               " culprit=" & If(CulpritModule = "", If(PossibleCulprit = "", "-", "-, possibly " & PossibleCulprit), CulpritModule & If(CulpritAssembly <> CulpritModule, " (" & CulpritAssembly & ")", ""))
     End Function
 
     Public Sub Log()
