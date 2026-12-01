@@ -131,9 +131,6 @@
         <button class='button' onclick='AttemptToContinue()' id="attemptToContinueButton">
             {htmlXXattemptToContinueButton}
         </button>
-        <button class='button' onclick='StopTimeAndContinue()' id="stopTimeAndContinueButton" style="display:none">
-            {htmlXXstopTimeAndContinueButton}
-        </button>
         <button class='button' onclick='SuppressAndContinue()' id="suppressAndContinueButton" style="display:none">
             {htmlXXsuppressAndContinueButton}
         </button>
@@ -274,6 +271,16 @@
     </h2>
     <div class='msg' id='troubleshoot-expanded'>
         <p>{htmlXXtroubleshootTip}</p>
+        <div class='border-blue' id="pause-campaign">
+            <img src='https://raw.githubusercontent.com/admiralnelson/bannerlord-error-detector/refs/heads/master/imgs/globe-pause.svg' width='48' />
+            <div class="troubleshoot-desc">
+                {htmlXXpauseCampaign}
+                <div id="pause-campaign-reason"></div>
+            </div>
+            <br />
+            <br />
+            <button class="troubleshoot-buttons" onclick="StopTimeAndContinue()" id="stopTimeAndContinueButton" disabled>{htmlXXstopTimeAndContinueButton}</button>
+        </div>
         <div class='border-blue' id='xml-report'>
             <img src='http://icons.iconarchive.com/icons/dtafalonso/modern-xp/512/ModernXP-64-Folder-Check-icon.png' width='48' />
             <div class="troubleshoot-desc">
@@ -1447,12 +1454,26 @@
                 document.getElementById("continueBlocked").style.display = "block";
                 return;
             }
-            if (window.external.IsCampaignRunning()) {
-                document.getElementById("stopTimeAndContinueButton").style.display = "inline";
-            }
             if (window.external.GetOccurrenceCount() > 1) {
                 document.getElementById("suppressAndContinueButton").style.display = "inline";
             }
+        }
+        // Marks a troubleshoot block as unavailable, like the emergency save block does.
+        function DisableTroubleshootOption(blockId, reasonId, reason) {
+            document.getElementById(blockId).style.backgroundColor = "lightgoldenrodyellow";
+            document.getElementById(reasonId).innerHTML = reason;
+        }
+        function CheckPauseCampaign() {
+            if (!isRunningInGame()) return;
+            if (!window.external.CanAttemptToContinue()) {
+                DisableTroubleshootOption("pause-campaign", "pause-campaign-reason", "{javascriptXXcannotContinueThisError}");
+                return;
+            }
+            if (!window.external.IsCampaignRunning()) {
+                DisableTroubleshootOption("pause-campaign", "pause-campaign-reason", "{javascriptXXgameIsNotRunningCampaign}");
+                return;
+            }
+            document.getElementById("stopTimeAndContinueButton").disabled = false;
         }
         function SuppressAndContinue() {
             if (!confirm("{javascriptXXsuppressConfirm}")) return;
@@ -1480,6 +1501,7 @@
         AnalyseHarmonyPatches();
 
         CheckCanContinue();
+        CheckPauseCampaign();
         CheckCampaignIsRunning();
         CheckDnspy();
         RecordTakenAction();
