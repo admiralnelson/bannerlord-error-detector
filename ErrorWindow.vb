@@ -595,30 +595,7 @@ Public Class ErrorWindow
         Return TaleWorlds.CampaignSystem.Campaign.Current IsNot Nothing
     End Function
     Public Function ForceSave(filename As String)
-        'TaleWorlds.Core.MBSaveLoad.SaveAsCurrentGame()
-        Try
-            If TaleWorlds.Core.Game.Current Is Nothing OrElse
-                TaleWorlds.Core.Game.Current.GameType Is Nothing Then
-                MsgBox("Unable to save as this is not a campaign!", MsgBoxStyle.Critical)
-                Return False
-            Else
-                'https://stackoverflow.com/questions/135443/how-do-i-use-reflection-to-invoke-a-private-method
-                Dim CampaignSaveMetaData = TaleWorlds.CampaignSystem.Campaign.Current.SaveHandler.GetSaveMetaData()
-
-                Dim dynamicMethodGetSaveMetaData = GetType(MBSaveLoad).GetMethod("GetSaveMetaData", BindingFlags.NonPublic Or BindingFlags.Static)
-                Dim SaveMetaData As MetaData = dynamicMethodGetSaveMetaData.Invoke(Nothing, {CampaignSaveMetaData})
-
-                'https://docs.microsoft.com/en-us/dotnet/api/system.reflection.fieldinfo.getvalue?view=net-6.0
-                'find the save driver
-                Dim dynamicSaveDriver = GetType(MBSaveLoad).GetField("_saveDriver", BindingFlags.NonPublic Or BindingFlags.Static)
-                Dim saveDriver As ISaveDriver = CType(dynamicSaveDriver.GetValue(Nothing), ISaveDriver)
-
-                Return SaveManager.Save(Game.Current, SaveMetaData, filename, saveDriver).Successful = True
-            End If
-        Catch ex As Exception
-            MsgBox("error while saving! " + vbCrLf + ex.Message, MsgBoxStyle.Critical)
-            Return False
-        End Try
+        Return EmergencySave.Save(filename)
     End Function
 
     Private Sub widget_Navigating(sender As Object, e As WebBrowserNavigatingEventArgs) Handles widget.Navigating
