@@ -52,6 +52,7 @@ Public Module Patches
             Dim butterlibItSelf = GetAssemblyByDll("Bannerlord.ButterLib.dll")
             If butterlibItSelf IsNot Nothing Then
                 Dim classItself = butterlibItSelf.GetType("Bannerlord.ButterLib.ExceptionHandler.ExceptionHandlerSubSystem")
+                BlockButterlibReEnable(classItself)
                 Dim method = classItself.GetMethod("Disable")
                 Dim instance = classItself.GetProperty("Instance", BindingFlags.Static Or BindingFlags.Public).GetValue(Nothing)
                 method.Invoke(instance, New Object() {})
@@ -60,6 +61,29 @@ Public Module Patches
             MsgBox("unable to disable butterlib exception, please tell admiralnelson about this! " + ex.Message, MsgBoxStyle.Exclamation, "Warning")
         End Try
     End Sub
+    Private butterlibEnableBlocked As Boolean = False
+
+    ''' <summary>
+    ''' ExceptionHandlerSubSystem.Disable() only lasts until something calls Enable() again (for example when
+    ''' ButterLib's subsystem settings are applied). Enable() re-adds ButterLib's finalizers, ordered before BEW's,
+    ''' so ButterLib's crash report would show instead of the BEW window and close the game. Skip Enable() for
+    ''' the rest of the session.
+    ''' </summary>
+    Private Sub BlockButterlibReEnable(subSystemType As Type)
+        If butterlibEnableBlocked OrElse subSystemType Is Nothing Then Exit Sub
+        Dim enable = subSystemType.GetMethod("Enable", BindingFlags.Instance Or BindingFlags.Public)
+        If enable Is Nothing Then Exit Sub
+        Dim guardHarmony = If(harmony_, New Harmony("org.calradia.admiralnelson.betterexceptionwindow"))
+        guardHarmony.Patch(enable, prefix:=New HarmonyMethod(AccessTools.Method(GetType(ButterlibEnableGuard), "Prefix")))
+        butterlibEnableBlocked = True
+    End Sub
+
+    Public Class ButterlibEnableGuard
+        Private Shared Function Prefix() As Boolean
+            Return False ' skip ExceptionHandlerSubSystem.Enable()
+        End Function
+    End Class
+
     Public Sub Unpatch()
         ' UnpatchAll() without an id removes every mod's Harmony patches, not just ours.
         If harmony_ IsNot Nothing Then harmony_.UnpatchAll(harmony_.Id)
