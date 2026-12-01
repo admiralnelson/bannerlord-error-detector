@@ -199,6 +199,29 @@ Public Module Patches
             Return ExceptionRouter.Handle(__exception, CatchSite.MissionTick)
         End Function
     End Class
+    ''' <summary>
+    ''' Mission.OnTick runs every mission behaviour's OnMissionTick (MissionState.TickMissionAux calls it, not
+    ''' Mission.Tick). It sets tickCompleted = False before that loop and only the agent tick at its end sets it back;
+    ''' the next frame waits in WaitTickCompletion (while Not tickCompleted: Sleep(1)). An exception from a behaviour
+    ''' skips the end, so continuing past it froze the game for good. When the exception is swallowed here,
+    ''' tickCompleted is restored (agents simply skip this one frame).
+    ''' </summary>
+    <HarmonyPatch(GetType(Mission), "OnTick")>
+    Public Class OnMissionOnTickPatch
+        Private Shared ReadOnly TickCompletedField As FieldInfo = AccessTools.Field(GetType(Mission), "tickCompleted")
+
+        <HarmonyPriority(Priority.First)>
+        Private Shared Function Finalizer(ByVal __exception As Exception, ByVal __instance As Mission) As Exception
+            Dim result = ExceptionRouter.Handle(__exception, CatchSite.MissionTick)
+            If __exception IsNot Nothing AndAlso result Is Nothing AndAlso __instance IsNot Nothing Then
+                Try
+                    TickCompletedField?.SetValue(__instance, True)
+                Catch
+                End Try
+            End If
+            Return result
+        End Function
+    End Class
     <HarmonyPatch(GetType(MissionBehavior), "OnMissionTick")>
     Public Class OnMissionTickPatch
         <HarmonyPriority(Priority.First)>
