@@ -1,5 +1,6 @@
 ﻿Imports System.IO
 Imports System.Runtime.InteropServices
+Imports System.Text
 
 Public Class NativeCodeHandler
     Private Delegate Function VectoredHandler(pExceptionInfo As IntPtr) As Integer
@@ -99,7 +100,7 @@ Public Class NativeCodeHandler
     End Function
 
     <DllImport("kernel32.dll", CharSet:=CharSet.Unicode, SetLastError:=True)>
-    Private Shared Function GetModuleFileNameW(hModule As IntPtr, lpFilename As System.Text.StringBuilder, nSize As UInteger) As UInteger
+    Private Shared Function GetModuleFileNameW(hModule As IntPtr, lpFilename As StringBuilder, nSize As UInteger) As UInteger
     End Function
 
     ''' <summary>
@@ -112,7 +113,7 @@ Public Class NativeCodeHandler
         If Not GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS Or GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, address, hModule) Then
             Return False
         End If
-        Dim name As New System.Text.StringBuilder(260)
+        Dim name As New StringBuilder(260)
         If GetModuleFileNameW(hModule, name, CUInt(name.Capacity)) = 0 Then Return True
         Dim file = Path.GetFileName(name.ToString()).ToLowerInvariant()
         Return Not (file = "clr.dll" OrElse file = "clrjit.dll" OrElse file.EndsWith(".ni.dll"))
