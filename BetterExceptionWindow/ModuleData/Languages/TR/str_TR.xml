@@ -48,7 +48,7 @@
    <!-- header section -->
   <string id="htmlXXheader1" text="Bannerlord bir sorunla karşılaştı ve kapatılması gerekiyor. Yaşanan aksaklık için özür dileriz. " />
   <string id="htmlXXheader2" text="Bir işlemin ortasındaysanız, üzerinde çalıştığınız ilerleme kaybolabilir." />
-  <string id="htmlXXheader3" text="Devam etmeyi denerseniz program bu hatayı yok sayarak çalışmayı sürdürecek. Ancak oyunun bozulma riski vardır." />
+  <string id="htmlXXheader3" text="Devam etmeyi dene, bu hatayı bir kez yok sayar ve oyunun çalışmasını sürdürür; ancak oyunun bozuk bir duruma düşme riski vardır. Hatayı oturumun geri kalanında yok saymak veya önce seferi duraklatmak için &lt;a href=&quot;#ignore-error&quot; onclick=&quot;GoToTroubleshootOption(&apos;ignore-error&apos;)&quot;&gt;sorun giderme seçeneklerini&lt;/a&gt; kullanın." />
   <string id="htmlXXheader5" text="Sorun devam ederse hata raporunu kaydedip modül geliştiricilerine göndermeyi veya sorunları çözmek için bir &lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;sorun giderme işlemi&lt;/a&gt; başlatmayı deneyin." />
   <string id="htmlXXheader6" text="Better Exception Window'ın davranışını, BetterExceptionWindow alt modülünün klasöründeki &lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt; dosyasını düzenleyerek değiştirebilirsiniz." />
    <!-- exception section -->
@@ -191,6 +191,34 @@
 
    <!-- function CloseProgram() {  and function AttemptToContinue() { -->
    <string id="javascriptXXdiscardReport" text="Bir ekran görüntüsü veya kayıt dosyası eklediniz.\nBunları silmek istiyor musunuz?" />
+   <!-- added in BEW v10 -->
+   <string id="StreamGameLog" text="Oyun motoru günlüğünü canlı al"/>
+   <string id="StreamGameLogHint" text="Çökmeden sonra günlük dosyasını okumak yerine, oyun çalışırken rgl_log&apos;u doğrudan motordan alır. Günlük konsolda da canlı gösterilir. Değişikliğin etkili olması için oyunu yeniden başlatın."/>
+   <string id="CaptureVerboseLog" text="Ayrıntılı managed günlüğünü kaydet"/>
+   <string id="CaptureVerboseLogHint" text="Motorun rgl_log&apos;a yazmadığı mesajlar dahil, oyunun ve modların tüm günlük seviyelerindeki her Debug.Print çağrısını kaydeder. Hata raporuna eklenir."/>
+   <string id="InstallDnspyHint" text="dnSpy&apos;ı (dnSpyEx) yükle veya en son sürüme güncelle"/>
+   <string id="BewMemoryCorruptionWarning" text="Uyarı: oyun motoru geçersiz belleği okudu veya yazdı. Bellek zaten bozulmuş olabilir; devam etmeyi denemek oyunun daha sonra çökmesine veya seferin zarar görmesine yol açabilir. Devam ettikten sonra sağlam bir kaydın üzerine kaydetmeyin."/>
+   <string id="BewRepeatedException" text="Bu hata bu oturumda {COUNT} kez yaşandı. Yeniden devam etmeyi denemek büyük olasılıkla aynı hataya yol açar ve her tekrar, başarısız olan oyun mantığının bir kısmını yeniden uygulayabilir. Tekrarları durdurmak için sorun giderme bölümünde &lt;a href=&apos;#pause-campaign&apos; onclick=&quot;GoToTroubleshootOption(&apos;pause-campaign&apos;)&quot;&gt;seferi duraklatın veya bu hatayı yok sayın&lt;/a&gt;."/>
+   <string id="BewTaintedSaveLoaded" text="Better Exception Window: bu kayıt bir hata yok sayıldıktan sonra oluşturuldu, bu yüzden durumu bozuk olabilir. Mevcut bir kaydın üzerine yazacak kayıtlar bunun yerine yeni bir yuvaya yapılır."/>
+   <string id="BewTaintedSaveRedirected" text="Better Exception Window: bu sefer bir hatadan sonra devam etti, bu yüzden durumu bozuk olabilir. Önceki kaydınızı korumak için oyun, &quot;{OLD}&quot; üzerine yazmak yerine &quot;{NEW}&quot; olarak kaydedildi."/>
+   <string id="BewEmergencySaveBadName" text="Bu ad dosya adı olarak kullanılamaz."/>
+   <string id="BewEmergencySaveExists" text="Bu adda bir kayıt zaten var. Yeni bir ad seçin: acil kayıt mevcut bir kaydın üzerine asla yazmaz."/>
+   <string id="BewEmergencySaveUnreadable" text="Kayıt yazıldı ancak başlığı geri okunamıyor. Bu kayda güvenmeyin."/>
+   <string id="BewEmergencySaveBehaviorsFailed" text="Oyun kaydedildi ancak şu sefer davranışlarının verileri kaydedilemedi (bu kayıt yüklendiğinde sıfırdan başlayacaklar). Bunlara sahip olan mod büyük olasılıkla çökmenin nedenidir:"/>
+   <string id="htmlXXstopTimeAndContinueButton" text="Seferi duraklat ve devam et"/>
+   <string id="htmlXXsuppressAndContinueButton" text="Bu hatayı bu oturum boyunca yok say"/>
+   <string id="htmlXXcontinueBlockedNative" text="Devam etmeyi dene devre dışı: bu hata, işaretçi döndüren bir oyun motoru geri çağrısının içinde oluştu. Yok sayılırsa motora boş (null) bir işaretçi verilir ve oyun daha sonra işe yarar bir rapor olmadan çöker."/>
+   <string id="htmlXXignoreError" text="Bu hatayı bu oturum boyunca yok say. &lt;br /&gt; Bu hatayı atlayarak devam eder ve oyun yeniden başlatılana kadar sessizce gizler. Hatalı oyun mantığı arka planda hata vermeye devam eder."/>
+   <string id="htmlXXpauseCampaign" text="Seferi duraklat ve devam et. &lt;br /&gt; Sefer zamanını durdurur, ardından bu hatayı atlayarak devam eder. Saatlik ve günlük sefer olayları, hata veren olay başarılı olana kadar yeniden çalışır; seferi duraklatmak, etkilerinin tekrar tekrar uygulanmasını önler."/>
+   <string id="htmlXXharmonyHidePatchesFrom" text="Şuradan gelen yamaları gizle:"/>
+   <string id="htmlXXharmonyButrStack" text="BUTR yığını (Harmony, ButterLib, UIExtenderEx, MCM)"/>
+   <string id="javascriptXXharmonyPatchesHidden" text="yama filtre tarafından gizlendi"/>
+   <string id="javascriptXXdnspyUpdateAvailable" text="dnSpy&apos;ın daha yeni bir sürümü mevcut:"/>
+   <string id="javascriptXXupdateDnspy" text="dnSpy&apos;ı güncelle"/>
+   <string id="javascriptXXpauseNotInMission" text="Savaş veya görev sırasında kullanılamaz: orada sefer zamanı ilerlemez. Bu hatanın her karede tekrar etmesini önlemek için bunun yerine bu oturum boyunca yok sayın."/>
+   <string id="javascriptXXcannotIgnoreMemoryCorruption" text="Bu hata için kullanılamaz: oyun motoru geçersiz belleğe erişti, bellek zaten bozulmuş olabilir. Yine de bir kez devam etmeyi deneyebilirsiniz, ancak bu hata sessizce gizlenmez."/>
+   <string id="javascriptXXcannotContinueThisError" text="Bu hata için kullanılamaz: oyun bu hatayı güvenli şekilde atlayarak devam edemez."/>
+   <string id="javascriptXXsuppressConfirm" text="Bu hata, oyunu yeniden başlatana kadar sessizce yok sayılacak.\nHatalı oyun mantığı arka planda hata vermeye devam eder ve sefer haritasında hatadan önce çalışan kısım tekrar tekrar uygulanabilir.\nSeferi duraklatmak genellikle daha güvenlidir. Yine de yok sayılsın mı?"/>
 
  </strings>
 </base>
