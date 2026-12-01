@@ -1,6 +1,10 @@
 Imports System.Reflection.Emit
 Imports HarmonyLib
 Imports TaleWorlds.CampaignSystem
+Imports TaleWorlds.CampaignSystem.Actions
+Imports TaleWorlds.CampaignSystem.MapEvents
+Imports TaleWorlds.CampaignSystem.Party
+Imports TaleWorlds.CampaignSystem.Settlements
 Imports TaleWorlds.Library
 Imports TaleWorlds.MountAndBlade
 
@@ -165,8 +169,61 @@ Public Module CrashTests
         Return "A NullReferenceException will be thrown on the next application tick."
     End Function
 
+    ''' <summary>Owner of the bew.crash_listener listener; ClearListeners removes it by this key.</summary>
+    Private ReadOnly ListenerOwner As New Object()
+    Private listenerEvent As String = ""
+    ''' <summary>1 after the listener threw; it is removed on the next tick, not while the event is still running.</summary>
+    Private listenerFired As Integer
+
+    Private Sub ThrowFromListener()
+        Threading.Interlocked.Exchange(listenerFired, 1)
+        Throw New InvalidOperationException("BEW crash test: exception in a " & listenerEvent & " campaign listener")
+    End Sub
+
+    Private Sub ClearCrashListener()
+        CampaignEvents.SettlementEntered.ClearListeners(ListenerOwner)
+        CampaignEvents.MapEventEnded.ClearListeners(ListenerOwner)
+        CampaignEvents.HeroKilledEvent.ClearListeners(ListenerOwner)
+        listenerEvent = ""
+    End Sub
+
+    ''' <summary>
+    ''' bew.crash_listener settlement|mapevent|herokilled|off - throws once from a listener of a campaign event that
+    ''' changes the world (a party entering a settlement, a battle ending, a hero dying), the next time it fires. Tests
+    ''' the impact, interrupted action and skipped listeners outside the hourly tick.
+    ''' </summary>
+    <CommandLineFunctionality.CommandLineArgumentFunction("crash_listener", "bew")>
+    Public Function CrashListenerCommand(args As List(Of String)) As String
+        If Campaign.Current Is Nothing Then Return "Start or load a campaign first."
+        Dim arg = If(args IsNot Nothing AndAlso args.Count > 0, args(0).Trim().ToLowerInvariant(), "")
+        ClearCrashListener()
+        Select Case arg
+            Case "off"
+                Return "Listener crash test is OFF."
+            Case "settlement"
+                CampaignEvents.SettlementEntered.AddNonSerializedListener(ListenerOwner,
+                    Sub(party As MobileParty, settlement As Settlement, hero As Hero) ThrowFromListener())
+            Case "mapevent"
+                CampaignEvents.MapEventEnded.AddNonSerializedListener(ListenerOwner,
+                    Sub(mapEvent As MapEvent) ThrowFromListener())
+            Case "herokilled"
+                CampaignEvents.HeroKilledEvent.AddNonSerializedListener(ListenerOwner,
+                    Sub(victim As Hero, killer As Hero, detail As KillCharacterAction.KillCharacterActionDetail, notify As Boolean) ThrowFromListener())
+            Case Else
+                Return "Usage: bew.crash_listener settlement|mapevent|herokilled|off   (throws once, the next time that event fires)"
+        End Select
+        listenerEvent = arg
+        Return "Listener crash test is ON: the next " & arg & " event throws once."
+    End Function
+
     ''' <summary>Called from the BEW submodule's OnApplicationTick, inside the game's tick.</summary>
     Public Sub TickCrashTests()
+        If listenerFired <> 0 AndAlso Threading.Interlocked.Exchange(listenerFired, 0) <> 0 Then
+            Try
+                ClearCrashListener()
+            Catch
+            End Try
+        End If
         If nreArmed = 0 OrElse Threading.Interlocked.Exchange(nreArmed, 0) = 0 Then Return
         Dim length = nullText.Length
         Console.WriteLine("BetterExceptionWindow: crash_nre did not throw (" & length & ")")
