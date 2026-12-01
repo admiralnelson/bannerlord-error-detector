@@ -700,6 +700,16 @@ Public Class ErrorWindow
             Catch ex As Exception
             End Try
 
+            ' A transpiler's code runs inside the game method, so its mod never shows up in the stack text above.
+            Try
+                Dim modId As String = jsondata("Module")("Id")("@value")
+                If Context IsNot Nothing AndAlso Context.TranspilerModules.Contains(modId) AndAlso jsondata("isModLoaded") Then
+                    jsondata("isFaultingMod") = True
+                    problematicModules.Add(modId)
+                End If
+            Catch ex As Exception
+            End Try
+
             'widget.Document.InvokeScript("DisplayModulesReport", New String() {JsonConvert.SerializeObject(jsondata)})
             analysedModuleJSON.Add(jsondata)
         Next
