@@ -131,6 +131,9 @@
         <button class='button' onclick='AttemptToContinue()' id="attemptToContinueButton">
             {htmlXXattemptToContinueButton}
         </button>
+        <button class='button' onclick='StopTimeAndContinue()' id="stopTimeAndContinueButton" style="display:none">
+            {htmlXXstopTimeAndContinueButton}
+        </button>
         <button class='button' onclick='CloseProgram()'>
             {htmlXXcloseProgramButton}
         </button>
@@ -1435,10 +1438,19 @@
             }
         }
         function CheckCanContinue() {
-            if (isRunningInGame() && !window.external.CanAttemptToContinue()) {
+            if (!isRunningInGame()) return;
+            if (!window.external.CanAttemptToContinue()) {
                 document.getElementById("attemptToContinueButton").disabled = true;
                 document.getElementById("continueBlocked").style.display = "block";
+                return;
             }
+            if (window.external.IsCampaignRunning()) {
+                document.getElementById("stopTimeAndContinueButton").style.display = "inline";
+            }
+        }
+        function StopTimeAndContinue() {
+            if (window.external.IsPageModified() && !confirm("{javascriptXXdiscardReport}")) return;
+            window.external.StopTimeAndContinue();
         }
         function AttemptToContinue() {
             if (window.external.IsPageModified()) {

@@ -268,6 +268,20 @@ Public Class ErrorWindow
     Public Function CanAttemptToContinue() As Boolean
         Return CanContinue
     End Function
+    ''' <summary>
+    ''' Pauses the campaign before continuing. Hourly and daily campaign events re-run their handlers until the one
+    ''' that throws succeeds, so with time running a repeating error keeps re-applying their effects.
+    ''' </summary>
+    Public Sub StopTimeAndContinue()
+        If Not CanContinue Then Exit Sub
+        Try
+            Dim campaign = TaleWorlds.CampaignSystem.Campaign.Current
+            If campaign IsNot Nothing Then campaign.TimeControlMode = TaleWorlds.CampaignSystem.CampaignTimeControlMode.Stop
+        Catch ex As Exception
+            Console.WriteLine("BetterExceptionWindow: could not stop campaign time: " & ex.Message)
+        End Try
+        AttemptToContinue()
+    End Sub
     Public Sub AttemptToContinue()
         If Not CanContinue Then Exit Sub
         Me.DialogResult = DialogResult.Retry
