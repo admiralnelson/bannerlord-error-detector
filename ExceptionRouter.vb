@@ -37,7 +37,7 @@ Public Module ExceptionRouter
             If occurrences.TryGetValue(hash, count) Then count += 1 Else count = 1
             occurrences(hash) = count
             If canContinue AndAlso suppressed.Contains(hash) Then
-                Console.WriteLine("BetterExceptionWindow: ignored (suppressed for this session, #" & count & "): " & ex.GetType().Name & ": " & ex.Message)
+                LogSuppressed(ex, count)
                 SessionTaint.Mark(ex, hash)
                 Return Nothing
             End If
@@ -78,6 +78,21 @@ Public Module ExceptionRouter
                                          .Take(HashFrames)
         Return ex.GetType().FullName & "|" & String.Join("|", frames)
     End Function
+
+    ''' <summary>
+    ''' An ignored exception still goes to the game log (rgl_log) and stdout: one line with the count and the top
+    ''' stack frame. The full stack trace was logged when the error window was shown for it.
+    ''' </summary>
+    Private Sub LogSuppressed(ex As Exception, count As Integer)
+        Dim topFrame = If(ex.StackTrace, "").Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim()
+        Dim line = "BetterExceptionWindow: ignored exception (suppressed for this session, #" & count & "): " &
+                   ex.GetType().FullName & ": " & ex.Message & If(topFrame Is Nothing, "", " | " & topFrame)
+        Try
+            TaleWorlds.Library.Debug.Print(line)
+        Catch
+        End Try
+        Console.WriteLine(line)
+    End Sub
 
     Private Function ReturnsPointer(callback As MethodBase) As Boolean
         Dim info = TryCast(callback, MethodInfo)
