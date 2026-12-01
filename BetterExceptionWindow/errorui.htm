@@ -1488,6 +1488,10 @@
                 DisableTroubleshootOption("pause-campaign", "pause-campaign-reason", "{javascriptXXgameIsNotRunningCampaign}");
                 return;
             }
+            if (window.external.IsInMission()) {
+                DisableTroubleshootOption("pause-campaign", "pause-campaign-reason", "{javascriptXXpauseNotInMission}");
+                return;
+            }
             document.getElementById("stopTimeAndContinueButton").disabled = false;
         }
         function SuppressAndContinue() {

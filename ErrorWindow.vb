@@ -270,6 +270,13 @@ Public Class ErrorWindow
     Public Function CanAttemptToContinue() As Boolean
         Return CanContinue
     End Function
+    ''' <summary>
+    ''' True during a battle or other mission. Campaign time only advances on the map (MapState.OnMapModeTick), so
+    ''' pausing the campaign does nothing there.
+    ''' </summary>
+    Public Function IsInMission() As Boolean
+        Return TaleWorlds.MountAndBlade.Mission.Current IsNot Nothing
+    End Function
     Public Sub SuppressAndContinue()
         If Not CanContinue Then Exit Sub
         SuppressRequested = True
