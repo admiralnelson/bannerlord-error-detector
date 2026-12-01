@@ -19,6 +19,7 @@ Public Module Breadcrumbs
     Private Const Capacity As Integer = 200
 
     Private Structure Entry
+        ''' <summary>UTC (DateTime.UtcNow is much cheaper than DateTime.Now); shown in local time.</summary>
         Public Time As DateTime
         Public Name As String
         Public Args As Object()
@@ -33,6 +34,8 @@ Public Module Breadcrumbs
 
     ''' <summary>Patched method -> label, e.g. "Event OnHeroKilled", "Action KillCharacterAction.ApplyByMurder".</summary>
     Private ReadOnly labels As New Dictionary(Of MethodBase, String)
+    ''' <summary>Patched Agent methods: recorded for the player's agent only. A set lookup instead of a string test per call.</summary>
+    Private ReadOnly playerOnly As New HashSet(Of MethodBase)
 
     Private ReadOnly KeptTicks As New HashSet(Of String) From {"HourlyTick", "DailyTick", "WeeklyTick"}
     Private ReadOnly NoisyEvents As New HashSet(Of String) From {
@@ -74,6 +77,7 @@ Public Module Breadcrumbs
             Try
                 harmony.Patch(target.Key, prefix:=prefix)
                 labels(target.Key) = target.Value
+                If target.Value.StartsWith(PlayerLabelPrefix) Then playerOnly.Add(target.Key)
                 patched += 1
             Catch ex As Exception
                 Console.WriteLine("BetterExceptionWindow: breadcrumb patch failed for " & target.Value & ": " & ex.Message)
@@ -118,7 +122,7 @@ Public Module Breadcrumbs
             Dim label As String = Nothing
             If Not labels.TryGetValue(__originalMethod, label) Then Exit Sub
             ' Agent methods: only the player's agent, not every soldier on the field.
-            If label.StartsWith(PlayerLabelPrefix) AndAlso Not (TypeOf __instance Is Agent AndAlso DirectCast(__instance, Agent).IsMainAgent) Then Exit Sub
+            If playerOnly.Contains(__originalMethod) AndAlso Not (TypeOf __instance Is Agent AndAlso DirectCast(__instance, Agent).IsMainAgent) Then Exit Sub
             Add(label, __args)
         Catch
         End Try
@@ -133,11 +137,11 @@ Public Module Breadcrumbs
             Dim last = (nextIndex - 1 + Capacity) Mod Capacity
             If filled > 0 AndAlso ReferenceEquals(entries(last).Name, label) Then
                 entries(last).Repeat += 1
-                entries(last).Time = DateTime.Now
+                entries(last).Time = DateTime.UtcNow
                 entries(last).Args = args
                 Exit Sub
             End If
-            entries(nextIndex) = New Entry With {.Time = DateTime.Now, .Name = label, .Args = args, .Repeat = 1}
+            entries(nextIndex) = New Entry With {.Time = DateTime.UtcNow, .Name = label, .Args = args, .Repeat = 1}
             nextIndex = (nextIndex + 1) Mod Capacity
             If filled < Capacity Then filled += 1
         End SyncLock
@@ -156,7 +160,7 @@ Public Module Breadcrumbs
         End SyncLock
         For i = 1 To Math.Min(count, max)
             Dim e = copy((start - i + Capacity) Mod Capacity)
-            result.Add(e.Time.ToString("HH:mm:ss.fff") & " " & e.Name & "(" & FormatArgs(e.Args) & ")" &
+            result.Add(e.Time.ToLocalTime().ToString("HH:mm:ss.fff") & " " & e.Name & "(" & FormatArgs(e.Args) & ")" &
                        If(e.Repeat > 1, " x" & e.Repeat, ""))
         Next
         Return result
