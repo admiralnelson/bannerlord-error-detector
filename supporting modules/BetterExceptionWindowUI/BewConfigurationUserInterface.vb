@@ -104,7 +104,7 @@ Public Module BewConfigurationUserInterface
                     Sub(o As Boolean)
                         RecordBreadcrumbs = o
                         If Not o Then Breadcrumbs.Clear()
-                        If o AndAlso Not Breadcrumbs.IsInstalled Then ShowRestartMessageBox()
+                        If o Then InstallBreadcrumbs()
                         SaveSettings()
                     End Sub),
                     Function(boolBuilder)
