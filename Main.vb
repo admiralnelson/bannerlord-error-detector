@@ -109,12 +109,12 @@ Namespace Global.BetterExceptionWindow
         End Sub
 
         Protected Overrides Sub OnApplicationTick(dt As Single)
+            ExceptionContext.RegisterMainThread()
             Dim notice = Interlocked.Exchange(pendingNotice, Nothing)
             If notice IsNot Nothing Then Print(notice, False)
         End Sub
 
         Protected Overrides Sub OnSubModuleLoad()
-            ExceptionContext.RegisterMainThread()
             ' BEW handles crashes itself; the watchdog would steal them and block debugger attach.
             DisableWatchdogAndReport()
             ReadConfig()

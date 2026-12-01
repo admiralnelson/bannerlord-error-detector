@@ -56,9 +56,12 @@ Public Class ExceptionContext
 
     Private Shared mainThreadId As Integer = -1
 
-    ''' <summary>Called once from the main thread (Main.OnSubModuleLoad).</summary>
+    ''' <summary>
+    ''' Called on every application tick (Main.OnApplicationTick), which runs on the game thread; only the first call
+    ''' counts. OnSubModuleLoad is not used: modules load on a different thread than the one that ticks the game.
+    ''' </summary>
     Public Shared Sub RegisterMainThread()
-        mainThreadId = Thread.CurrentThread.ManagedThreadId
+        If mainThreadId = -1 Then mainThreadId = Thread.CurrentThread.ManagedThreadId
     End Sub
 
     Public Shared Function Capture(ex As Exception, site As CatchSite) As ExceptionContext
