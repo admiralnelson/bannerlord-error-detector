@@ -52,7 +52,7 @@
    <!-- 头部说明部分 -->
   <string id="htmlXXheader1" text="你的《骑马与砍杀2：霸主》遇到了BUG！请排查你添加的模组（Mod），检查官方模组文件是否缺失、版本变更等." />
   <string id="htmlXXheader2" text="当前正在进行的游戏内容可能会丢失。" />
-  <string id="htmlXXheader3" text="若点击“尝试继续”，程序将忽略错误并尝试继续运行，但你的游戏可能处于损坏状态，请尽快进行存档。" />
+  <string id="htmlXXheader3" text="“尝试跳过bug，继续游戏”会忽略此错误一次并让游戏继续运行，但游戏可能因此处于损坏状态。要在本次游戏剩余时间内忽略它，或先暂停战役，请使用&lt;a href=&quot;#ignore-error&quot; onclick=&quot;GoToTroubleshootOption(&apos;ignore-error&apos;)&quot;&gt;故障排除选项&lt;/a&gt;。" />
   <string id="htmlXXheader5" text="若此错误反复出现，建议保存错误报告并发送给模组作者，或通过&lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;执行故障排除&lt;/a&gt;解决问题。" />
   <string id="htmlXXheader6" text="通过编辑 BetterExceptionWindow 文件夹中的&lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt;文件，可控制 Better Exception Window 的运行行为。" />
    <!-- 异常详情部分 -->
@@ -196,6 +196,31 @@
 
    <!-- function CloseProgram() { 和 function AttemptToContinue() { -->
    <string id="javascriptXXdiscardReport" text="您已添加截图或存档数据。\n是否要放弃这些添加内容？" />
+   <!-- added in BEW v10 -->
+   <string id="StreamGameLog" text="实时读取游戏引擎日志"/>
+   <string id="StreamGameLogHint" text="在游戏运行时直接从引擎捕获 rgl_log，而不是在崩溃后读取日志文件。日志也会实时显示在控制台中。重启游戏后生效。"/>
+   <string id="CaptureVerboseLog" text="捕获详细托管日志"/>
+   <string id="CaptureVerboseLogHint" text="记录游戏和模组在所有日志级别下的每一条 Debug.Print，包括引擎不会写入 rgl_log 的消息。这些内容会附加到错误报告中。"/>
+   <string id="InstallDnspyHint" text="安装 dnSpy（dnSpyEx），或将其更新到最新版本"/>
+   <string id="BewMemoryCorruptionWarning" text="警告：游戏引擎读取或写入了无效内存。内存可能已经损坏，尝试继续可能会导致游戏稍后崩溃或损坏战役。继续之后，请不要覆盖完好的存档。"/>
+   <string id="BewRepeatedException" text="同一个错误在本次游戏中已经发生了 {COUNT} 次。再次尝试继续很可能会再次触发它，而且每次重复都可能让失败的游戏逻辑的一部分再执行一次。要停止重复，请在故障排除部分&lt;a href=&apos;#pause-campaign&apos; onclick=&quot;GoToTroubleshootOption(&apos;pause-campaign&apos;)&quot;&gt;暂停战役或忽略此错误&lt;/a&gt;。"/>
+   <string id="BewTaintedSaveLoaded" text="Better Exception Window：此存档是在忽略某个错误之后创建的，其状态可能已经损坏。原本会覆盖现有存档的保存操作将改为保存到新的存档位。"/>
+   <string id="BewTaintedSaveRedirected" text="Better Exception Window：此战役在出现错误后继续运行，其状态可能已经损坏。为保留你之前的存档，游戏已保存为“{NEW}”，而没有覆盖“{OLD}”。"/>
+   <string id="BewEmergencySaveBadName" text="此名称不能用作文件名。"/>
+   <string id="BewEmergencySaveExists" text="已存在同名存档。请选择一个新名称：紧急存档永远不会覆盖现有存档。"/>
+   <string id="BewEmergencySaveUnreadable" text="存档已写入，但无法读回其文件头。请不要依赖此存档。"/>
+   <string id="BewEmergencySaveBehaviorsFailed" text="游戏已保存，但以下战役行为的数据未能保存（载入此存档时它们会重新开始）。拥有这些行为的模组很可能是崩溃的原因："/>
+   <string id="htmlXXstopTimeAndContinueButton" text="暂停战役并继续"/>
+   <string id="htmlXXsuppressAndContinueButton" text="在本次游戏中忽略此错误"/>
+   <string id="htmlXXcontinueBlockedNative" text="“尝试跳过bug，继续游戏”已被禁用：此错误发生在一个返回指针的游戏引擎回调中。忽略它会向引擎传递空指针，导致游戏稍后在没有任何有用报告的情况下崩溃。"/>
+   <string id="htmlXXignoreError" text="在本次游戏中忽略此错误。&lt;br /&gt;跳过此错误继续运行，并在重启游戏前静默隐藏它。出错的游戏逻辑会在后台持续失败。"/>
+   <string id="htmlXXpauseCampaign" text="暂停战役并继续。&lt;br /&gt;停止战役时间，然后跳过此错误继续运行。每小时和每日的战役事件会反复执行，直到出错的那个成功为止，因此暂停战役可以防止它们的效果一次又一次地重复生效。"/>
+   <string id="javascriptXXdnspyUpdateAvailable" text="有更新版本的 dnSpy 可用："/>
+   <string id="javascriptXXupdateDnspy" text="更新 dnSpy"/>
+   <string id="javascriptXXpauseNotInMission" text="在战斗或任务场景中不可用：那里不会推进战役时间。要阻止此错误每帧反复出现，请改为在本次游戏中忽略它。"/>
+   <string id="javascriptXXcannotIgnoreMemoryCorruption" text="此错误不可用：游戏引擎访问了无效内存，内存可能已经损坏。你仍然可以尝试继续一次，但此错误不会被静默隐藏。"/>
+   <string id="javascriptXXcannotContinueThisError" text="此错误不可用：游戏无法安全地跳过它继续运行。"/>
+   <string id="javascriptXXsuppressConfirm" text="在重启游戏之前，此错误将被静默忽略。\n出错的游戏逻辑会在后台持续失败，而在战役地图上，错误发生前已执行的部分可能会被一次又一次地重复应用。\n通常暂停战役更安全。仍要忽略吗？"/>
 
  </strings>
 </base>
