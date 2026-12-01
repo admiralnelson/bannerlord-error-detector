@@ -44,6 +44,8 @@ Public Class ExceptionContext
     Public Property GameMenu As String = ""
     Public Property InPlayerEncounter As Boolean
     Public Property IsSaving As Boolean
+    ''' <summary>Campaign time mode when the exception was caught, with "(locked)" when the game had locked it, or "".</summary>
+    Public Property TimeMode As String = ""
     ''' <summary>Id of the community module whose code threw (top non-game frame), or "" when none was found.</summary>
     Public Property CulpritModule As String = ""
     ''' <summary>Assembly of that frame.</summary>
@@ -99,6 +101,7 @@ Public Class ExceptionContext
             If current IsNot Nothing Then
                 context.InPlayerEncounter = current.PlayerEncounter IsNot Nothing
                 context.IsSaving = current.SaveHandler IsNot Nothing AndAlso current.SaveHandler.IsSaving
+                context.TimeMode = current.TimeControlMode.ToString() & If(current.TimeControlModeLock, " (locked)", "")
                 Dim map = TryCast(GameStateManager.Current?.ActiveState, MapState)
                 If map IsNot Nothing AndAlso map.AtMenu Then context.GameMenu = If(map.GameMenuId, "")
             End If
@@ -298,6 +301,7 @@ Public Class ExceptionContext
                " menu=" & If(GameMenu = "", "-", GameMenu) &
                " encounter=" & YesNo(InPlayerEncounter) &
                " saving=" & YesNo(IsSaving) &
+               " time=" & If(TimeMode = "", "-", TimeMode.Replace(" ", "")) &
                " culprit=" & If(CulpritModule = "", "-", CulpritModule & If(CulpritAssembly <> CulpritModule, " (" & CulpritAssembly & ")", ""))
     End Function
 
@@ -315,7 +319,7 @@ Public Class ExceptionContext
         Next
     End Sub
 
-    Private Shared Sub WriteLog(line As String)
+    Friend Shared Sub WriteLog(line As String)
         Try
             Debug.Print(line)
         Catch
