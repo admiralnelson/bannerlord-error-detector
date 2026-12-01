@@ -49,7 +49,6 @@
   <string id="htmlXXheader1" text="Bannerlord bir sorunla karşılaştı ve kapatılması gerekiyor. Yaşanan aksaklık için özür dileriz. " />
   <string id="htmlXXheader2" text="Bir işlemin ortasındaysanız, üzerinde çalıştığınız ilerleme kaybolabilir." />
   <string id="htmlXXheader3" text="Devam etmeyi denerseniz program bu hatayı yok sayarak çalışmayı sürdürecek. Ancak oyunun bozulma riski vardır." />
-  <string id="htmlXXheader4" text="Bu hata hatalı XML dosyalarından, manifestten (submodule.xml), bozuk kayıt dosyasından, bir modülden veya programlama hatalarından kaynaklanabilir." />
   <string id="htmlXXheader5" text="Sorun devam ederse hata raporunu kaydedip modül geliştiricilerine göndermeyi veya sorunları çözmek için bir &lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;sorun giderme işlemi&lt;/a&gt; başlatmayı deneyin." />
   <string id="htmlXXheader6" text="Better Exception Window'ın davranışını, BetterExceptionWindow alt modülünün klasöründeki &lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt; dosyasını düzenleyerek değiştirebilirsiniz." />
    <!-- exception section -->
