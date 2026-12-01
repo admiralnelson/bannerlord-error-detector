@@ -27,12 +27,12 @@ Public Module EventListeners
     Public Function Analyze(frames As List(Of StackFrame), moduleOf As Func(Of Assembly, String)) As Result
         ' Frames are innermost-first, each exception's frames from the throw point outwards:
         ' ... listener method, MbEvent.InvokeList, [MbEvent.Invoke], CampaignEvents.<Event>, ...
-        Dim invokeIndex = frames.FindIndex(Function(f) IsInvokeList(f.GetMethod()))
+        Dim invokeIndex = frames.FindIndex(Function(f) IsInvokeList(ExceptionContext.FrameMethod(f)))
         If invokeIndex <= 0 Then Return Nothing
-        Dim listenerMethod = frames(invokeIndex - 1).GetMethod()
+        Dim listenerMethod = ExceptionContext.FrameMethod(frames(invokeIndex - 1))
         Dim eventMethod As MethodBase = Nothing
         For i = invokeIndex + 1 To frames.Count - 1
-            Dim m = frames(i).GetMethod()
+            Dim m = ExceptionContext.FrameMethod(frames(i))
             If m?.DeclaringType Is GetType(CampaignEvents) Then
                 eventMethod = m
                 Exit For

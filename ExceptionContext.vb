@@ -2,6 +2,7 @@ Imports System.IO
 Imports System.Reflection
 Imports System.Threading
 Imports Debug = TaleWorlds.Library.Debug
+Imports HarmonyLib
 Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Converters
 Imports TaleWorlds.CampaignSystem
@@ -110,7 +111,7 @@ Public Class ExceptionContext
         End Try
         Try
             For Each frame In frames
-                Dim asm = frame.GetMethod()?.DeclaringType?.Assembly
+                Dim asm = FrameMethod(frame)?.DeclaringType?.Assembly
                 If asm Is Nothing OrElse IsFrameworkAssembly(asm) Then Continue For
                 Dim moduleId = ModuleIdOf(asm)
                 If moduleId = "" Then
@@ -151,7 +152,7 @@ Public Class ExceptionContext
     Private Shared Sub Classify(context As ExceptionContext, frames As List(Of StackFrame))
         Dim duringLoad = False, duringSave = context.IsSaving, worldChange = False, userInterface = False
         For Each frame In frames
-            Dim method = frame.GetMethod()
+            Dim method = FrameMethod(frame)
             Dim type = method?.DeclaringType
             If type Is Nothing Then Continue For
             While type.DeclaringType IsNot Nothing ' closures and iterators: use the type that declares them
@@ -227,6 +228,18 @@ Public Class ExceptionContext
             If itemFrames IsNot Nothing Then frames.AddRange(itemFrames)
         Next
         Return frames
+    End Function
+
+    ''' <summary>
+    ''' The method a frame belongs to. A method patched by Harmony runs as a generated replacement (shown as
+    ''' "Type.Method_PatchN") with no declaring type; this maps it back to the original method.
+    ''' </summary>
+    Friend Shared Function FrameMethod(frame As StackFrame) As MethodBase
+        Try
+            Return If(Harmony.GetOriginalMethodFromStackframe(frame), frame.GetMethod())
+        Catch
+            Return frame.GetMethod()
+        End Try
     End Function
 
     Private Shared Function IsFrameworkAssembly(asm As Assembly) As Boolean
