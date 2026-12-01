@@ -50,9 +50,29 @@ Public Module EmergencySave
             Dim saveDriverField = GetType(MBSaveLoad).GetField("_saveDriver", BindingFlags.NonPublic Or BindingFlags.Static)
             Dim saveDriver As ISaveDriver = CType(saveDriverField.GetValue(Nothing), ISaveDriver)
 
-            Dim output = SaveManager.Save(Game.Current, saveMetaData, filename, saveDriver)
+            ' Game.Save lets every game handler prepare before the save and restore afterwards.
+            Dim handlers = GetGameHandlers()
+            For Each handler In handlers
+                Try
+                    handler.OnBeforeSave()
+                Catch ex As Exception
+                    behaviorProblems.Add("GameHandler " & handler.GetType().FullName & ".OnBeforeSave: " & ex.Message)
+                End Try
+            Next
             Dim message As String = Nothing
-            Dim result = WaitForResult(output, message)
+            Dim result As SaveResult
+            Try
+                Dim output = SaveManager.Save(Game.Current, saveMetaData, filename, saveDriver)
+                result = WaitForResult(output, message)
+            Finally
+                For Each handler In handlers
+                    Try
+                        handler.OnAfterSave()
+                    Catch ex As Exception
+                        behaviorProblems.Add("GameHandler " & handler.GetType().FullName & ".OnAfterSave: " & ex.Message)
+                    End Try
+                Next
+            End Try
             If result <> SaveResult.Success Then
                 MsgBox("error while saving! " & result.ToString() & vbCrLf & message, MsgBoxStyle.Critical)
                 Return False
@@ -101,6 +121,17 @@ Public Module EmergencySave
             problems.Add("(could not refresh behavior data: " & ex.Message & ")")
         End Try
         Return problems
+    End Function
+
+    Private Function GetGameHandlers() As List(Of GameHandler)
+        Try
+            Dim system = HarmonyLib.AccessTools.Field(GetType(Game), "_gameEntitySystem")?.GetValue(Game.Current)
+            Dim components = If(system Is Nothing, Nothing, HarmonyLib.AccessTools.Property(system.GetType(), "Components")?.GetValue(system))
+            Dim list = TryCast(components, IEnumerable)
+            If list IsNot Nothing Then Return list.OfType(Of GameHandler)().ToList()
+        Catch
+        End Try
+        Return New List(Of GameHandler)
     End Function
 
     ''' <summary>
