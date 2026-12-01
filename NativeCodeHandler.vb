@@ -2,13 +2,14 @@
 Imports System.Runtime.InteropServices
 
 Public Class NativeCodeHandler
-    Private Delegate Function VectoredHandler(pExceptionInfo As IntPtr) As UInteger
+    Private Delegate Function VectoredHandler(pExceptionInfo As IntPtr) As Integer
     Private Declare Function AddVectoredExceptionHandler Lib "kernel32.dll" (ByVal First As UInteger, ByVal Handler As VectoredHandler) As IntPtr
     Private Declare Function RemoveVectoredExceptionHandler Lib "kernel32.dll" (ByVal Handler As IntPtr) As UInteger
     Private Const EXCEPTION_ACCESS_VIOLATION As UInteger = &HC0000005UI
-    Private Const EXCEPTION_CONTINUE_SEARCH = 0
-    Private Const EXCEPTION_EXECUTE_HANDLER = 1
-    Private Const EXCEPTION_CONTINUE_EXECUTION = -1
+    ' A vectored handler may only return these two. (EXCEPTION_EXECUTE_HANDLER = 1 is for SEH filters;
+    ' Windows treats anything but CONTINUE_EXECUTION as CONTINUE_SEARCH.)
+    Private Const EXCEPTION_CONTINUE_SEARCH As Integer = 0
+    Private Const EXCEPTION_CONTINUE_EXECUTION As Integer = -1
     Private Const REDIRECT = &HF00000FDUI
 
     Private Shared singleton As NativeCodeHandler = Nothing
@@ -22,8 +23,10 @@ Public Class NativeCodeHandler
         Public ExceptionRecord As IntPtr
         Public ExceptionAddress As IntPtr
         Public NumberParameters As UInteger
+        ' ULONG_PTR[15]: 8 bytes each on x64. For an access violation, [0] = 0 read / 1 write / 8 DEP,
+        ' [1] = the inaccessible address.
         <MarshalAs(UnmanagedType.ByValArray, SizeConst:=15)>
-        Public ExceptionInformation As UInteger()
+        Public ExceptionInformation As ULong()
     End Structure
 
     ' Define the EXCEPTION_POINTERS structure
@@ -49,7 +52,7 @@ Public Class NativeCodeHandler
         Dim exceptionRecord = CType(Marshal.PtrToStructure(exceptionPointers.ExceptionRecord, GetType(EXCEPTION_RECORD)), EXCEPTION_RECORD)
         Dim exceptionCode = exceptionRecord.ExceptionCode
         If exceptionCode <> EXCEPTION_ACCESS_VIOLATION Then
-            Return EXCEPTION_EXECUTE_HANDLER
+            Return EXCEPTION_CONTINUE_SEARCH
         End If
         ' Capture a snapshot of the current call stack
         Dim traceString = ""
@@ -72,13 +75,13 @@ Public Class NativeCodeHandler
                 Case MsgBoxResult.Retry
                     'exceptionRecord.ExceptionCode = REDIRECT
                     'Marshal.StructureToPtr(exceptionRecord, ptrExceptionInfo, False)
-                    Return EXCEPTION_EXECUTE_HANDLER
+                    Return EXCEPTION_CONTINUE_SEARCH
                 Case MsgBoxResult.Ignore
                     Return EXCEPTION_CONTINUE_SEARCH
             End Select
             Return EXCEPTION_CONTINUE_SEARCH
         Else
-            Return EXCEPTION_EXECUTE_HANDLER
+            Return EXCEPTION_CONTINUE_SEARCH
         End If
     End Function
 
