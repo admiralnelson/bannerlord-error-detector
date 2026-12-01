@@ -19,6 +19,8 @@ Imports TaleWorlds.SaveSystem
 <ComVisibleAttribute(True)>
 Public Class ErrorWindow
     Public Shared exceptionData As Exception
+    ''' <summary>False when swallowing this exception would hand native code a null pointer.</summary>
+    Public Shared CanContinue As Boolean = True
     Shared errorCount = 0
     Dim problematicModules = New SortedSet(Of String)
     Dim html = File.ReadAllText(BewBasePath() & "\errorui.htm")
@@ -258,7 +260,11 @@ Public Class ErrorWindow
         End If
         Return Nothing
     End Function
+    Public Function CanAttemptToContinue() As Boolean
+        Return CanContinue
+    End Function
     Public Sub AttemptToContinue()
+        If Not CanContinue Then Exit Sub
         Me.DialogResult = DialogResult.Retry
         ShowToastMessage("Better Exception Window WARNING: User attempted to continue program execution despite unhandled exception! This may (or may not) trigger unwanted side effect.")
         Close()

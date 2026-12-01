@@ -128,7 +128,7 @@
 <body>
     <div style='clear:both;' id="top">
         <h1 id='title'> {htmlXXtitle} </h1>
-        <button class='button' onclick='AttemptToContinue()'>
+        <button class='button' onclick='AttemptToContinue()' id="attemptToContinueButton">
             {htmlXXattemptToContinueButton}
         </button>
         <button class='button' onclick='CloseProgram()'>
@@ -137,6 +137,7 @@
         <button class='button' onclick='SavePage()'>
             {htmlXXsavePageButton}
         </button>
+        <p id="continueBlocked" style="display:none"><b>{htmlXXcontinueBlockedNative}</b></p>
     </div>
     <br />
     <br />
@@ -1433,6 +1434,12 @@
                 window.external.CloseProgram();
             }
         }
+        function CheckCanContinue() {
+            if (isRunningInGame() && !window.external.CanAttemptToContinue()) {
+                document.getElementById("attemptToContinueButton").disabled = true;
+                document.getElementById("continueBlocked").style.display = "block";
+            }
+        }
         function AttemptToContinue() {
             if (window.external.IsPageModified()) {
                 var result = confirm("{javascriptXXdiscardReport}");
@@ -1449,6 +1456,7 @@
         AnalyseModule();
         AnalyseHarmonyPatches();
 
+        CheckCanContinue();
         CheckCampaignIsRunning();
         CheckDnspy();
         RecordTakenAction();
