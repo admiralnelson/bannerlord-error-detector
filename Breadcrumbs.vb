@@ -1,8 +1,11 @@
 Imports System.Diagnostics
 Imports System.Reflection
+Imports System.Text
+Imports System.Threading
 Imports HarmonyLib
 Imports TaleWorlds.CampaignSystem
 Imports TaleWorlds.CampaignSystem.Party
+Imports TaleWorlds.Library
 Imports TaleWorlds.MountAndBlade
 Imports TaleWorlds.ObjectSystem
 
@@ -32,10 +35,21 @@ Public Module Breadcrumbs
     Private filled As Integer = 0
     Private ReadOnly gate As New Object()
 
-    ''' <summary>Patched method -> label, e.g. "Event OnHeroKilled", "Action KillCharacterAction.ApplyByMurder".</summary>
-    Private ReadOnly labels As New Dictionary(Of MethodBase, String)
-    ''' <summary>Patched Agent methods: recorded for the player's agent only. A set lookup instead of a string test per call.</summary>
-    Private ReadOnly playerOnly As New HashSet(Of MethodBase)
+    ''' <summary>One hooked method: its label and how much the hook has cost so far (for bew.breadcrumb_stats).</summary>
+    Private NotInheritable Class Target
+        ''' <summary>e.g. "Event OnHeroKilled", "Action KillCharacterAction.ApplyByMurder".</summary>
+        Public Label As String
+        ''' <summary>Agent methods: recorded for the player's agent only.</summary>
+        Public PlayerOnly As Boolean
+        ''' <summary>Every prefix call, recorded or not.</summary>
+        Public Calls As Long
+        ''' <summary>Stopwatch ticks spent inside the prefix.</summary>
+        Public Ticks As Long
+    End Class
+
+    Private ReadOnly targets As New Dictionary(Of MethodBase, Target)
+    ''' <summary>Stopwatch timestamp of the end of Install, the start of the statistics.</summary>
+    Private installedAt As Long
 
     Private ReadOnly KeptTicks As New HashSet(Of String) From {"HourlyTick", "DailyTick", "WeeklyTick"}
     Private ReadOnly NoisyEvents As New HashSet(Of String) From {
@@ -70,7 +84,7 @@ Public Module Breadcrumbs
     ''' <summary>True once the hooks are in place (they are only added at startup).</summary>
     Public ReadOnly Property IsInstalled As Boolean
         Get
-            Return labels.Count > 0
+            Return targets.Count > 0
         End Get
     End Property
 
@@ -92,14 +106,14 @@ Public Module Breadcrumbs
         For Each target In FindTargets()
             Try
                 harmony.Patch(target.Key, prefix:=prefix)
-                labels(target.Key) = target.Value
-                If target.Value.StartsWith(PlayerLabelPrefix) Then playerOnly.Add(target.Key)
+                targets(target.Key) = New Target With {.Label = target.Value, .PlayerOnly = target.Value.StartsWith(PlayerLabelPrefix)}
                 patched += 1
             Catch ex As Exception
                 Console.WriteLine("BetterExceptionWindow: breadcrumb patch failed for " & target.Value & ": " & ex.Message)
             End Try
         Next
-        Console.WriteLine("BetterExceptionWindow: breadcrumbs on " & patched & " campaign events and actions (" & watch.ElapsedMilliseconds & " ms)")
+        installedAt = Stopwatch.GetTimestamp()
+        Console.WriteLine("BetterExceptionWindow: breadcrumbs on " & patched & " campaign, mission and player methods (" & watch.ElapsedMilliseconds & " ms)")
     End Sub
 
     Private Iterator Function FindTargets() As IEnumerable(Of KeyValuePair(Of MethodBase, String))
@@ -134,16 +148,56 @@ Public Module Breadcrumbs
 
     ''' <summary>Harmony prefix on every recorded method. Must never throw.</summary>
     Private Sub RecordPrefix(__instance As Object, __originalMethod As MethodBase, __args As Object())
+        Dim started = Stopwatch.GetTimestamp()
+        Dim target As Target = Nothing
         Try
+            If Not targets.TryGetValue(__originalMethod, target) Then Exit Sub
             If Not RecordBreadcrumbs Then Exit Sub ' switched off at runtime
-            Dim label As String = Nothing
-            If Not labels.TryGetValue(__originalMethod, label) Then Exit Sub
             ' Agent methods: only the player's agent, not every soldier on the field.
-            If playerOnly.Contains(__originalMethod) AndAlso Not (TypeOf __instance Is Agent AndAlso DirectCast(__instance, Agent).IsMainAgent) Then Exit Sub
-            Add(label, __args)
+            If target.PlayerOnly AndAlso Not (TypeOf __instance Is Agent AndAlso DirectCast(__instance, Agent).IsMainAgent) Then Exit Sub
+            Add(target.Label, __args)
         Catch
+        Finally
+            If target IsNot Nothing Then
+                Interlocked.Increment(target.Calls)
+                Interlocked.Add(target.Ticks, Stopwatch.GetTimestamp() - started)
+            End If
         End Try
     End Sub
+
+    ''' <summary>bew.breadcrumb_stats [n] — the n most called hooks (default 20).</summary>
+    <CommandLineFunctionality.CommandLineArgumentFunction("breadcrumb_stats", "bew")>
+    Public Function BreadcrumbStatsCommand(args As List(Of String)) As String
+        Dim top = 20
+        If args IsNot Nothing AndAlso args.Count > 0 AndAlso Not Integer.TryParse(args(0), top) Then
+            Return "Usage: bew.breadcrumb_stats [number of methods to list]"
+        End If
+        Dim report = StatsReport(Math.Max(1, top))
+        Console.WriteLine(report)
+        Return report
+    End Function
+
+    ''' <summary>
+    ''' Text for bew.breadcrumb_stats: how often each hooked method was called since startup and how much time the
+    ''' hook took, the most called first. Shows which hooks sit on hot paths in this game and mod list.
+    ''' </summary>
+    Public Function StatsReport(Optional top As Integer = 20) As String
+        If targets.Count = 0 Then Return "Breadcrumbs are not installed (switched off at startup)."
+        Dim seconds = Math.Max(0.001, (Stopwatch.GetTimestamp() - installedAt) / CDbl(Stopwatch.Frequency))
+        Dim list = targets.Values.Select(Function(t) New With {t.Label, .Calls = Interlocked.Read(t.Calls), .Ticks = Interlocked.Read(t.Ticks)}).ToList()
+        Dim totalCalls = list.Sum(Function(t) t.Calls)
+        Dim totalMs = list.Sum(Function(t) t.Ticks) * 1000.0 / Stopwatch.Frequency
+        Dim sb As New StringBuilder()
+        sb.AppendLine(String.Format("Breadcrumb hooks: {0} methods, {1:N0} calls in {2:N0} s ({3:N1}/s), {4:N1} ms inside hooks ({5:N3} ms per second of play). Recording is {6}.",
+                                    targets.Count, totalCalls, seconds, totalCalls / seconds, totalMs, totalMs / seconds, If(RecordBreadcrumbs, "on", "off")))
+        sb.AppendLine("calls      per s      ms total  avg us  method")
+        For Each t In list.OrderByDescending(Function(x) x.Calls).Take(top)
+            If t.Calls = 0 Then Exit For
+            Dim ms = t.Ticks * 1000.0 / Stopwatch.Frequency
+            sb.AppendLine(String.Format("{0,-10:N0} {1,-10:N1} {2,-9:N1} {3,-7:N2} {4}", t.Calls, t.Calls / seconds, ms, ms * 1000.0 / t.Calls, t.Label))
+        Next
+        Return sb.ToString()
+    End Function
 
     ''' <summary>
     ''' Appends an entry. A call with the same label as the previous entry is folded into it (xN), so a burst such as
