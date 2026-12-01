@@ -84,7 +84,7 @@ Public Module ExceptionRouter
     ''' The real exception inside reflection and task wrappers. Their own stack only shows the invoke machinery,
     ''' so two different errors raised through the same reflective call would otherwise look identical.
     ''' </summary>
-    Private Function Unwrap(ex As Exception) As Exception
+    Public Function Unwrap(ex As Exception) As Exception
         While True
             If TypeOf ex Is TargetInvocationException AndAlso ex.InnerException IsNot Nothing Then
                 ex = ex.InnerException

@@ -106,7 +106,7 @@ Public Module SessionTaint
     Private Function FindCulprit(ex As Exception) As String
         Try
             Dim own = GetType(SessionTaint).Assembly
-            For Each frame In New StackTrace(ex, False).GetFrames()
+            For Each frame In New StackTrace(ExceptionRouter.Unwrap(ex), False).GetFrames()
                 Dim asm = frame.GetMethod()?.DeclaringType?.Assembly
                 If asm Is Nothing OrElse asm Is own Then Continue For
                 Dim name = asm.GetName().Name
