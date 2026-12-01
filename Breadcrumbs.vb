@@ -98,9 +98,9 @@ Public Module Breadcrumbs
         End SyncLock
     End Sub
 
-    ''' <summary>Patches the recorded methods. Called once from Patches.InitPatch.</summary>
+    ''' <summary>Patches the recorded methods, once. Called through Patches.InstallBreadcrumbs, after the game data is loaded.</summary>
     Public Sub Install(harmony As Harmony)
-        If Not RecordBreadcrumbs Then Exit Sub
+        If Not RecordBreadcrumbs OrElse IsInstalled Then Exit Sub
         Dim watch = Stopwatch.StartNew()
         Dim prefix As New HarmonyMethod(AccessTools.Method(GetType(Breadcrumbs), NameOf(RecordPrefix)))
         Dim patched = 0

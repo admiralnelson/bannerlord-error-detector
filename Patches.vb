@@ -24,7 +24,6 @@ Public Module Patches
         harmony_ = New Harmony("org.calradia.admiralnelson.betterexceptionwindow")
         Dim originalmethod = AccessTools.Method(GetType(Managed), "ApplicationTick")
         harmony_.PatchAll()
-        Breadcrumbs.Install(harmony_)
 
         If Not Debugger.IsAttached Then
             AddHandler Application.ThreadException, AddressOf AppDomain_UnhandledExceptionThr
@@ -40,6 +39,16 @@ Public Module Patches
         patches = harmony_.GetPatchedMethods()
 
         NativeCodeHandler.Install()
+    End Sub
+    ''' <summary>
+    ''' Adds the breadcrumb hooks. Not done in InitPatch (OnSubModuleLoad): JIT-compiling the patched Agent methods runs
+    ''' ActionIndexCache's static constructor, which resolves every act_* animation index through the engine once and
+    ''' caches it. Before the game data is loaded those lookups fail, and every pose stays broken for the session
+    ''' (characters lie in bind pose in the save menu preview). Called from Main.OnBeforeInitialModuleScreenSetAsRoot and
+    ''' when the option is switched on at runtime.
+    ''' </summary>
+    Public Sub InstallBreadcrumbs()
+        If bIsPatched AndAlso harmony_ IsNot Nothing Then Breadcrumbs.Install(harmony_)
     End Sub
     Public Sub DisableButterlibException()
         If DisableBewButterlibException Then
