@@ -96,6 +96,7 @@ Public Module EmergencySave
                 MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveUnreadable}The save was written but its header cannot be read back. Do not rely on this save.").ToString(), MsgBoxStyle.Critical)
                 Return False
             End If
+            WriteReport(filename, behaviorProblems)
             If behaviorProblems.Count > 0 Then
                 MsgBox(New TaleWorlds.Localization.TextObject("{=BewEmergencySaveBehaviorsFailed}The game was saved, but the data of these campaign behaviors could not be saved (they will start fresh when this save is loaded). The mod that owns them is a likely cause of the crash:").ToString() &
                        vbCrLf & vbCrLf & String.Join(vbCrLf, behaviorProblems), MsgBoxStyle.Exclamation)
@@ -141,6 +142,29 @@ Public Module EmergencySave
         End Try
         Return problems
     End Function
+
+    ''' <summary>
+    ''' Writes &lt;save name&gt;.bew.json next to the save: what crashed and which data could not be saved. The game
+    ''' only lists *.sav files, so the report does not show up in the load menu.
+    ''' </summary>
+    Private Sub WriteReport(filename As String, problems As List(Of String))
+        Try
+            Dim ex = ErrorWindow.exceptionData
+            Dim report As New Dictionary(Of String, Object) From {
+                {"Save", filename},
+                {"Time", DateTime.Now.ToString("o")},
+                {"BewVersion", GetVersionString()},
+                {"ExceptionType", ex?.GetType().FullName},
+                {"Message", ex?.Message},
+                {"StackTrace", ex?.ToString()},
+                {"SaveProblems", problems}
+            }
+            Dim savePath = FileDriver.GetSaveFilePath(filename & ".sav").FileFullPath
+            IO.File.WriteAllText(IO.Path.ChangeExtension(savePath, ".bew.json"), Newtonsoft.Json.JsonConvert.SerializeObject(report, Newtonsoft.Json.Formatting.Indented))
+        Catch e As Exception
+            Console.WriteLine("BetterExceptionWindow: could not write the emergency save report: " & e.Message)
+        End Try
+    End Sub
 
     Private Function GetGameHandlers() As List(Of GameHandler)
         Try
