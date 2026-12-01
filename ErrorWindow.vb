@@ -1,6 +1,7 @@
 ﻿Imports System.Drawing
 Imports System.Environment
 Imports System.IO
+Imports System.Net
 Imports System.Reflection
 Imports System.Runtime.InteropServices
 Imports System.Security.Permissions
@@ -68,6 +69,7 @@ Public Class ErrorWindow
             html = html.Replace("{butterlibMessage}", "")
         End If
         html = html.Replace("{additionalMessage}", additionalInfo)
+        html = html.Replace("{contextPanel}", BuildContextPanel(Context))
         html = html.Replace("{errorString}", exceptionData.Message)
         html = html.Replace("{faultingSource}", exceptionData.Source)
         html = html.Replace("{fullStackString}", exceptionData.StackTrace)
@@ -104,6 +106,59 @@ Public Class ErrorWindow
         'widget.Document.InvokeScript("AnalyseModule", Nothing)
         PrintExceptionToDebug()
     End Sub
+
+    ''' <summary>The "What the game was doing" box under the header, from the captured <see cref="ExceptionContext"/>.</summary>
+    Private Shared Function BuildContextPanel(context As ExceptionContext) As String
+        If context Is Nothing Then Return ""
+        Dim enc = Function(s As String) WebUtility.HtmlEncode(s)
+        Dim rows As New StringBuilder()
+        Dim addRow = Sub(label As String, value As String)
+                         rows.Append("<tr><td style='border:none; padding-right:10px; vertical-align:top; white-space:nowrap'><b>")
+                         rows.Append(enc(label)).Append("</b></td><td style='border:none'>").Append(value).Append("</td></tr>")
+                     End Sub
+
+        addRow(New TextObject("{=BewContextImpact}Likely impact").ToString(), enc(ImpactText(context.Impact)))
+        addRow(New TextObject("{=BewContextCulprit}Module that threw").ToString(),
+               If(context.CulpritModule = "",
+                  enc(New TextObject("{=BewContextCulpritNone}not found (only game code on the stack)").ToString()),
+                  "<b>" & enc(context.CulpritModule) & "</b>" &
+                  If(context.CulpritAssembly <> context.CulpritModule, " (" & enc(context.CulpritAssembly) & ".dll)", "")))
+        If context.InterruptedAction <> "" Then
+            addRow(New TextObject("{=BewContextAction}Interrupted campaign action").ToString(), "<code>" & enc(context.InterruptedAction) & "</code>")
+        End If
+        If context.InterruptedEvent <> "" Then
+            addRow(New TextObject("{=BewContextEvent}Interrupted campaign event").ToString(), "<code>" & enc(context.InterruptedEvent) & "</code>")
+        End If
+        Dim state = If(context.GameState = "", "-", context.GameState)
+        If context.GameMenu <> "" Then state &= ", menu " & context.GameMenu
+        If context.InPlayerEncounter Then state &= ", encounter"
+        If context.IsSaving Then state &= ", saving"
+        If Not context.OnMainThread Then state &= ", worker thread"
+        addRow(New TextObject("{=BewContextState}Game state").ToString(), "<code>" & enc(state) & "</code>")
+
+        Return "<div class='border-blue' style='margin-top:10px'><b>" &
+               enc(New TextObject("{=BewContextTitle}What the game was doing").ToString()) &
+               "</b><table style='border:none; margin-top:5px'>" & rows.ToString() & "</table></div>"
+    End Function
+
+    Private Shared Function ImpactText(impact As ImpactKind) As String
+        Select Case impact
+            Case ImpactKind.UserInterface
+                Return New TextObject("{=BewImpactUserInterface}Interface only: the campaign world is probably untouched.").ToString()
+            Case ImpactKind.WorldChange
+                Return New TextObject("{=BewImpactWorldChange}A campaign action or event was interrupted: the world may be half-changed. Continuing and saving can keep that broken state.").ToString()
+            Case ImpactKind.Mission
+                Return New TextObject("{=BewImpactMission}Battle or mission: the campaign side of the battle may be affected.").ToString()
+            Case ImpactKind.DuringSave
+                Return New TextObject("{=BewImpactDuringSave}While saving: saving again will most likely fail the same way.").ToString()
+            Case ImpactKind.DuringLoad
+                Return New TextObject("{=BewImpactDuringLoad}While loading: the campaign may be only partly initialised. Do not save it.").ToString()
+            Case ImpactKind.ModuleLoad
+                Return New TextObject("{=BewImpactModuleLoad}While modules were loading: no game was running yet.").ToString()
+            Case Else
+                Return New TextObject("{=BewImpactUnknown}Unknown.").ToString()
+        End Select
+    End Function
 
     Private Function LocaliseTheHtmlPage(html As String) As String
         Dim xml = File.ReadAllText(BewBasePath() & "\ModuleData\Languages\str_EN.xml")
@@ -367,7 +422,7 @@ Public Class ErrorWindow
                 log &= vbNewLine & "===== Managed debug output (all log levels) =====" & vbNewLine & managed
             End If
         End If
-        Return Net.WebUtility.HtmlEncode(log) ' rendered inside <pre>; the log contains "<###...>" lines
+        Return WebUtility.HtmlEncode(log) ' rendered inside <pre>; the log contains "<###...>" lines
     End Function
     Private Function FindRglLogFile() As FileInfo
         ' Prefer this process' own log; fall back to the most recently written one.

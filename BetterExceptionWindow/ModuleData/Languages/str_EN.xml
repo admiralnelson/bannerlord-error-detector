@@ -41,6 +41,20 @@
    <!-- ErrorWindow.vb -->
    <string id="BewShowButterlib" text="&lt;a href=&apos;#&apos; onclick=&apos;window.external.ShowButterlibException()&apos;&gt;Click here&lt;/a&gt; to show Butterlib exception.&lt;br /&gt;&lt;br /&gt;"/>
    <string id="BewNoInnterException" text="No inner exception was thrown"/>
+   <string id="BewContextTitle" text="What the game was doing"/>
+   <string id="BewContextImpact" text="Likely impact"/>
+   <string id="BewContextCulprit" text="Module that threw"/>
+   <string id="BewContextCulpritNone" text="not found (only game code on the stack)"/>
+   <string id="BewContextAction" text="Interrupted campaign action"/>
+   <string id="BewContextEvent" text="Interrupted campaign event"/>
+   <string id="BewContextState" text="Game state"/>
+   <string id="BewImpactUserInterface" text="Interface only: the campaign world is probably untouched."/>
+   <string id="BewImpactWorldChange" text="A campaign action or event was interrupted: the world may be half-changed. Continuing and saving can keep that broken state."/>
+   <string id="BewImpactMission" text="Battle or mission: the campaign side of the battle may be affected."/>
+   <string id="BewImpactDuringSave" text="While saving: saving again will most likely fail the same way."/>
+   <string id="BewImpactDuringLoad" text="While loading: the campaign may be only partly initialised. Do not save it."/>
+   <string id="BewImpactModuleLoad" text="While modules were loading: no game was running yet."/>
+   <string id="BewImpactUnknown" text="Unknown."/>
    <string id="BewMemoryCorruptionWarning" text="Warning: the game engine read or wrote invalid memory. Memory may already be corrupt, so attempting to continue can crash the game later or damage the campaign. Do not save over a good save after continuing."/>
    <string id="BewRepeatedException" text="This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more. To stop the repeats, &lt;a href=&apos;#pause-campaign&apos; onclick=&quot;GoToTroubleshootOption(&apos;pause-campaign&apos;)&quot;&gt;pause the campaign or ignore this error&lt;/a&gt; in the troubleshoot section."/>
 
