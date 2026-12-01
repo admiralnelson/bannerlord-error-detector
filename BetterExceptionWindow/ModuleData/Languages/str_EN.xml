@@ -41,7 +41,6 @@
    <!-- ErrorWindow.vb -->
    <string id="BewShowButterlib" text="&lt;a href=&apos;#&apos; onclick=&apos;window.external.ShowButterlibException()&apos;&gt;Click here&lt;/a&gt; to show Butterlib exception.&lt;br /&gt;&lt;br /&gt;"/>
    <string id="BewNoInnterException" text="No inner exception was thrown"/>
-   <string id="BewContextTitle" text="What the game was doing"/>
    <string id="BewContextImpact" text="Likely impact"/>
    <string id="BewContextCulprit" text="Module that threw"/>
    <string id="BewContextCulpritNone" text="not found (only game code on the stack)"/>
@@ -86,6 +85,7 @@
   <string id="htmlXXheader5" text="Keeps happening? Save this error report and send it to the mod authors, or try the &lt;a href=&quot;#troubleshoot&quot; onclick=&quot;OpenTroubleshootSection()&quot;&gt;troubleshoot&lt;/a&gt; options to solve it." />
   <string id="htmlXXheader6" text="You can control Better Exception Window behaviour by editing &lt;a href=&apos;#&apos; onclick=&apos;window.external.OpenConfig()&apos;&gt;&lt;b&gt;config.json&lt;/b&gt;&lt;/a&gt; in BetterExceptionWindow submodule folder." />
    <!-- exception section -->
+  <string id="htmlXXimpact" text="Impact" />
   <string id="htmlXXreasons" text="Reasons" />
   <string id="htmlXXsource" text="Source:" />
   <string id="htmlXXinnerException" text="Inner Exception" />

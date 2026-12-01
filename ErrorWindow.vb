@@ -107,7 +107,7 @@ Public Class ErrorWindow
         PrintExceptionToDebug()
     End Sub
 
-    ''' <summary>The "What the game was doing" box under the header, from the captured <see cref="ExceptionContext"/>.</summary>
+    ''' <summary>The table in the "Impact" section, from the captured <see cref="ExceptionContext"/>.</summary>
     Private Shared Function BuildContextPanel(context As ExceptionContext) As String
         If context Is Nothing Then Return ""
         Dim enc = Function(s As String) WebUtility.HtmlEncode(s)
@@ -136,9 +136,7 @@ Public Class ErrorWindow
         If Not context.OnMainThread Then state &= ", worker thread"
         addRow(New TextObject("{=BewContextState}Game state").ToString(), "<code>" & enc(state) & "</code>")
 
-        Return "<div class='border-blue' style='margin-top:10px'><b>" &
-               enc(New TextObject("{=BewContextTitle}What the game was doing").ToString()) &
-               "</b><table style='border:none; margin-top:5px'>" & rows.ToString() & "</table></div>"
+        Return "<table style='border:none'>" & rows.ToString() & "</table>"
     End Function
 
     Private Shared Function ImpactText(impact As ImpactKind) As String

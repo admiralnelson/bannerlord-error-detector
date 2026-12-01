@@ -167,8 +167,15 @@
             </tr>
         </tbody>
     </table>
-    {contextPanel}
     <br />
+    <h2 name='impact'>
+        <a href='#impact' onclick='spoiler(this, "{htmlXXimpact}" ,"impact")'>
+            + {htmlXXimpact}
+        </a>
+    </h2>
+    <div class='msg' id='impact'>
+        {contextPanel}
+    </div>
     <h2 name='reason'>
         <a href='#reason' onclick='spoiler(this, "{htmlXXreasons}" ,"reason")'>
             + {htmlXXreasons}
