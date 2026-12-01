@@ -53,6 +53,8 @@
    <string id="BewContextSkippedListeners" text="Skipped event listeners"/>
    <string id="BewContextSkippedListenersNote" text="These listeners of the same event never ran, so their part of the game logic did not happen:"/>
    <string id="BewContextNoSkippedListeners" text="none: it was the last listener of this event"/>
+   <string id="BewContextPatchedMethods" text="Patched game methods"/>
+   <string id="BewContextPatchedMethodsNote" text="Mods changed these game methods on the stack (shown there as Method_PatchN). A transpiler rewrites the method&apos;s own code, so an error that seems to come from game code can come from one of these mods:"/>
    <string id="BewContextRecentEvents" text="Last campaign events (newest first)"/>
    <string id="BewImpactUserInterface" text="Interface only: the campaign world is probably untouched."/>
    <string id="BewImpactWorldChange" text="A campaign action or event was interrupted: the world may be half-changed. Continuing and saving can keep that broken state."/>

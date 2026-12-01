@@ -146,6 +146,15 @@ Public Class ErrorWindow
             End If
             addRow(New TextObject("{=BewContextSkippedListeners}Skipped event listeners").ToString(), skipped)
         End If
+        If context.PatchedMethods.Count > 0 Then
+            Dim list As New StringBuilder(enc(New TextObject("{=BewContextPatchedMethodsNote}Mods changed these game methods on the stack (shown there as Method_PatchN). A transpiler rewrites the method's own code, so an error that seems to come from game code can come from one of these mods:").ToString()))
+            list.Append("<ol style='margin:0; padding-left:20px'>")
+            For Each patched In context.PatchedMethods.Take(20)
+                list.Append("<li><code>").Append(enc(patched)).Append("</code></li>")
+            Next
+            list.Append("</ol>")
+            addRow(New TextObject("{=BewContextPatchedMethods}Patched game methods").ToString(), list.ToString())
+        End If
         Dim state = If(context.GameState = "", "-", context.GameState)
         If context.GameMenu <> "" Then state &= ", menu " & context.GameMenu
         If context.InPlayerEncounter Then state &= ", encounter"
