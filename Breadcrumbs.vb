@@ -21,6 +21,8 @@ Public Module Breadcrumbs
         Public Time As DateTime
         Public Name As String
         Public Args As Object()
+        ''' <summary>How many consecutive calls this entry stands for (Time and Args are from the last one).</summary>
+        Public Repeat As Integer
     End Structure
 
     Private ReadOnly entries(Capacity - 1) As Entry
@@ -84,13 +86,28 @@ Public Module Breadcrumbs
         Try
             Dim label As String = Nothing
             If Not labels.TryGetValue(__originalMethod, label) Then Exit Sub
-            SyncLock gate
-                entries(nextIndex) = New Entry With {.Time = DateTime.Now, .Name = label, .Args = __args}
-                nextIndex = (nextIndex + 1) Mod Capacity
-                If filled < Capacity Then filled += 1
-            End SyncLock
+            Add(label, __args)
         Catch
         End Try
+    End Sub
+
+    ''' <summary>
+    ''' Appends an entry. A call with the same label as the previous entry is folded into it (xN), so a burst such as
+    ''' many agents dying in a row takes one slot instead of pushing everything else out of the buffer.
+    ''' </summary>
+    Private Sub Add(label As String, args As Object())
+        SyncLock gate
+            Dim last = (nextIndex - 1 + Capacity) Mod Capacity
+            If filled > 0 AndAlso ReferenceEquals(entries(last).Name, label) Then
+                entries(last).Repeat += 1
+                entries(last).Time = DateTime.Now
+                entries(last).Args = args
+                Exit Sub
+            End If
+            entries(nextIndex) = New Entry With {.Time = DateTime.Now, .Name = label, .Args = args, .Repeat = 1}
+            nextIndex = (nextIndex + 1) Mod Capacity
+            If filled < Capacity Then filled += 1
+        End SyncLock
     End Sub
 
     ''' <summary>The recorded entries as text, newest first, at most <paramref name="max"/>.</summary>
@@ -106,7 +123,8 @@ Public Module Breadcrumbs
         End SyncLock
         For i = 1 To Math.Min(count, max)
             Dim e = copy((start - i + Capacity) Mod Capacity)
-            result.Add(e.Time.ToString("HH:mm:ss.fff") & " " & e.Name & "(" & FormatArgs(e.Args) & ")")
+            result.Add(e.Time.ToString("HH:mm:ss.fff") & " " & e.Name & "(" & FormatArgs(e.Args) & ")" &
+                       If(e.Repeat > 1, " x" & e.Repeat, ""))
         Next
         Return result
     End Function
