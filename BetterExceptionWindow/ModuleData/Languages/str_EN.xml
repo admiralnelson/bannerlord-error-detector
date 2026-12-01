@@ -55,6 +55,7 @@
    <string id="htmlXXtitle" text="An unhandled exception occured!" />
    <string id="htmlXXattemptToContinueButton" text="Attempt to continue" />
    <string id="htmlXXstopTimeAndContinueButton" text="Pause the campaign and continue" />
+   <string id="htmlXXsuppressAndContinueButton" text="Ignore this error for this session" />
    <string id="htmlXXcloseProgramButton" text="Close the program" />
    <string id="htmlXXsavePageButton" text="Save this page" />
    <string id="htmlXXcontinueBlockedNative" text="Attempt to continue is disabled: this error happened inside a game engine callback that returns a pointer. Ignoring it would hand the engine a null pointer and crash the game later without any useful report." />
@@ -210,6 +211,7 @@
    <string id="javascriptXXdumpFail" text="Failed to dump the memory" />
 
    <!-- function CloseProgram() {  and function AttemptToContinue() { -->
+   <string id="javascriptXXsuppressConfirm" text="This error will be ignored silently until you restart the game.\nThe failing game logic keeps failing in the background, and on the campaign map the part that ran before the error may be applied again and again.\nPausing the campaign is usually safer. Ignore it anyway?" />
    <string id="javascriptXXdiscardReport" text="You have attached screenshot or save game.\nDo you want to discard them?" />
 
  </strings>

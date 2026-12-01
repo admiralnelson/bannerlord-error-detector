@@ -36,17 +36,31 @@ Public Module ExceptionRouter
         SyncLock occurrences
             If occurrences.TryGetValue(hash, count) Then count += 1 Else count = 1
             occurrences(hash) = count
+            If canContinue AndAlso suppressed.Contains(hash) Then
+                Console.WriteLine("BetterExceptionWindow: ignored (suppressed for this session, #" & count & "): " & ex.GetType().Name & ": " & ex.Message)
+                Return Nothing
+            End If
         End SyncLock
         Dim window As New ErrorWindow
         ErrorWindow.exceptionData = ex
         ErrorWindow.CanContinue = canContinue
         ErrorWindow.OccurrenceCount = count
-        If window.ShowDialog() = DialogResult.Retry AndAlso canContinue Then Return Nothing
+        ErrorWindow.SuppressRequested = False
+        If window.ShowDialog() = DialogResult.Retry AndAlso canContinue Then
+            If ErrorWindow.SuppressRequested Then
+                SyncLock occurrences
+                    suppressed.Add(hash)
+                End SyncLock
+            End If
+            Return Nothing
+        End If
         Return ex
     End Function
 
     ''' <summary>How many times each exception (by <see cref="GetExceptionHash"/>) was caught this session.</summary>
     Private ReadOnly occurrences As New Dictionary(Of String, Integer)
+    ''' <summary>Exceptions the user chose to ignore for the rest of the session (swallowed without a window).</summary>
+    Private ReadOnly suppressed As New HashSet(Of String)
 
     ''' <summary>Number of top stack frames that identify "the same" exception.</summary>
     Private Const HashFrames As Integer = 8

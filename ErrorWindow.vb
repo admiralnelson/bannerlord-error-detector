@@ -23,6 +23,8 @@ Public Class ErrorWindow
     Public Shared CanContinue As Boolean = True
     ''' <summary>How many times this same exception (type + top frames) was caught this session, including now.</summary>
     Public Shared OccurrenceCount As Integer = 1
+    ''' <summary>Set when the user continues with "ignore this error for the rest of the session".</summary>
+    Public Shared SuppressRequested As Boolean = False
     Shared errorCount = 0
     Dim problematicModules = New SortedSet(Of String)
     Dim html = File.ReadAllText(BewBasePath() & "\errorui.htm")
@@ -272,6 +274,14 @@ Public Class ErrorWindow
     ''' Pauses the campaign before continuing. Hourly and daily campaign events re-run their handlers until the one
     ''' that throws succeeds, so with time running a repeating error keeps re-applying their effects.
     ''' </summary>
+    Public Function GetOccurrenceCount() As Integer
+        Return OccurrenceCount
+    End Function
+    Public Sub SuppressAndContinue()
+        If Not CanContinue Then Exit Sub
+        SuppressRequested = True
+        AttemptToContinue()
+    End Sub
     Public Sub StopTimeAndContinue()
         If Not CanContinue Then Exit Sub
         Try

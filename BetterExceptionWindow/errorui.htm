@@ -134,6 +134,9 @@
         <button class='button' onclick='StopTimeAndContinue()' id="stopTimeAndContinueButton" style="display:none">
             {htmlXXstopTimeAndContinueButton}
         </button>
+        <button class='button' onclick='SuppressAndContinue()' id="suppressAndContinueButton" style="display:none">
+            {htmlXXsuppressAndContinueButton}
+        </button>
         <button class='button' onclick='CloseProgram()'>
             {htmlXXcloseProgramButton}
         </button>
@@ -1447,6 +1450,14 @@
             if (window.external.IsCampaignRunning()) {
                 document.getElementById("stopTimeAndContinueButton").style.display = "inline";
             }
+            if (window.external.GetOccurrenceCount() > 1) {
+                document.getElementById("suppressAndContinueButton").style.display = "inline";
+            }
+        }
+        function SuppressAndContinue() {
+            if (!confirm("{javascriptXXsuppressConfirm}")) return;
+            if (window.external.IsPageModified() && !confirm("{javascriptXXdiscardReport}")) return;
+            window.external.SuppressAndContinue();
         }
         function StopTimeAndContinue() {
             if (window.external.IsPageModified() && !confirm("{javascriptXXdiscardReport}")) return;
