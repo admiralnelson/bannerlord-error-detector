@@ -55,6 +55,15 @@ Public Module Breadcrumbs
         "AddMissionBehavior", "RemoveMissionBehavior", "OnObjectDisabled", "OnObjectUsed", "OnObjectStoppedBeingUsed",
         "OnAgentInteraction", "OnFormationCaptainChanged", "OnAgentRemoved", "OnAgentFleeing", "OnAgentPanicked"}
 
+    ''' <summary>
+    ''' What the player's own agent did: wield/sheath/switch weapons, drop or pick up items, use objects, mount, die.
+    ''' Recorded only for the main agent (see RecordPrefix); these methods are not called every frame.
+    ''' </summary>
+    Private ReadOnly PlayerActions As New HashSet(Of String) From {
+        "TryToWieldWeaponInSlot", "TryToSheathWeaponInHand", "WieldNextWeapon", "DropItem", "OnItemPickup",
+        "UseGameObject", "StopUsingGameObject", "EquipWeaponWithNewEntity", "Mount", "Die"}
+    Private Const PlayerLabelPrefix As String = "Player "
+
     ''' <summary>Patches the recorded methods. Called once from Patches.InitPatch.</summary>
     Public Sub Install(harmony As Harmony)
         If Not RecordBreadcrumbs Then Exit Sub
@@ -88,6 +97,10 @@ Public Module Breadcrumbs
             If Not MissionEvents.Contains(method.Name) OrElse method.IsGenericMethodDefinition Then Continue For
             Yield New KeyValuePair(Of MethodBase, String)(method, "Mission " & method.Name)
         Next
+        For Each method In GetType(Agent).GetMethods(BindingFlags.Public Or BindingFlags.Instance Or BindingFlags.DeclaredOnly)
+            If Not PlayerActions.Contains(method.Name) OrElse method.IsGenericMethodDefinition Then Continue For
+            Yield New KeyValuePair(Of MethodBase, String)(method, PlayerLabelPrefix & method.Name)
+        Next
         Dim actionsAssembly = GetType(CampaignEventDispatcher).Assembly
         For Each type In actionsAssembly.GetTypes()
             If type.Namespace <> "TaleWorlds.CampaignSystem.Actions" OrElse Not type.IsClass Then Continue For
@@ -100,10 +113,12 @@ Public Module Breadcrumbs
     End Function
 
     ''' <summary>Harmony prefix on every recorded method. Must never throw.</summary>
-    Private Sub RecordPrefix(__originalMethod As MethodBase, __args As Object())
+    Private Sub RecordPrefix(__instance As Object, __originalMethod As MethodBase, __args As Object())
         Try
             Dim label As String = Nothing
             If Not labels.TryGetValue(__originalMethod, label) Then Exit Sub
+            ' Agent methods: only the player's agent, not every soldier on the field.
+            If label.StartsWith(PlayerLabelPrefix) AndAlso Not (TypeOf __instance Is Agent AndAlso DirectCast(__instance, Agent).IsMainAgent) Then Exit Sub
             Add(label, __args)
         Catch
         End Try
@@ -168,6 +183,9 @@ Public Module Breadcrumbs
             If agent IsNot Nothing Then Return If(agent.IsMainAgent, "player", "agent " & If(agent.Character?.StringId, agent.Index.ToString()))
             Dim formation = TryCast(arg, Formation)
             If formation IsNot Nothing Then Return "formation " & formation.FormationIndex.ToString()
+            If TypeOf arg Is MissionWeapon Then Return "item " & If(DirectCast(arg, MissionWeapon).Item?.StringId, "none")
+            Dim spawned = TryCast(arg, SpawnedItemEntity)
+            If spawned IsNot Nothing Then Return "item " & If(spawned.WeaponCopy.Item?.StringId, "none")
             If TypeOf arg Is MissionBehavior OrElse TypeOf arg Is UsableMissionObject Then Return arg.GetType().Name
             If TypeOf arg Is String Then Return """" & Shorten(CStr(arg)) & """"
             If arg.GetType().IsPrimitive OrElse arg.GetType().IsEnum Then Return arg.ToString()
