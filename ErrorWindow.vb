@@ -991,21 +991,40 @@ Public Class ErrorWindow
 
     ''' <summary>
     ''' "Check XML files": parses every XML file of the modules on worker threads, in parallel. Workers never touch the
-    ''' page (it lives on this window's thread); <see cref="xmlScanTimer"/> passes their results to it.
+    ''' page (it lives on this window's thread); <see cref="xmlScanTimer"/> passes their results to it, and the end
+    ''' result (finished or stopped) is written into <see cref="html"/> so a saved report has it.
     ''' </summary>
     Public Sub ScanAndLintXmls()
-        If xmlScan IsNot Nothing AndAlso Not xmlScan.IsCompleted Then Exit Sub
+        If IsXmlScanRunning() Then Exit Sub
         Dim modulePath = Path.GetFullPath(BaseDir & "\..\..\Modules\")
         Dim workshopPath = If(IsRunningSteam, Path.GetFullPath(modulePath & "../../../workshop/content/261550"), "")
         xmlScanErrors = New ConcurrentQueue(Of String())
+        xmlScanFound.Clear()
         xmlScanDone = 0
         xmlScanTotal = 0
-        xmlScanFailed = False
         xmlScanCurrent = ""
-        xmlScan = Task.Run(Sub() LintXmls(modulePath, workshopPath))
+        xmlScanCancel = New Threading.CancellationTokenSource()
+        Dim token = xmlScanCancel.Token
+        xmlScan = Task.Run(Sub() LintXmls(modulePath, workshopPath, token))
         xmlScanTimer.Start()
     End Sub
-    Private Sub LintXmls(modulePath As String, workshopPath As String)
+    Public Function IsXmlScanRunning() As Boolean
+        Return xmlScan IsNot Nothing AndAlso xmlScanTimer.Enabled
+    End Function
+    ''' <summary>
+    ''' Stops a running XML check (the player is leaving or saving the report) and writes what it found so far into
+    ''' the page and the report.
+    ''' </summary>
+    Public Sub AbortXmlScan()
+        If Not IsXmlScanRunning() Then Exit Sub
+        xmlScanCancel.Cancel()
+        Try
+            xmlScan.Wait(5000) ' each worker stops after its current file
+        Catch
+        End Try
+        FinishXmlScan()
+    End Sub
+    Private Sub LintXmls(modulePath As String, workshopPath As String, token As Threading.CancellationToken)
         Dim files As New List(Of String)
         For Each folder In {modulePath, workshopPath}
             If folder = "" OrElse Not Directory.Exists(folder) Then Continue For
@@ -1016,17 +1035,21 @@ Public Class ErrorWindow
             End Try
         Next
         xmlScanTotal = files.Count
-        Parallel.ForEach(files, Sub(file)
-                                          xmlScanCurrent = file
-                                          Try
-                                              LintXml(file)
-                                          Catch ex As XmlException
-                                              xmlScanErrors.Enqueue({Path.GetFileName(file), file, ex.Message})
-                                          Catch ex As Exception
-                                              ' unreadable (locked, no access): not a typo, leave it out
-                                          End Try
-                                          Threading.Interlocked.Increment(xmlScanDone)
-                                      End Sub)
+        Dim options As New ParallelOptions With {.CancellationToken = token}
+        Try
+            Parallel.ForEach(files, options, Sub(file)
+                                                 xmlScanCurrent = file
+                                                 Try
+                                                     LintXml(file)
+                                                 Catch ex As XmlException
+                                                     xmlScanErrors.Enqueue({Path.GetFileName(file), file, ex.Message})
+                                                 Catch ex As Exception
+                                                     ' unreadable (locked, no access): not a typo, leave it out
+                                                 End Try
+                                                 Threading.Interlocked.Increment(xmlScanDone)
+                                             End Sub)
+        Catch ex As OperationCanceledException
+        End Try
     End Sub
     ''' <summary>
     ''' Reads the whole file and throws XmlException at the first error. Files in <see cref="EngineXmlFolders"/> are
@@ -1045,22 +1068,60 @@ Public Class ErrorWindow
     Private Shared ReadOnly EngineXmlFolders As String() = {"\Atmospheres\", "\AssetPackages\"}
     Private Sub xmlScanTimer_Tick(sender As Object, e As EventArgs) Handles xmlScanTimer.Tick
         Try
-            Dim item As String() = Nothing
-            While xmlScanErrors.TryDequeue(item)
-                xmlScanFailed = True
-                widget.Document.InvokeScript("addXMLDiagResult", item)
-            End While
+            ShowXmlScanErrors()
             widget.Document.InvokeScript("xmlScanProgress", New Object() {xmlScanDone, xmlScanTotal, ShortXmlPath(xmlScanCurrent)})
-            If xmlScan.IsCompleted Then
-                xmlScanTimer.Stop()
-                If xmlScan.IsFaulted Then ExceptionContext.WriteLog("BetterExceptionWindow: xml check failed: " & xmlScan.Exception.GetBaseException().Message)
-                widget.Document.InvokeScript("finishSearch", New Object() {xmlScanFailed})
-            End If
+            If xmlScan.IsCompleted Then FinishXmlScan()
         Catch ex As Exception
             xmlScanTimer.Stop()
             ExceptionContext.WriteLog("BetterExceptionWindow: could not show the xml check: " & ex.Message)
         End Try
     End Sub
+    Private Sub ShowXmlScanErrors()
+        Dim item As String() = Nothing
+        While xmlScanErrors.TryDequeue(item)
+            xmlScanFound.Add(item)
+            Try
+                widget.Document.InvokeScript("addXMLDiagResult", item)
+            Catch
+            End Try
+        End While
+    End Sub
+    ''' <summary>End of the XML check, finished or stopped: last errors on the page, the result into the report.</summary>
+    Private Sub FinishXmlScan()
+        xmlScanTimer.Stop()
+        If xmlScan.IsFaulted Then ExceptionContext.WriteLog("BetterExceptionWindow: xml check failed: " & xmlScan.Exception.GetBaseException().Message)
+        ShowXmlScanErrors()
+        Dim stopped = xmlScanCancel.IsCancellationRequested
+        Dim summary = If(stopped,
+            New TextObject("{=BewXmlScanStopped}XML check stopped after {DONE} of {TOTAL} files, {ERRORS} with errors.").
+                SetTextVariable("DONE", xmlScanDone).SetTextVariable("TOTAL", xmlScanTotal).SetTextVariable("ERRORS", xmlScanFound.Count).ToString(),
+            New TextObject("{=BewXmlScanDone}XML check done: {TOTAL} files, {ERRORS} with errors.").
+                SetTextVariable("TOTAL", xmlScanTotal).SetTextVariable("ERRORS", xmlScanFound.Count).ToString())
+        ExceptionContext.WriteLog("BetterExceptionWindow: " & summary)
+        Dim warn = xmlScanFound.Count > 0 OrElse stopped
+        Try
+            widget.Document.InvokeScript("finishSearch", New Object() {warn, summary})
+        Catch
+        End Try
+        Dim enc = Function(s As String) WebUtility.HtmlEncode(s)
+        Dim result As New StringBuilder(XmlResultStart)
+        result.Append("<p><b>").Append(enc(summary)).Append("</b></p>")
+        For Each found In xmlScanFound
+            result.Append("<div><b>").Append(enc(found(0))).Append("</b><br />").Append(enc(found(1))).
+                Append("<div>").Append(enc(found(2))).Append("</div><hr /></div>")
+        Next
+        result.Append(XmlResultEnd)
+        Dim start = html.IndexOf(XmlResultStart, StringComparison.Ordinal)
+        Dim finish = html.IndexOf(XmlResultEnd, StringComparison.Ordinal)
+        If start >= 0 AndAlso finish > start Then
+            html = html.Substring(0, start) & result.ToString() & html.Substring(finish + XmlResultEnd.Length)
+        End If
+        html = Regex.Replace(html, "<div class='border-blue' id='xml-report'[^>]*>",
+            "<div class='border-blue' id='xml-report' style='background-color:" & If(warn, "lightgoldenrodyellow", "darkseagreen") & "'>")
+    End Sub
+    ''' <summary>Where the XML check result goes in errorui.htm (only in the saved report: the page shows its own table).</summary>
+    Private Const XmlResultStart = "<!--xml-report-result-->"
+    Private Const XmlResultEnd = "<!--/xml-report-result-->"
     ''' <summary>"Native\ModuleData\spitems.xml": the path from the module folder (Modules\ or the workshop folder).</summary>
     Private Shared Function ShortXmlPath(file As String) As String
         If String.IsNullOrEmpty(file) Then Return ""
@@ -1071,10 +1132,12 @@ Public Class ErrorWindow
         Return Path.GetFileName(file)
     End Function
     Private xmlScan As Task
+    Private xmlScanCancel As New Threading.CancellationTokenSource()
     Private xmlScanErrors As New ConcurrentQueue(Of String())
+    ''' <summary>Errors already passed to the page (window thread only): file name, path, message.</summary>
+    Private ReadOnly xmlScanFound As New List(Of String())
     Private xmlScanDone As Integer
     Private xmlScanTotal As Integer
-    Private xmlScanFailed As Boolean
     ''' <summary>The file a worker is parsing right now, shown next to the flashlight.</summary>
     Private xmlScanCurrent As String = ""
     Private WithEvents xmlScanTimer As New Windows.Forms.Timer With {.Interval = 150}

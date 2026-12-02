@@ -319,6 +319,9 @@
    <string id="htmlXXaskAgentDevHint" text="在你的模组的工作区中粘贴这条请求：智能体可以把错误追踪到你的源代码。"/>
    <string id="javascriptXXaskAgentCopyAgain" text="再次复制"/>
    <string id="javascriptXXaskAgentCopyFailed" text="无法将请求复制到剪贴板。"/>
+   <string id="javascriptXXxmlScanStop" text="XML 检查仍在进行。现在停止吗？目前找到的结果会写入报告。"/>
+   <string id="BewXmlScanStopped" text="XML 检查已停止：已检查 {TOTAL} 个文件中的 {DONE} 个，{ERRORS} 个有错误。"/>
+   <string id="BewXmlScanDone" text="XML 检查完成：{TOTAL} 个文件，{ERRORS} 个有错误。"/>
 
  </strings>
 </base>

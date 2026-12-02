@@ -323,6 +323,9 @@
    <string id="htmlXXaskAgentDevHint" text="Paste the request in your mod&apos;s workspace: the agent can trace the error to your source code."/>
    <string id="javascriptXXaskAgentCopyAgain" text="copy it again"/>
    <string id="javascriptXXaskAgentCopyFailed" text="Could not copy the request to the clipboard."/>
+   <string id="javascriptXXxmlScanStop" text="The XML check is still running. Stop it now? What it found so far goes into the report."/>
+   <string id="BewXmlScanStopped" text="XML check stopped after {DONE} of {TOTAL} files, {ERRORS} with errors."/>
+   <string id="BewXmlScanDone" text="XML check done: {TOTAL} files, {ERRORS} with errors."/>
 
  </strings>
 </base>

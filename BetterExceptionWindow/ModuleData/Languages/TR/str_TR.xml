@@ -317,6 +317,9 @@
    <string id="htmlXXaskAgentDevHint" text="İsteği modunun çalışma alanına yapıştır: ajan hatayı kaynak koduna kadar izleyebilir."/>
    <string id="javascriptXXaskAgentCopyAgain" text="tekrar kopyala"/>
    <string id="javascriptXXaskAgentCopyFailed" text="İstek panoya kopyalanamadı."/>
+   <string id="javascriptXXxmlScanStop" text="XML denetimi hâlâ çalışıyor. Şimdi durdurulsun mu? Şu ana kadar bulunanlar rapora eklenir."/>
+   <string id="BewXmlScanStopped" text="XML denetimi {TOTAL} dosyanın {DONE} tanesinden sonra durduruldu, {ERRORS} tanesinde hata var."/>
+   <string id="BewXmlScanDone" text="XML denetimi bitti: {TOTAL} dosya, {ERRORS} tanesinde hata var."/>
 
  </strings>
 </base>

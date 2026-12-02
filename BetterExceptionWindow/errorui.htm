@@ -304,6 +304,7 @@
             <button onclick='validateXML(this)' id='btn-validate-xml' class="troubleshoot-buttons">{htmlXXcheckXmlButton}</button>
             <br />
             <br />
+            <!--xml-report-result--><!--/xml-report-result-->
             <table id='xml-report-table' style='width:100%; display:none; border:none' border='0'>
                 <tr>
                     <td style='width:30px'><img src='http://icons.iconarchive.com/icons/paomedia/small-n-flat/1024/sign-check-icon.png' width='24' /> </td>
@@ -892,14 +893,14 @@
             var status = document.getElementById("scan-status");
             if (status) status.innerText = "{javascriptXXcheckingFile} " + done + " / " + total + (file ? "  " + file : "");
         }
-        function finishSearch(withError) {
+        function finishSearch(withError, summary) {
             var xmlReport = document.getElementById('xml-report'),
                 searchBtn = document.getElementById('btn-validate-xml'),
                 icon = document.getElementById("search-icon"),
                 status = document.getElementById("scan-status");
             xmlReport.style.backgroundColor = (withError) ? 'lightgoldenrodyellow' : 'darkseagreen';
             if (icon) icon.parentNode.removeChild(icon);
-            if (status) status.innerText = "{javascriptXXxmlChecksDone}";
+            if (status) status.innerText = summary || "{javascriptXXxmlChecksDone}";
             TroubleshootAction.XMLCheck = true;
             searchBtn.disabled = false;
         }
@@ -1287,7 +1288,16 @@
             document.getElementById("takenTroubleshootActions").innerText = JSON.stringify(TroubleshootAction);
         }
 
+        // False when the player wants the running XML check to go on (then nothing else happens).
+        function ConfirmStopXmlScan() {
+            if (!isRunningInGame() || !window.external.IsXmlScanRunning()) return true;
+            if (!confirm("{javascriptXXxmlScanStop}")) return false;
+            window.external.AbortXmlScan();
+            return true;
+        }
+
         function SavePage() {
+            if (!ConfirmStopXmlScan()) return;
             RecordTakenAction();
             var name = window.external.Save();
             if (name) {
@@ -1574,6 +1584,7 @@
 
         }
         function CloseProgram() {
+            if (!ConfirmStopXmlScan()) return;
             if (window.external.IsPageModified()) {
                 var result = confirm("{javascriptXXdiscardReport}");
                 if (result) {
@@ -1632,14 +1643,17 @@
         }
         function SuppressAndContinue() {
             if (!confirm("{javascriptXXsuppressConfirm}")) return;
+            if (!ConfirmStopXmlScan()) return;
             if (window.external.IsPageModified() && !confirm("{javascriptXXdiscardReport}")) return;
             window.external.SuppressAndContinue();
         }
         function StopTimeAndContinue() {
+            if (!ConfirmStopXmlScan()) return;
             if (window.external.IsPageModified() && !confirm("{javascriptXXdiscardReport}")) return;
             window.external.StopTimeAndContinue();
         }
         function AttemptToContinue() {
+            if (!ConfirmStopXmlScan()) return;
             if (window.external.IsPageModified()) {
                 var result = confirm("{javascriptXXdiscardReport}");
                 if (result) {

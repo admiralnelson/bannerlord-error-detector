@@ -313,6 +313,9 @@
   <string id="htmlXXaskAgentDevHint" text="依頼文は Mod のワークスペースで貼り付けてください。エージェントがエラーをソースコードまでたどれます。"/>
   <string id="javascriptXXaskAgentCopyAgain" text="もう一度コピー"/>
   <string id="javascriptXXaskAgentCopyFailed" text="依頼文をクリップボードにコピーできませんでした。"/>
+  <string id="javascriptXXxmlScanStop" text="XML チェックはまだ実行中です。今すぐ停止しますか？ここまでの結果はレポートに記録されます。"/>
+  <string id="BewXmlScanStopped" text="XML チェックを停止しました：{TOTAL} 個中 {DONE} 個のファイルを確認、{ERRORS} 個にエラー。"/>
+  <string id="BewXmlScanDone" text="XML チェック完了：{TOTAL} 個のファイル、{ERRORS} 個にエラー。"/>
 
  </strings>
 </base>

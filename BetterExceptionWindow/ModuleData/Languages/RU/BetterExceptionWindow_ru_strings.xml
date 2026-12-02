@@ -327,6 +327,9 @@
 <string id="htmlXXaskAgentDevHint" text="Вставьте запрос в рабочей папке своего мода: агент сможет проследить ошибку до вашего исходного кода."/>
 <string id="javascriptXXaskAgentCopyAgain" text="скопировать снова"/>
 <string id="javascriptXXaskAgentCopyFailed" text="Не удалось скопировать запрос в буфер обмена."/>
+<string id="javascriptXXxmlScanStop" text="Проверка XML ещё идёт. Остановить её сейчас? Найденное к этому моменту попадёт в отчёт."/>
+<string id="BewXmlScanStopped" text="Проверка XML остановлена после {DONE} из {TOTAL} файлов, с ошибками: {ERRORS}."/>
+<string id="BewXmlScanDone" text="Проверка XML завершена: файлов {TOTAL}, с ошибками: {ERRORS}."/>
 
  </strings>
 </base>
