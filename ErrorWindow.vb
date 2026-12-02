@@ -187,6 +187,8 @@ Public Class ErrorWindow
     Private integrityBusyBox As String = ""
     ''' <summary>Markup of the waiting save advice in <see cref="html"/>; replaced once the verdict is known.</summary>
     Private saveAdviceBusy As String = ""
+    ''' <summary>Opening tag of the emergency save box in errorui.htm, coloured by the save advice.</summary>
+    Private Const EmergencySaveBox = "<div class='border-blue' id=""emergency-save"">"
     Private integrityDone As Boolean = False
     ''' <summary>Runs on the window's thread, which is the game thread when the error was caught there.</summary>
     Private WithEvents integrityTimer As New Windows.Forms.Timer With {.Interval = 100}
@@ -219,7 +221,16 @@ Public Class ErrorWindow
         End Try
         Dim advice = If(Context IsNot Nothing AndAlso Context.HasCampaign, BuildSaveAdvice(Context.SaveAdvice), "<div id='save-advice'></div>")
         html = html.Replace(saveAdviceBusy, advice)
+        ' The whole emergency save box takes the colour of the verdict.
+        Dim saveBoxStyle = ""
+        If Context IsNot Nothing AndAlso Context.HasCampaign AndAlso Context.SaveAdvice IsNot Nothing Then
+            saveBoxStyle = "background-color:" & SaveAdvisor.VerdictBackground(Context.SaveAdvice.Verdict) &
+                "; border-color:" & SaveAdvisor.VerdictColor(Context.SaveAdvice.Verdict)
+            html = html.Replace(EmergencySaveBox, EmergencySaveBox.Replace(">", " style='" & saveBoxStyle & "'>"))
+        End If
         Try
+            Dim saveBox = widget.Document?.GetElementById("emergency-save")
+            If saveBox IsNot Nothing AndAlso saveBoxStyle <> "" Then saveBox.Style = saveBoxStyle
             Dim element = widget.Document?.GetElementById("integrity-check")
             If element IsNot Nothing Then element.OuterHtml = box
             Dim slot = widget.Document?.GetElementById("integrity-warning")
@@ -300,7 +311,7 @@ Public Class ErrorWindow
         End If
         Dim color = SaveAdvisor.VerdictColor(advice.Verdict)
         Dim body As New StringBuilder()
-        body.Append("<div id='save-advice' style='margin-top:6px; padding-left:8px; border-left:6px solid ").Append(color).Append("'>")
+        body.Append("<div id='save-advice' style='margin-top:6px'>")
         body.Append("<b>").Append(enc(New TextObject("{=BewAdviceTitle}Save advice:").ToString())).Append(" <span style='color:").Append(color).Append("'>").
             Append(enc(SaveAdvisor.VerdictText(advice.Verdict))).Append("</span></b><br />")
         body.Append(enc(SaveAdvisor.SuggestionText(advice.Verdict)))

@@ -120,4 +120,14 @@ Public Module SaveAdvisor
             Case Else : Return "darkred"
         End Select
     End Function
+
+    ''' <summary>Background of the emergency save box for the verdict: green, light yellow, yellow or red.</summary>
+    Public Function VerdictBackground(verdict As SaveVerdict) As String
+        Select Case verdict
+            Case SaveVerdict.Safe : Return "#dff5d8"
+            Case SaveVerdict.Careful : Return "lightgoldenrodyellow"
+            Case SaveVerdict.Risky : Return "#ffe38a"
+            Case Else : Return "#f8d7d7"
+        End Select
+    End Function
 End Module
