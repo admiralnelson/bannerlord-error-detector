@@ -4,6 +4,7 @@ Imports Newtonsoft.Json
 Imports Newtonsoft.Json.Converters
 Imports Newtonsoft.Json.Linq
 Imports TaleWorlds.CampaignSystem
+Imports TaleWorlds.CampaignSystem.Party
 Imports TaleWorlds.Library
 
 ''' <summary>How bad a finding is. Red: the game will throw or break; orange: likely broken; yellow: suspicious.</summary>
@@ -24,10 +25,18 @@ Public NotInheritable Class IntegrityFinding
     ''' <summary>The object, e.g. "garrison_party_1 (Worcester Castle)".</summary>
     Public Subject As String
     Public Detail As String
+    ''' <summary>
+    ''' The object was an argument of one of the last campaign events or actions (breadcrumbs): most likely left
+    ''' broken by the action this error interrupted, not by an older problem in the save (WP4 T1).
+    ''' </summary>
+    Public Involved As Boolean
+    ''' <summary>The game object, to match it against the breadcrumbs. Not written to the report.</summary>
+    <JsonIgnore>
+    Public Target As Object
 
     Public Overrides Function ToString() As String
         Return "[" & Severity.ToString().ToLowerInvariant() & "] " & RuleId & " " & Title & ": " & Subject &
-            If(String.IsNullOrEmpty(Detail), "", " - " & Detail)
+            If(String.IsNullOrEmpty(Detail), "", " - " & Detail) & If(Involved, " (in the last campaign events)", "")
     End Function
 End Class
 
@@ -52,7 +61,7 @@ Public NotInheritable Class IntegritySink
         Me.result = result
     End Sub
 
-    Public Sub Add(ruleId As String, subject As String, Optional detail As String = "")
+    Public Sub Add(ruleId As String, subject As String, Optional detail As String = "", Optional target As Object = Nothing)
         Dim count As Integer
         perRule.TryGetValue(ruleId, count)
         perRule(ruleId) = count + 1
@@ -62,7 +71,7 @@ Public NotInheritable Class IntegritySink
         End If
         Dim rule = IntegrityRules.Find(ruleId)
         result.Findings.Add(New IntegrityFinding With {
-            .RuleId = ruleId, .Severity = rule.Severity, .Title = rule.Title, .Subject = subject, .Detail = detail})
+            .RuleId = ruleId, .Severity = rule.Severity, .Title = rule.Title, .Subject = subject, .Detail = detail, .Target = target})
     End Sub
 End Class
 
@@ -125,8 +134,36 @@ Public Module IntegrityCheck
     End Class
 
     Private ReadOnly checks As New List(Of CheckEntry) From {
-        New CheckEntry With {.Name = "garrisons", .Run = AddressOf PartyChecks.CheckGarrisons}
+        New CheckEntry With {.Name = "garrisons", .Run = AddressOf PartyChecks.CheckGarrisons},
+        New CheckEntry With {.Name = "heroes", .Run = AddressOf WorldChecks.CheckHeroes},
+        New CheckEntry With {.Name = "parties", .Run = AddressOf WorldChecks.CheckParties},
+        New CheckEntry With {.Name = "armies", .Run = AddressOf WorldChecks.CheckArmies},
+        New CheckEntry With {.Name = "factions", .Run = AddressOf WorldChecks.CheckFactions},
+        New CheckEntry With {.Name = "sieges", .Run = AddressOf WorldChecks.CheckSieges}
     }
+
+    ''' <summary>
+    ''' Sets <see cref="IntegrityFinding.Involved"/> for findings on objects from the last breadcrumbs. A breadcrumb
+    ''' argument can be the PartyBase of a mobile party or settlement, so both sides are matched.
+    ''' </summary>
+    Private Sub MarkInvolved(results As List(Of IntegrityCheckResult))
+        Dim recent = Breadcrumbs.RecentObjects()
+        If recent.Count = 0 Then Exit Sub
+        For Each obj In recent.ToList()
+            Dim party = TryCast(obj, PartyBase)
+            If party?.MobileParty IsNot Nothing Then recent.Add(party.MobileParty)
+            If party?.Settlement IsNot Nothing Then recent.Add(party.Settlement)
+        Next
+        For Each finding In results.SelectMany(Function(r) r.Findings)
+            If finding.Target IsNot Nothing AndAlso recent.Contains(finding.Target) Then finding.Involved = True
+        Next
+    End Sub
+
+    ''' <summary>All findings, worst first; within a severity the ones on objects from the last events first.</summary>
+    Public Function SortedFindings(results As List(Of IntegrityCheckResult)) As List(Of IntegrityFinding)
+        Return results.SelectMany(Function(r) r.Findings).
+            OrderByDescending(Function(f) f.Severity).ThenByDescending(Function(f) f.Involved).ToList()
+    End Function
 
     ''' <summary>Runs all checks. Returns Nothing when there is no campaign or this is not the game thread.</summary>
     Public Function RunAll(Optional budgetMs As Double = 2000) As List(Of IntegrityCheckResult)
@@ -148,12 +185,16 @@ Public Module IntegrityCheck
             End Try
             result.Milliseconds = watch.Elapsed.TotalMilliseconds
         Next
+        Try
+            MarkInvolved(results)
+        Catch
+        End Try
         Return results
     End Function
 
     ''' <summary>Plain-text report, worst findings first.</summary>
     Public Function Describe(results As List(Of IntegrityCheckResult)) As String
-        Dim findings = results.SelectMany(Function(r) r.Findings).OrderByDescending(Function(f) f.Severity).ToList()
+        Dim findings = SortedFindings(results)
         Dim dropped = results.Sum(Function(r) r.Dropped)
         Dim text As New StringBuilder()
         text.Append("BEW integrity check: ").Append(results.Count).Append(" check(s), ").

@@ -26,7 +26,7 @@ Public Module PartyChecks
         Dim current = party.CurrentSettlement
         If current Is home AndAlso current IsNot Nothing Then Exit Sub
         sink.Add("P9", party.StringId & " (garrison of " & SettlementName(home) & ")",
-            "current settlement: " & If(current Is Nothing, "none", SettlementName(current)))
+            "current settlement: " & If(current Is Nothing, "none", SettlementName(current)), party)
     End Sub
 
     Friend Function SettlementName(settlement As Settlement) As String

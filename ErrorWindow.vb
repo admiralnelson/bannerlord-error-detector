@@ -236,7 +236,7 @@ Public Class ErrorWindow
             icon = IconBase & "sign-info-icon.png"
             body.Append(enc(New TextObject("{=BewIntegrityNotRun}Not run: there is no campaign, or the error happened outside the game thread.").ToString()))
         Else
-            Dim findings = results.SelectMany(Function(r) r.Findings).OrderByDescending(Function(f) f.Severity).ToList()
+            Dim findings = IntegrityCheck.SortedFindings(results)
             Dim dropped = results.Sum(Function(r) r.Dropped)
             Dim ms = results.Sum(Function(r) r.Milliseconds).ToString("0.0")
             If findings.Count = 0 Then
@@ -256,6 +256,7 @@ Public Class ErrorWindow
                     body.Append("<li><b style='color:").Append(textColor).Append("'>").Append(enc(finding.RuleId & " " & finding.Title)).Append("</b>: <code>").
                         Append(enc(finding.Subject)).Append("</code>")
                     If Not String.IsNullOrEmpty(finding.Detail) Then body.Append(" - ").Append(enc(finding.Detail))
+                    If finding.Involved Then body.Append(" <i>(").Append(enc(New TextObject("{=BewIntegrityInvolved}in the last campaign events: probably left broken by this error").ToString())).Append(")</i>")
                     body.Append("</li>")
                 Next
                 If dropped > 0 Then body.Append("<li>... (").Append(dropped).Append(" more)</li>")

@@ -243,6 +243,24 @@ Public Module Breadcrumbs
         Return result
     End Function
 
+    ''' <summary>
+    ''' The arguments of the newest <paramref name="max"/> entries (heroes, parties, settlements...), for the integrity
+    ''' check: objects the last campaign events touched are the likely victims of a half-applied action.
+    ''' </summary>
+    Public Function RecentObjects(Optional max As Integer = 30) As HashSet(Of Object)
+        Dim result As New HashSet(Of Object)
+        SyncLock gate
+            For i = 1 To Math.Min(filled, max)
+                Dim args = entries((nextIndex - i + Capacity) Mod Capacity).Args
+                If args Is Nothing Then Continue For
+                For Each arg In args
+                    If arg IsNot Nothing AndAlso Not arg.GetType().IsValueType AndAlso TypeOf arg IsNot String Then result.Add(arg)
+                Next
+            Next
+        End SyncLock
+        Return result
+    End Function
+
     Private Function FormatArgs(args As Object()) As String
         If args Is Nothing Then Return ""
         Dim parts As New List(Of String)

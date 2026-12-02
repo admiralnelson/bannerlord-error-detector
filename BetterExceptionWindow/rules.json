@@ -1,5 +1,77 @@
 [
   {
+    "id": "A1",
+    "severity": "orange",
+    "title": "Dead hero still linked to the living",
+    "doc": "campaign-state-corruption.md#31-heroes"
+  },
+  {
+    "id": "A2",
+    "severity": "red",
+    "title": "Dead hero still in a party",
+    "doc": "campaign-state-corruption.md#31-heroes"
+  },
+  {
+    "id": "A4",
+    "severity": "orange",
+    "title": "Lord with no party, no settlement and not a prisoner",
+    "doc": "campaign-state-corruption.md#31-heroes"
+  },
+  {
+    "id": "A6",
+    "severity": "orange",
+    "title": "Governor link points at another governor's town",
+    "doc": "campaign-state-corruption.md#31-heroes"
+  },
+  {
+    "id": "A10",
+    "severity": "orange",
+    "title": "Eliminated kingdom still has clans",
+    "doc": "campaign-state-corruption.md#32-factions-and-settlements"
+  },
+  {
+    "id": "A11",
+    "severity": "orange",
+    "title": "Eliminated clan still owns fiefs",
+    "doc": "campaign-state-corruption.md#32-factions-and-settlements"
+  },
+  {
+    "id": "H6",
+    "severity": "orange",
+    "title": "Prisoner state and captor disagree",
+    "doc": "campaign-state-corruption.md#31-heroes"
+  },
+  {
+    "id": "P1",
+    "severity": "red",
+    "title": "Party stuck in a finished battle",
+    "doc": "campaign-state-corruption.md#52-parties-stuck-or-bugged"
+  },
+  {
+    "id": "P2",
+    "severity": "orange",
+    "title": "Army stuck dispersing",
+    "doc": "campaign-state-corruption.md#52-parties-stuck-or-bugged"
+  },
+  {
+    "id": "P3",
+    "severity": "orange",
+    "title": "Broken army link",
+    "doc": "campaign-state-corruption.md#52-parties-stuck-or-bugged"
+  },
+  {
+    "id": "P4",
+    "severity": "orange",
+    "title": "Inactive (zombie) party still in a settlement or army",
+    "doc": "campaign-state-corruption.md#52-parties-stuck-or-bugged"
+  },
+  {
+    "id": "P7",
+    "severity": "yellow",
+    "title": "Siege without besiegers (ended on the next load)",
+    "doc": "campaign-state-corruption.md#52-parties-stuck-or-bugged"
+  },
+  {
     "id": "P9",
     "severity": "red",
     "title": "Garrison party outside its settlement",
