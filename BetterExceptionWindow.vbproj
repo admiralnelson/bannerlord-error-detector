@@ -257,6 +257,7 @@
     <Import Include="System.Threading.Tasks" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AiReport.vb" />
     <Compile Include="Breadcrumbs.vb" />
     <Compile Include="ConsoleWindow.vb" />
     <Compile Include="DnspyInstaller.vb" />

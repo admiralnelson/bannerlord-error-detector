@@ -1,0 +1,239 @@
+Imports System.IO
+Imports System.Net
+Imports System.Reflection
+Imports System.Text
+Imports System.Text.RegularExpressions
+Imports TaleWorlds.Library
+Imports TaleWorlds.ModuleManager
+
+''' <summary>
+''' "Ask an AI": turns what BEW knows about an error into a Markdown question the player can paste into any AI chat,
+''' or give to an AI agent on their machine. Nothing is sent anywhere; the text is in English whatever the game
+''' language, and personal paths and names are replaced before it leaves BEW.
+''' </summary>
+Public Module AiReport
+    ''' <summary>Fits in the free tier of the common AI chats.</summary>
+    Public Const ClipboardBudget As Integer = 12000
+
+    Private Const BuiltInPrompt As String =
+        "I'm playing Mount & Blade II: Bannerlord with mods and the game stopped with the error below. " &
+        "Better Exception Window (BEW), an error-report mod, caught it and wrote this report." & vbLf & vbLf &
+        "Please:" & vbLf &
+        "1. Explain in plain words what went wrong, which mod most likely caused it and why." & vbLf &
+        "2. Tell me what to try: update, disable or reorder a mod, or report it to the mod's author (and what to send them)." & vbLf &
+        "3. Tell me whether it is risky to keep playing or to save (see ""Save advice"" and ""World integrity check"" if present)." & vbLf & vbLf &
+        "Base your answer on this report. If it is not enough to be sure, say so and tell me what else to check. " &
+        "Don't invent mod names, versions or links. Frames named Method_PatchN are game methods changed by Harmony " &
+        "patches; ""Patched game methods"" lists who patched them."
+
+    ''' <summary>How much of each list to keep, from the most to the least; the budget picks the first that fits.</summary>
+    Private ReadOnly FrameLevels As Integer() = {40, 20, 10, 5}
+    Private ReadOnly EventLevels As Integer() = {30, 15, 5, 0}
+    Private ReadOnly ListenerLevels As Integer() = {30, 10, 0}
+
+    ''' <summary>
+    ''' The whole report. <paramref name="budget"/> &gt; 0 shortens it to that many characters: the stack first, then
+    ''' the recent events, then the skipped listeners; the error, its context and the mod list are always kept.
+    ''' <paramref name="hintHtml"/> is the known-issue text from solutions.json, as shown in the window.
+    ''' </summary>
+    Public Function Build(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
+                          budget As Integer) As String
+        If budget <= 0 Then Return Redact(Render(ex, context, occurrenceCount, hintHtml, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue))
+        Dim frames = 0, events = 0, listeners = 0
+        Dim text = ""
+        Do
+            text = Redact(Render(ex, context, occurrenceCount, hintHtml, FrameLevels(frames), EventLevels(events), ListenerLevels(listeners)))
+            If text.Length <= budget Then Return text
+            If frames < FrameLevels.Length - 1 Then
+                frames += 1
+            ElseIf events < EventLevels.Length - 1 Then
+                events += 1
+            ElseIf listeners < ListenerLevels.Length - 1 Then
+                listeners += 1
+            Else
+                Exit Do
+            End If
+        Loop
+        Return text.Substring(0, budget) & vbLf & "... (report cut to fit)"
+    End Function
+
+    Private Function Render(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
+                            maxFrames As Integer, maxEvents As Integer, maxListeners As Integer) As String
+        Dim md As New StringBuilder()
+        md.Append(BuiltInPrompt).Append(vbLf)
+
+        md.Append(vbLf).Append("## Game").Append(vbLf)
+        md.Append("- Bannerlord ").Append(GameVersion()).Append(", Better Exception Window ").Append(GetVersionString()).Append(vbLf)
+
+        md.Append(vbLf).Append("## Error").Append(vbLf).Append("```").Append(vbLf)
+        AppendException(md, ex, maxFrames)
+        md.Append("```").Append(vbLf)
+
+        If context IsNot Nothing Then AppendContext(md, context, occurrenceCount, maxListeners)
+
+        Dim hint = HtmlToText(hintHtml)
+        If hint <> "" Then
+            md.Append(vbLf).Append("## Known issue that matches (from BEW's solutions list)").Append(vbLf).Append(hint).Append(vbLf)
+        End If
+
+        AppendMods(md, context)
+
+        If context IsNot Nothing AndAlso context.RecentEvents.Count > 0 AndAlso maxEvents > 0 Then
+            md.Append(vbLf).Append("## Last campaign events (newest first)").Append(vbLf)
+            For Each crumb In context.RecentEvents.Take(maxEvents)
+                md.Append("- ").Append(crumb).Append(vbLf)
+            Next
+            If context.RecentEvents.Count > maxEvents Then md.Append("- ... (").Append(context.RecentEvents.Count - maxEvents).Append(" older)").Append(vbLf)
+        End If
+        Return md.ToString()
+    End Function
+
+    ''' <summary>The exception and every inner exception, outermost first, each with at most <paramref name="maxFrames"/> frames.</summary>
+    Private Sub AppendException(md As StringBuilder, ex As Exception, maxFrames As Integer)
+        Dim seen As New HashSet(Of Exception)
+        Dim current = ex
+        Dim first = True
+        While current IsNot Nothing AndAlso seen.Add(current)
+            If Not first Then md.Append(vbLf).Append("Inner exception: ")
+            first = False
+            md.Append(current.GetType().FullName).Append(": ").Append(current.Message).Append(vbLf)
+            Dim lines = If(current.StackTrace, "").Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
+            For Each line In lines.Take(maxFrames)
+                md.Append(line).Append(vbLf)
+            Next
+            If lines.Length > maxFrames Then md.Append("   ... (").Append(lines.Length - maxFrames).Append(" more frames)").Append(vbLf)
+            ' The useful part of a type load error ("Could not load file or assembly X") is in here.
+            Dim typeLoad = TryCast(current, ReflectionTypeLoadException)
+            If typeLoad?.LoaderExceptions IsNot Nothing Then
+                For Each loader In typeLoad.LoaderExceptions.Where(Function(l) l IsNot Nothing).Select(Function(l) l.Message).Distinct().Take(10)
+                    md.Append("Loader exception: ").Append(loader).Append(vbLf)
+                Next
+            End If
+            current = current.InnerException
+        End While
+    End Sub
+
+    Private Sub AppendContext(md As StringBuilder, context As ExceptionContext, occurrenceCount As Integer, maxListeners As Integer)
+        md.Append(vbLf).Append("## Context (found by BEW)").Append(vbLf)
+        Dim culprit As String
+        If context.CulpritModule <> "" Then
+            culprit = context.CulpritModule & If(context.CulpritAssembly <> context.CulpritModule, " (" & context.CulpritAssembly & ".dll)", "")
+        ElseIf context.PossibleCulprit <> "" Then
+            culprit = "none on the stack; possibly " & context.PossibleCulprit & ": the game method that threw was rewritten by this transpiler"
+        Else
+            culprit = "none found (only game code on the stack)"
+        End If
+        md.Append("- Module that threw: ").Append(culprit).Append(vbLf)
+        md.Append("- Likely impact: ").Append(ImpactText(context.Impact)).Append(vbLf)
+        If context.InterruptedAction <> "" Then md.Append("- Interrupted campaign action: ").Append(context.InterruptedAction).Append(vbLf)
+        If context.InterruptedEvent <> "" Then md.Append("- Interrupted campaign event: ").Append(context.InterruptedEvent).Append(vbLf)
+        If context.ThrowingListener <> "" Then
+            md.Append("- Event listener that threw: ").Append(context.ThrowingListener).Append(vbLf)
+            md.Append("- Listeners of the same event that never ran because of it: ").Append(context.SkippedListeners.Count).
+                Append(" of ").Append(context.ListenerCount).Append(vbLf)
+            For Each listener In context.SkippedListeners.Take(maxListeners)
+                md.Append("  - ").Append(listener).Append(vbLf)
+            Next
+            If context.SkippedListeners.Count > maxListeners AndAlso maxListeners > 0 Then
+                md.Append("  - ... (").Append(context.SkippedListeners.Count - maxListeners).Append(" more)").Append(vbLf)
+            End If
+        End If
+        If context.PatchedMethods.Count > 0 Then
+            md.Append("- Patched game methods on the stack (method: mod (patch kind and method)):").Append(vbLf)
+            For Each patched In context.PatchedMethods.Take(20)
+                md.Append("  - ").Append(patched).Append(vbLf)
+            Next
+        End If
+        Dim state = If(context.GameState = "", "-", context.GameState)
+        If context.GameMenu <> "" Then state &= ", menu " & context.GameMenu
+        If context.InPlayerEncounter Then state &= ", in an encounter"
+        If context.IsSaving Then state &= ", saving"
+        If context.TimeMode <> "" Then state &= ", campaign time " & context.TimeMode
+        If Not context.OnMainThread Then state &= ", on a worker thread"
+        md.Append("- Game state: ").Append(state).Append(vbLf)
+        md.Append("- Caught at: ").Append(context.Site.ToString()).Append(vbLf)
+        If occurrenceCount > 1 Then md.Append("- This same error happened ").Append(occurrenceCount).Append(" times this session").Append(vbLf)
+        Try
+            If SessionTaint.IsTainted Then md.Append("- An earlier error in this campaign was continued past, so the campaign may already be in a broken state").Append(vbLf)
+        Catch
+        End Try
+    End Sub
+
+    ''' <summary>Active modules in load order with their version; the ones BEW suspects are marked.</summary>
+    Private Sub AppendMods(md As StringBuilder, context As ExceptionContext)
+        Dim modules As List(Of ModuleInfo)
+        Try
+            modules = ModuleHelper.GetActiveModules()
+        Catch
+            Return
+        End Try
+        If modules Is Nothing OrElse modules.Count = 0 Then Return
+        md.Append(vbLf).Append("## Mods (load order)").Append(vbLf)
+        Dim index = 0
+        For Each info In modules
+            index += 1
+            md.Append(index).Append(". ").Append(info.Id)
+            If info.Name <> info.Id Then md.Append(" (").Append(info.Name).Append(")")
+            md.Append(" ").Append(info.Version.ToString())
+            If info.IsOfficial Then md.Append(" [official]")
+            If context IsNot Nothing Then
+                If info.Id = context.CulpritModule Then
+                    md.Append(" [threw the error]")
+                ElseIf context.TranspilerModules.Contains(info.Id) Then
+                    md.Append(" [transpiler on a method on the stack]")
+                End If
+            End If
+            md.Append(vbLf)
+        Next
+    End Sub
+
+    Private Function ImpactText(impact As ImpactKind) As String
+        Select Case impact
+            Case ImpactKind.UserInterface : Return "interface only, the campaign world is probably untouched"
+            Case ImpactKind.WorldChange : Return "a campaign action or event was interrupted, the world may be half-changed"
+            Case ImpactKind.Mission : Return "in a battle or other mission"
+            Case ImpactKind.DuringSave : Return "while saving"
+            Case ImpactKind.DuringLoad : Return "while loading a save, the campaign may be only partly set up"
+            Case ImpactKind.ModuleLoad : Return "while modules were loading, before any game started"
+            Case Else : Return "unknown"
+        End Select
+    End Function
+
+    Private Function GameVersion() As String
+        Try
+            Return ApplicationVersion.FromParametersFile().ToString()
+        Catch
+            Return "(unknown version)"
+        End Try
+    End Function
+
+    ''' <summary>The solutions.json text is HTML made for the window; keep the words and line breaks.</summary>
+    Private Function HtmlToText(html As String) As String
+        If String.IsNullOrWhiteSpace(html) Then Return ""
+        Dim text = Regex.Replace(html, "<br\s*/?>", vbLf, RegexOptions.IgnoreCase)
+        text = Regex.Replace(text, "<[^>]+>", "")
+        Return WebUtility.HtmlDecode(text).Trim()
+    End Function
+
+    ''' <summary>
+    ''' Replaces what identifies the player: the user folder, the Windows user and computer names and Steam account
+    ''' folders. Names shorter than 3 letters are left alone, they would match inside ordinary words.
+    ''' </summary>
+    Public Function Redact(text As String) As String
+        If String.IsNullOrEmpty(text) Then Return text
+        Try
+            Dim profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
+            If profile.Length > 3 Then
+                text = Regex.Replace(text, Regex.Escape(profile), "%USERPROFILE%", RegexOptions.IgnoreCase)
+                text = Regex.Replace(text, Regex.Escape(profile.Replace("\", "/")), "%USERPROFILE%", RegexOptions.IgnoreCase)
+            End If
+            text = Regex.Replace(text, "(userdata[\\/])\d+", "$1<steam id>", RegexOptions.IgnoreCase)
+            For Each pair In {Tuple.Create(Environment.UserName, "<user>"), Tuple.Create(Environment.MachineName, "<computer>")}
+                If String.IsNullOrEmpty(pair.Item1) OrElse pair.Item1.Length < 3 Then Continue For
+                text = Regex.Replace(text, "\b" & Regex.Escape(pair.Item1) & "\b", pair.Item2, RegexOptions.IgnoreCase)
+            Next
+        Catch
+        End Try
+        Return text
+    End Function
+End Module
