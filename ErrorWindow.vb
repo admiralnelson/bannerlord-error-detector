@@ -75,6 +75,7 @@ Public Class ErrorWindow
         html = html.Replace("{integrityBox}", integrityBusyBox)
         saveAdviceBusy = BuildSaveAdvice(Nothing)
         html = html.Replace("{saveAdvice}", saveAdviceBusy)
+        html = html.Replace(EmergencySaveBox, SaveBoxTag(SaveBoxBusyStyle))
         html = html.Replace("{errorString}", exceptionData.Message)
         html = html.Replace("{faultingSource}", exceptionData.Source)
         html = html.Replace("{fullStackString}", exceptionData.StackTrace)
@@ -189,6 +190,11 @@ Public Class ErrorWindow
     Private saveAdviceBusy As String = ""
     ''' <summary>Opening tag of the emergency save box in errorui.htm, coloured by the save advice.</summary>
     Private Const EmergencySaveBox = "<div class='border-blue' id=""emergency-save"">"
+    ''' <summary>Emergency save box while the integrity check runs: yellow, like the XML check while it scans.</summary>
+    Private Const SaveBoxBusyStyle = "background-color:lightgoldenrodyellow"
+    Private Shared Function SaveBoxTag(style As String) As String
+        Return If(style = "", EmergencySaveBox, EmergencySaveBox.Replace(">", " style='" & style & "'>"))
+    End Function
     Private integrityDone As Boolean = False
     ''' <summary>Runs on the window's thread, which is the game thread when the error was caught there.</summary>
     Private WithEvents integrityTimer As New Windows.Forms.Timer With {.Interval = 100}
@@ -226,11 +232,11 @@ Public Class ErrorWindow
         If Context IsNot Nothing AndAlso Context.HasCampaign AndAlso Context.SaveAdvice IsNot Nothing Then
             saveBoxStyle = "background-color:" & SaveAdvisor.VerdictBackground(Context.SaveAdvice.Verdict) &
                 "; border-color:" & SaveAdvisor.VerdictColor(Context.SaveAdvice.Verdict)
-            html = html.Replace(EmergencySaveBox, EmergencySaveBox.Replace(">", " style='" & saveBoxStyle & "'>"))
         End If
+        html = html.Replace(SaveBoxTag(SaveBoxBusyStyle), SaveBoxTag(saveBoxStyle))
         Try
             Dim saveBox = widget.Document?.GetElementById("emergency-save")
-            If saveBox IsNot Nothing AndAlso saveBoxStyle <> "" Then saveBox.Style = saveBoxStyle
+            If saveBox IsNot Nothing Then saveBox.Style = saveBoxStyle
             Dim element = widget.Document?.GetElementById("integrity-check")
             If element IsNot Nothing Then element.OuterHtml = box
             Dim slot = widget.Document?.GetElementById("integrity-warning")
@@ -306,7 +312,7 @@ Public Class ErrorWindow
     Private Shared Function BuildSaveAdvice(advice As SaveAdvice) As String
         Dim enc = Function(s As String) WebUtility.HtmlEncode(s)
         If advice Is Nothing Then
-            Return "<div id='save-advice' style='margin-top:6px'><i>" &
+            Return "<div id='save-advice' style='margin-top:6px'><img src='" & FlashlightGif & "' style='vertical-align:middle; float:none' /> <i>" &
                 enc(New TextObject("{=BewAdviceWaiting}Save advice: waiting for the world integrity check...").ToString()) & "</i></div>"
         End If
         Dim color = SaveAdvisor.VerdictColor(advice.Verdict)
