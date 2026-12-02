@@ -61,6 +61,10 @@ Public Class ErrorWindow
         If OccurrenceCount > 1 Then
             additionalInfo = additionalInfo & "<b>" & New TextObject("{=BewRepeatedException}This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more. To stop the repeats, <a href='#pause-campaign' onclick=""GoToTroubleshootOption('pause-campaign')"">pause the campaign or ignore this error</a> in the troubleshoot section.").SetTextVariable("COUNT", OccurrenceCount).ToString() & "</b><br /><br />"
         End If
+        Dim brokenStates = If(Context?.IntegrityResults?.Sum(Function(r) r.Findings.Count + r.Dropped), 0)
+        If brokenStates > 0 Then
+            additionalInfo = additionalInfo & "<b style='color:darkred'>" & New TextObject("{=BewIntegrityWarning}BEW found {COUNT} broken states in the campaign world. See the <a href='#integrity-check' onclick=""GoToTroubleshootOption('integrity-check')"">world integrity check</a> in the troubleshoot section before saving.").SetTextVariable("COUNT", brokenStates).ToString() & "</b><br /><br />"
+        End If
         additionalInfo = additionalInfo & GetAdviseOnAttemptContinue()
         If CheckIsAssemblyLoaded("Bannerlord.ButterLib.dll") Then
             html = html.Replace("{butterlibMessage}",
@@ -70,6 +74,7 @@ Public Class ErrorWindow
         End If
         html = html.Replace("{additionalMessage}", additionalInfo)
         html = html.Replace("{contextPanel}", BuildContextPanel(Context))
+        html = html.Replace("{integrityPanel}", BuildIntegrityPanel(Context))
         html = html.Replace("{errorString}", exceptionData.Message)
         html = html.Replace("{faultingSource}", exceptionData.Source)
         html = html.Replace("{fullStackString}", exceptionData.StackTrace)
@@ -173,6 +178,44 @@ Public Class ErrorWindow
         End If
 
         Return "<table style='border:none'>" & rows.ToString() & "</table>"
+    End Function
+
+    ''' <summary>The "World integrity check" box in the troubleshoot section, from <see cref="ExceptionContext.IntegrityResults"/>.</summary>
+    Private Shared Function BuildIntegrityPanel(context As ExceptionContext) As String
+        Dim enc = Function(s As String) WebUtility.HtmlEncode(s)
+        Dim html As New StringBuilder()
+        html.Append("<b>").Append(enc(New TextObject("{=BewIntegrityTitle}World integrity check").ToString())).Append("</b><br />")
+        html.Append(enc(New TextObject("{=BewIntegrityDescription}When this error appeared, BEW checked the campaign world for known broken states. Saving keeps a broken state in the save, and the errors it causes come back after loading.").ToString())).Append("<br /><br />")
+        Dim results = context?.IntegrityResults
+        If results Is Nothing Then
+            html.Append(enc(New TextObject("{=BewIntegrityNotRun}Not run: there is no campaign, or the error happened outside the game thread.").ToString()))
+            Return html.ToString()
+        End If
+        Dim findings = results.SelectMany(Function(r) r.Findings).OrderByDescending(Function(f) f.Severity).ToList()
+        Dim dropped = results.Sum(Function(r) r.Dropped)
+        Dim ms = results.Sum(Function(r) r.Milliseconds).ToString("0.0")
+        If findings.Count = 0 Then
+            html.Append(enc(New TextObject("{=BewIntegrityClean}No known broken state found ({COUNT} checks, {MS} ms).").
+                SetTextVariable("COUNT", results.Count).SetTextVariable("MS", ms).ToString()))
+        Else
+            html.Append("<b style='color:darkred'>").Append(enc(New TextObject("{=BewIntegrityFound}{COUNT} broken states found ({CHECKS} checks, {MS} ms):").
+                SetTextVariable("COUNT", findings.Count + dropped).SetTextVariable("CHECKS", results.Count).SetTextVariable("MS", ms).ToString())).Append("</b>")
+            html.Append("<ul style='margin:0; padding-left:2em'>")
+            For Each finding In findings
+                Dim color = If(finding.Severity = IntegritySeverity.Red, "darkred", If(finding.Severity = IntegritySeverity.Orange, "#c05000", "#806000"))
+                html.Append("<li><b style='color:").Append(color).Append("'>").Append(enc(finding.RuleId & " " & finding.Title)).Append("</b>: <code>").
+                    Append(enc(finding.Subject)).Append("</code>")
+                If Not String.IsNullOrEmpty(finding.Detail) Then html.Append(" - ").Append(enc(finding.Detail))
+                html.Append("</li>")
+            Next
+            If dropped > 0 Then html.Append("<li>... (").Append(dropped).Append(" more)</li>")
+            html.Append("</ul>")
+        End If
+        For Each result In results.Where(Function(r) r.Failure <> "")
+            html.Append("<br />").Append(enc(New TextObject("{=BewIntegrityCheckFailed}Check {NAME} did not finish: {REASON}").
+                SetTextVariable("NAME", result.Name).SetTextVariable("REASON", result.Failure).ToString()))
+        Next
+        Return html.ToString()
     End Function
 
     Private Shared Function ImpactText(impact As ImpactKind) As String

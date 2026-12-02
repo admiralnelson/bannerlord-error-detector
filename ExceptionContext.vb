@@ -81,6 +81,8 @@ Public Class ExceptionContext
     ''' threw (the innermost non-framework frame). Their code is part of that method, so they are the likely culprit.
     ''' </summary>
     Public Property PossibleCulprit As String = ""
+    ''' <summary>World integrity check run when the error was caught; Nothing when it could not run (no campaign, worker thread).</summary>
+    Public Property IntegrityResults As List(Of IntegrityCheckResult) = Nothing
 
     Private Shared mainThreadId As Integer = -1
 
@@ -171,6 +173,12 @@ Public Class ExceptionContext
         End Try
         Try
             context.RecentEvents = Breadcrumbs.Snapshot()
+        Catch
+        End Try
+        Try
+            ' Reads the live world, so only on the game thread; RunAll checks that too. Capture runs only when the
+            ' window will open (ignored errors return earlier), so the checks do not run on every repeat.
+            If context.OnMainThread AndAlso context.HasCampaign Then context.IntegrityResults = IntegrityCheck.RunAll()
         Catch
         End Try
         Return context
@@ -400,6 +408,11 @@ Public Class ExceptionContext
         For Each crumb In RecentEvents.Take(10)
             WriteLog("BetterExceptionWindow:   breadcrumb " & crumb)
         Next
+        If IntegrityResults IsNot Nothing Then
+            For Each line In IntegrityCheck.Describe(IntegrityResults).Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
+                WriteLog("BetterExceptionWindow:   " & line.Trim())
+            Next
+        End If
     End Sub
 
     Friend Shared Sub WriteLog(line As String)

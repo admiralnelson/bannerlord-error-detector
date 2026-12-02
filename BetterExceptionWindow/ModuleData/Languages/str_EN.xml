@@ -249,6 +249,13 @@
    <string id="javascriptXXdiscardReport" text="You have attached screenshot or save game.\nDo you want to discard them?" />
    <!-- added in BEW v10 -->
    <string id="BewContextCulpritTranspiler" text="possibly {MODS}: only game code is on the stack, but the game method that threw was rewritten by this transpiler"/>
+   <string id="BewIntegrityTitle" text="World integrity check"/>
+   <string id="BewIntegrityDescription" text="When this error appeared, BEW checked the campaign world for known broken states. Saving keeps a broken state in the save, and the errors it causes come back after loading."/>
+   <string id="BewIntegrityNotRun" text="Not run: there is no campaign, or the error happened outside the game thread."/>
+   <string id="BewIntegrityClean" text="No known broken state found ({COUNT} checks, {MS} ms)."/>
+   <string id="BewIntegrityFound" text="{COUNT} broken states found ({CHECKS} checks, {MS} ms):"/>
+   <string id="BewIntegrityCheckFailed" text="Check {NAME} did not finish: {REASON}"/>
+   <string id="BewIntegrityWarning" text="BEW found {COUNT} broken states in the campaign world. See the &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;world integrity check&lt;/a&gt; in the troubleshoot section before saving."/>
 
  </strings>
 </base>

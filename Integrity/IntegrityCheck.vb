@@ -1,5 +1,7 @@
 Imports System.IO
 Imports System.Text
+Imports Newtonsoft.Json
+Imports Newtonsoft.Json.Converters
 Imports Newtonsoft.Json.Linq
 Imports TaleWorlds.CampaignSystem
 Imports TaleWorlds.Library
@@ -16,6 +18,7 @@ End Enum
 Public NotInheritable Class IntegrityFinding
     ''' <summary>Case id from rules.json, e.g. "P9".</summary>
     Public RuleId As String
+    <JsonConverter(GetType(StringEnumConverter))>
     Public Severity As IntegritySeverity
     Public Title As String
     ''' <summary>The object, e.g. "garrison_party_1 (Worcester Castle)".</summary>
