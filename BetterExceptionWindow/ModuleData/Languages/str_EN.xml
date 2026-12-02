@@ -300,6 +300,11 @@
    <string id="BewForensicSaveButton" text="Save a forensic copy"/>
    <string id="BewAdviceWaiting" text="Save advice: waiting for the world integrity check..."/>
    <string id="BewAdviceTitle" text="Save advice:"/>
+   <string id="BewRuleM2" text="Troop from a removed mod in a roster"/>
+   <string id="BewRuleN1" text="Banner background is not registered (engine crash when drawn)"/>
+   <string id="BewRuleN2" text="Troop equipment holds an item from a removed mod"/>
+   <string id="BewRuleN6" text="Hero template is missing (race and face may be decoded wrongly)"/>
+   <string id="BewRuleN8" text="Party position is not a number (engine crash in path finding)"/>
 
  </strings>
 </base>

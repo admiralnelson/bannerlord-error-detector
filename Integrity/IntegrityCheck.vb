@@ -152,7 +152,11 @@ Public Module IntegrityCheck
         New CheckEntry With {.Name = "parties", .Run = AddressOf WorldChecks.CheckParties},
         New CheckEntry With {.Name = "armies", .Run = AddressOf WorldChecks.CheckArmies},
         New CheckEntry With {.Name = "factions", .Run = AddressOf WorldChecks.CheckFactions},
-        New CheckEntry With {.Name = "sieges", .Run = AddressOf WorldChecks.CheckSieges}
+        New CheckEntry With {.Name = "sieges", .Run = AddressOf WorldChecks.CheckSieges},
+        New CheckEntry With {.Name = "banners", .Run = AddressOf NativeRiskChecks.CheckBanners},
+        New CheckEntry With {.Name = "rosters", .Run = AddressOf NativeRiskChecks.CheckRosters},
+        New CheckEntry With {.Name = "hero templates", .Run = AddressOf NativeRiskChecks.CheckHeroTemplates},
+        New CheckEntry With {.Name = "positions", .Run = AddressOf NativeRiskChecks.CheckPositions}
     }
 
     ''' <summary>

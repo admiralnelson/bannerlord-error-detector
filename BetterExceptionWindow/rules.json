@@ -66,6 +66,36 @@
     "doc": "campaign-state-corruption.md#31-heroes"
   },
   {
+    "id": "M2",
+    "severity": "orange",
+    "title": "Troop from a removed mod in a roster",
+    "doc": "campaign-state-corruption.md#4-missing-definition-failures-removed-or-changed-mods"
+  },
+  {
+    "id": "N1",
+    "severity": "red",
+    "title": "Banner background is not registered (engine crash when drawn)",
+    "doc": "native-crash-paths.md#2-null-strings-passed-as-nullptr-verified-on-the-managed-side"
+  },
+  {
+    "id": "N2",
+    "severity": "orange",
+    "title": "Troop equipment holds an item from a removed mod",
+    "doc": "native-crash-paths.md#2-null-strings-passed-as-nullptr-verified-on-the-managed-side"
+  },
+  {
+    "id": "N6",
+    "severity": "orange",
+    "title": "Hero template is missing (race and face may be decoded wrongly)",
+    "doc": "native-crash-paths.md#3-raw-indices-without-managed-bounds-checks"
+  },
+  {
+    "id": "N8",
+    "severity": "red",
+    "title": "Party position is not a number (engine crash in path finding)",
+    "doc": "native-crash-paths.md#4-non-finite-floats-nan-or-inf-from-the-save"
+  },
+  {
     "id": "P1",
     "severity": "red",
     "title": "Party stuck in a finished battle",
