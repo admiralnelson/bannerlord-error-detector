@@ -221,10 +221,11 @@ Public Module CrashTests
     Private corruptedGarrisonHome As Settlement = Nothing
 
     ''' <summary>
-    ''' bew.corrupt_garrison [settlement id|off] - moves a fief's garrison party out of its settlement while the fief
+    ''' bew.corrupt_garrison [settlement id|here|list|off] - moves a fief's garrison party out of its settlement while the fief
     ''' still points at it (integrity case P9, seen in a player's save). The next AI hourly tick of a lord that rates
     ''' the fief throws a NullReferenceException in SettlementHelper.IsGarrisonStarving. Without an id it takes the
-    ''' first garrison; off puts it back.
+    ''' first garrison; here takes the settlement you are in (or visited last); list prints all garrisons; off puts it
+    ''' back.
     ''' </summary>
     <CommandLineFunctionality.CommandLineArgumentFunction("corrupt_garrison", "bew")>
     Public Function CorruptGarrisonCommand(args As List(Of String)) As String
@@ -237,6 +238,20 @@ Public Module CrashTests
             corruptedGarrison = Nothing
             corruptedGarrisonHome = Nothing
             Return restored
+        End If
+        If arg.Equals("list", StringComparison.OrdinalIgnoreCase) Then
+            Dim lines = MobileParty.AllGarrisonParties.
+                Where(Function(p) p.IsActive).
+                Select(Function(p) PartyChecks.SettlementName(p.GarrisonPartyComponent?.Settlement) & ": " & p.StringId &
+                    " (" & p.MemberRoster.TotalManCount & " men" & If(p.CurrentSettlement Is Nothing, ", OUTSIDE", "") & ")").
+                OrderBy(Function(line) line).ToList()
+            ExceptionContext.WriteLog(String.Join(Environment.NewLine, lines))
+            Return lines.Count & " garrisons (settlement id, name: garrison party):" & Environment.NewLine & String.Join(Environment.NewLine, lines)
+        End If
+        If arg.Equals("here", StringComparison.OrdinalIgnoreCase) Then
+            Dim here = If(MobileParty.MainParty.CurrentSettlement, MobileParty.MainParty.LastVisitedSettlement)
+            If here Is Nothing Then Return "You are not in a settlement and have not visited one yet."
+            arg = here.StringId
         End If
         If corruptedGarrison IsNot Nothing Then Return corruptedGarrison.StringId & " is already outside; use bew.corrupt_garrison off first."
         Dim party = MobileParty.AllGarrisonParties.FirstOrDefault(
