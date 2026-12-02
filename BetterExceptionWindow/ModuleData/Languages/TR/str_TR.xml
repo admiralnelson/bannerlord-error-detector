@@ -247,9 +247,9 @@
    <string id="BewIntegrityDescription" text="Bu hata ortaya çıktığında BEW, sefer dünyasını bilinen bozuk durumlar için denetledi. Kaydetmek bozuk durumu kayıtta tutar ve neden olduğu hatalar yüklemeden sonra geri gelir."/>
    <string id="BewIntegrityNotRun" text="Çalıştırılmadı: sefer yok veya hata oyun iş parçacığının dışında oluştu."/>
    <string id="BewIntegrityClean" text="Bilinen bozuk durum bulunamadı ({COUNT} denetim, {MS} ms)."/>
-   <string id="BewIntegrityFound" text="{COUNT} bozuk durum bulundu ({CHECKS} denetim, {MS} ms):"/>
+   <string id="BewIntegrityFound" text="{COUNT} olası bozuk durum bulundu ({CHECKS} denetim, {MS} ms):"/>
    <string id="BewIntegrityCheckFailed" text="{NAME} denetimi tamamlanmadı: {REASON}"/>
-   <string id="BewIntegrityWarning" text="BEW sefer dünyasında {COUNT} bozuk durum buldu. Kaydetmeden önce sorun giderme bölümündeki &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;dünya bütünlüğü denetimine&lt;/a&gt; bakın."/>
+   <string id="BewIntegrityWarning" text="BEW sefer dünyasında {COUNT} olası bozuk durum buldu. Kaydetmeden önce sorun giderme bölümündeki &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;dünya bütünlüğü denetimine&lt;/a&gt; bakın."/>
    <string id="BewIntegrityBusy" text="Sefer dünyası denetleniyor..."/>
    <string id="BewRuleA1" text="Ölü kahraman hâlâ yaşayanlara bağlı"/>
    <string id="BewRuleA2" text="Ölü kahraman hâlâ bir birlikte"/>
@@ -280,8 +280,8 @@
    <string id="BewAdviceTainted" text="Bu oturumda önceki hatalar geçilerek devam edildi."/>
    <string id="BewAdviceNoCheck" text="Dünya bütünlüğü denetimi çalışmadı."/>
    <string id="BewAdviceDefinitions" text="Kayıt tanımlarında hatalar var: oyun her kaydı reddeder."/>
-   <string id="BewAdviceRedFindings" text="Dünya bütünlüğü denetimi oyunun hata vermesine neden olan {COUNT} bozuk durum buldu; kaydetmek onları tutar."/>
-   <string id="BewAdviceOrangeFindings" text="Dünya bütünlüğü denetimi {COUNT} bozuk bağlantı buldu; kaydetmek onları tutar."/>
+   <string id="BewAdviceRedFindings" text="Dünya bütünlüğü denetimi oyunun hata vermesine neden olabilecek {COUNT} olası bozuk durum buldu; kaydetmek onları tutar."/>
+   <string id="BewAdviceOrangeFindings" text="Dünya bütünlüğü denetimi {COUNT} olası bozuk bağlantı buldu; kaydetmek onları tutar."/>
    <string id="BewAdviceMemory" text="Oyun motoru geçersiz belleği okudu veya yazdı; bellekteki veriler zaten bozulmuş olabilir."/>
    <string id="BewVerdictSafe" text="Güvenli"/>
    <string id="BewVerdictCareful" text="Dikkatli"/>

@@ -243,9 +243,9 @@
   <string id="BewIntegrityDescription" text="このエラーが発生したとき、BEW はキャンペーンのワールドに既知の破損状態がないか確認しました。保存すると破損状態はセーブに残り、それが原因のエラーはロード後に再び発生します。"/>
   <string id="BewIntegrityNotRun" text="未実行：キャンペーンがないか、エラーがゲームスレッドの外で発生しました。"/>
   <string id="BewIntegrityClean" text="既知の破損状態は見つかりませんでした（{COUNT} 件のチェック、{MS} ms）。"/>
-  <string id="BewIntegrityFound" text="{COUNT} 件の破損状態が見つかりました（{CHECKS} 件のチェック、{MS} ms）："/>
+  <string id="BewIntegrityFound" text="破損の可能性がある状態が {COUNT} 件見つかりました（{CHECKS} 件のチェック、{MS} ms）："/>
   <string id="BewIntegrityCheckFailed" text="チェック {NAME} は完了しませんでした：{REASON}"/>
-  <string id="BewIntegrityWarning" text="BEW はキャンペーンのワールドで {COUNT} 件の破損状態を見つけました。保存する前に、トラブルシューティングの&lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;ワールド整合性チェック&lt;/a&gt;を確認してください。"/>
+  <string id="BewIntegrityWarning" text="BEW はキャンペーンのワールドで破損の可能性がある状態を {COUNT} 件見つけました。保存する前に、トラブルシューティングの&lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;ワールド整合性チェック&lt;/a&gt;を確認してください。"/>
   <string id="BewIntegrityBusy" text="キャンペーンのワールドを確認しています…"/>
   <string id="BewRuleA1" text="死亡した英雄がまだ生存者と結び付いている"/>
   <string id="BewRuleA2" text="死亡した英雄がまだ部隊にいる"/>
@@ -276,8 +276,8 @@
   <string id="BewAdviceTainted" text="このセッションでは以前のエラーを無視して続行しています。"/>
   <string id="BewAdviceNoCheck" text="ワールド整合性チェックは実行されませんでした。"/>
   <string id="BewAdviceDefinitions" text="セーブ定義にエラーがあります：ゲームはすべてのセーブを拒否します。"/>
-  <string id="BewAdviceRedFindings" text="ワールド整合性チェックで、ゲームがエラーを出す破損状態が {COUNT} 件見つかりました。セーブするとそれらは残ります。"/>
-  <string id="BewAdviceOrangeFindings" text="ワールド整合性チェックで、壊れた結び付きが {COUNT} 件見つかりました。セーブするとそれらは残ります。"/>
+  <string id="BewAdviceRedFindings" text="ワールド整合性チェックで、ゲームがエラーを出す可能性のある破損状態が {COUNT} 件見つかりました。セーブするとそれらは残ります。"/>
+  <string id="BewAdviceOrangeFindings" text="ワールド整合性チェックで、壊れている可能性のある結び付きが {COUNT} 件見つかりました。セーブするとそれらは残ります。"/>
   <string id="BewAdviceMemory" text="ゲームエンジンが無効なメモリを読み書きしました。メモリ上のデータはすでに壊れている可能性があります。"/>
   <string id="BewVerdictSafe" text="安全"/>
   <string id="BewVerdictCareful" text="注意"/>

@@ -257,9 +257,9 @@
 <string id="BewIntegrityDescription" text="Когда возникла эта ошибка, BEW проверил мир кампании на известные поврежденные состояния. При сохранении поврежденное состояние остается в сохранении, и вызванные им ошибки вернутся после загрузки."/>
 <string id="BewIntegrityNotRun" text="Не запускалась: кампании нет, или ошибка произошла вне игрового потока."/>
 <string id="BewIntegrityClean" text="Известных поврежденных состояний не найдено (проверок: {COUNT}, {MS} мс)."/>
-<string id="BewIntegrityFound" text="Найдено поврежденных состояний: {COUNT} (проверок: {CHECKS}, {MS} мс):"/>
+<string id="BewIntegrityFound" text="Найдено возможно поврежденных состояний: {COUNT} (проверок: {CHECKS}, {MS} мс):"/>
 <string id="BewIntegrityCheckFailed" text="Проверка {NAME} не завершилась: {REASON}"/>
-<string id="BewIntegrityWarning" text="BEW нашел в мире кампании поврежденные состояния: {COUNT}. Перед сохранением посмотрите &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;проверку целостности мира&lt;/a&gt; в разделе устранения неполадок."/>
+<string id="BewIntegrityWarning" text="BEW нашел в мире кампании возможно поврежденные состояния: {COUNT}. Перед сохранением посмотрите &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;проверку целостности мира&lt;/a&gt; в разделе устранения неполадок."/>
 <string id="BewIntegrityBusy" text="Проверка мира кампании..."/>
 <string id="BewRuleA1" text="Мертвый герой все еще связан с живыми"/>
 <string id="BewRuleA2" text="Мертвый герой все еще в отряде"/>
@@ -290,8 +290,8 @@
 <string id="BewAdviceTainted" text="В этой сессии игра уже продолжалась после предыдущих ошибок."/>
 <string id="BewAdviceNoCheck" text="Проверка целостности мира не запускалась."/>
 <string id="BewAdviceDefinitions" text="В определениях сохранения есть ошибки: игра отклоняет любое сохранение."/>
-<string id="BewAdviceRedFindings" text="Проверка целостности мира нашла поврежденные состояния, из-за которых игра выдает ошибки: {COUNT}; сохранение их оставит."/>
-<string id="BewAdviceOrangeFindings" text="Проверка целостности мира нашла нарушенные связи: {COUNT}; сохранение их оставит."/>
+<string id="BewAdviceRedFindings" text="Проверка целостности мира нашла возможно поврежденные состояния, из-за которых игра выдает ошибки: {COUNT}; сохранение их оставит."/>
+<string id="BewAdviceOrangeFindings" text="Проверка целостности мира нашла возможно нарушенные связи: {COUNT}; сохранение их оставит."/>
 <string id="BewAdviceMemory" text="Игровой движок прочитал или записал недопустимую память; данные в памяти уже могут быть повреждены."/>
 <string id="BewVerdictSafe" text="Безопасно"/>
 <string id="BewVerdictCareful" text="Осторожно"/>

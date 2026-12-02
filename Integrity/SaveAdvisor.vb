@@ -75,11 +75,11 @@ Public Module SaveAdvisor
             Dim red = findings.Where(Function(f) f.Severity = IntegritySeverity.Red AndAlso f.RuleId <> "D6").ToList()
             Dim orange = findings.Where(Function(f) f.Severity = IntegritySeverity.Orange).ToList()
             If red.Count > 0 Then
-                advice.Raise(SaveVerdict.Risky, New TextObject("{=BewAdviceRedFindings}The world integrity check found {COUNT} broken states that make the game throw; saving keeps them.").SetTextVariable("COUNT", red.Count).ToString())
+                advice.Raise(SaveVerdict.Risky, New TextObject("{=BewAdviceRedFindings}The world integrity check found {COUNT} possible broken states that make the game throw; saving keeps them.").SetTextVariable("COUNT", red.Count).ToString())
             End If
             If orange.Count > 0 Then
                 advice.Raise(If(orange.Any(Function(f) f.Involved), SaveVerdict.Risky, SaveVerdict.Careful),
-                             New TextObject("{=BewAdviceOrangeFindings}The world integrity check found {COUNT} broken links that saving keeps.").SetTextVariable("COUNT", orange.Count).ToString())
+                             New TextObject("{=BewAdviceOrangeFindings}The world integrity check found {COUNT} possible broken links that saving keeps.").SetTextVariable("COUNT", orange.Count).ToString())
             End If
         End If
 

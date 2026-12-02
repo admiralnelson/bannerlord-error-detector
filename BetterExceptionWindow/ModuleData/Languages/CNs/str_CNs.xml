@@ -249,9 +249,9 @@
    <string id="BewIntegrityDescription" text="出现此错误时，BEW 检查了战役世界中已知的损坏状态。保存会把损坏状态留在存档中，它引起的错误在读档后会再次出现。"/>
    <string id="BewIntegrityNotRun" text="未运行：没有战役，或错误发生在游戏线程之外。"/>
    <string id="BewIntegrityClean" text="未发现已知的损坏状态（{COUNT} 项检查，{MS} 毫秒）。"/>
-   <string id="BewIntegrityFound" text="发现 {COUNT} 个损坏状态（{CHECKS} 项检查，{MS} 毫秒）："/>
+   <string id="BewIntegrityFound" text="发现 {COUNT} 个可能的损坏状态（{CHECKS} 项检查，{MS} 毫秒）："/>
    <string id="BewIntegrityCheckFailed" text="检查 {NAME} 未完成：{REASON}"/>
-   <string id="BewIntegrityWarning" text="BEW 在战役世界中发现了 {COUNT} 个损坏状态。保存之前，请查看故障排除部分中的&lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;世界完整性检查&lt;/a&gt;。"/>
+   <string id="BewIntegrityWarning" text="BEW 在战役世界中发现了 {COUNT} 个可能的损坏状态。保存之前，请查看故障排除部分中的&lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;世界完整性检查&lt;/a&gt;。"/>
    <string id="BewIntegrityBusy" text="正在检查战役世界……"/>
    <string id="BewRuleA1" text="已死亡的英雄仍与活人关联"/>
    <string id="BewRuleA2" text="已死亡的英雄仍在部队中"/>
@@ -282,8 +282,8 @@
    <string id="BewAdviceTainted" text="本次游戏中之前的错误已被跳过继续。"/>
    <string id="BewAdviceNoCheck" text="世界完整性检查没有运行。"/>
    <string id="BewAdviceDefinitions" text="存档定义有错误：游戏会拒绝每次保存。"/>
-   <string id="BewAdviceRedFindings" text="世界完整性检查发现了 {COUNT} 个会导致游戏报错的损坏状态；保存会保留它们。"/>
-   <string id="BewAdviceOrangeFindings" text="世界完整性检查发现了 {COUNT} 个损坏的关联，保存会保留它们。"/>
+   <string id="BewAdviceRedFindings" text="世界完整性检查发现了 {COUNT} 个可能导致游戏报错的损坏状态；保存会保留它们。"/>
+   <string id="BewAdviceOrangeFindings" text="世界完整性检查发现了 {COUNT} 个可能损坏的关联，保存会保留它们。"/>
    <string id="BewAdviceMemory" text="游戏引擎读取或写入了无效内存；内存中的数据可能已经损坏。"/>
    <string id="BewVerdictSafe" text="安全"/>
    <string id="BewVerdictCareful" text="谨慎"/>

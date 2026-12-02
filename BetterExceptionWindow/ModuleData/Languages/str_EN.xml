@@ -253,9 +253,9 @@
    <string id="BewIntegrityDescription" text="When this error appeared, BEW checked the campaign world for known broken states. Saving keeps a broken state in the save, and the errors it causes come back after loading."/>
    <string id="BewIntegrityNotRun" text="Not run: there is no campaign, or the error happened outside the game thread."/>
    <string id="BewIntegrityClean" text="No known broken state found ({COUNT} checks, {MS} ms)."/>
-   <string id="BewIntegrityFound" text="{COUNT} broken states found ({CHECKS} checks, {MS} ms):"/>
+   <string id="BewIntegrityFound" text="{COUNT} possible broken states found ({CHECKS} checks, {MS} ms):"/>
    <string id="BewIntegrityCheckFailed" text="Check {NAME} did not finish: {REASON}"/>
-   <string id="BewIntegrityWarning" text="BEW found {COUNT} broken states in the campaign world. See the &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;world integrity check&lt;/a&gt; in the troubleshoot section before saving."/>
+   <string id="BewIntegrityWarning" text="BEW found {COUNT} possible broken states in the campaign world. See the &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;world integrity check&lt;/a&gt; in the troubleshoot section before saving."/>
    <string id="BewIntegrityBusy" text="Checking the campaign world..."/>
    <string id="BewIntegrityInvolved" text="in the last campaign events: probably left broken by this error"/>
    <string id="BewRuleA1" text="Dead hero still linked to the living"/>
@@ -286,8 +286,8 @@
    <string id="BewAdviceTainted" text="Earlier errors in this session were continued past."/>
    <string id="BewAdviceNoCheck" text="The world integrity check did not run."/>
    <string id="BewAdviceDefinitions" text="The save definitions have errors: the game refuses every save."/>
-   <string id="BewAdviceRedFindings" text="The world integrity check found {COUNT} broken states that make the game throw; saving keeps them."/>
-   <string id="BewAdviceOrangeFindings" text="The world integrity check found {COUNT} broken links that saving keeps."/>
+   <string id="BewAdviceRedFindings" text="The world integrity check found {COUNT} possible broken states that make the game throw; saving keeps them."/>
+   <string id="BewAdviceOrangeFindings" text="The world integrity check found {COUNT} possible broken links that saving keeps."/>
    <string id="BewAdviceMemory" text="The game engine read or wrote invalid memory; data in memory may already be damaged."/>
    <string id="BewVerdictSafe" text="Safe"/>
    <string id="BewVerdictCareful" text="Careful"/>

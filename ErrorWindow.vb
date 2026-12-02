@@ -208,7 +208,7 @@ Public Class ErrorWindow
         Dim brokenStates = If(results?.Sum(Function(r) r.Findings.Count + r.Dropped), 0)
         Dim warning = ""
         If brokenStates > 0 Then
-            warning = "<b style='color:darkred'>" & New TextObject("{=BewIntegrityWarning}BEW found {COUNT} broken states in the campaign world. See the <a href='#integrity-check' onclick=""GoToTroubleshootOption('integrity-check')"">world integrity check</a> in the troubleshoot section before saving.").SetTextVariable("COUNT", brokenStates).ToString() & "</b><br /><br />"
+            warning = "<b style='color:darkred'>" & New TextObject("{=BewIntegrityWarning}BEW found {COUNT} possible broken states in the campaign world. See the <a href='#integrity-check' onclick=""GoToTroubleshootOption('integrity-check')"">world integrity check</a> in the troubleshoot section before saving.").SetTextVariable("COUNT", brokenStates).ToString() & "</b><br /><br />"
         End If
         html = html.Replace(integrityBusyBox, box)
         html = html.Replace(IntegrityWarningSlot, "<span id='integrity-warning'>" & warning & "</span>")
@@ -265,7 +265,7 @@ Public Class ErrorWindow
                 Dim worst = findings(0).Severity
                 color = If(worst = IntegritySeverity.Red, "#f8d7d7", "lightgoldenrodyellow")
                 icon = IconBase & If(worst = IntegritySeverity.Red, "sign-error-icon.png", "sign-warning-icon.png")
-                body.Append("<b style='color:darkred'>").Append(enc(New TextObject("{=BewIntegrityFound}{COUNT} broken states found ({CHECKS} checks, {MS} ms):").
+                body.Append("<b style='color:darkred'>").Append(enc(New TextObject("{=BewIntegrityFound}{COUNT} possible broken states found ({CHECKS} checks, {MS} ms):").
                     SetTextVariable("COUNT", findings.Count + dropped).SetTextVariable("CHECKS", results.Count).SetTextVariable("MS", ms).ToString())).Append("</b>")
                 body.Append("<ul style='margin:0; padding-left:2em'>")
                 For Each finding In findings
