@@ -24,7 +24,8 @@ Public Module AiReport
         "3. Tell me whether it is risky to keep playing or to save (see ""Save advice"" and ""World integrity check"" if present)." & vbLf & vbLf &
         "Base your answer on this report. If it is not enough to be sure, say so and tell me what else to check. " &
         "Don't invent mod names, versions or links. Frames named Method_PatchN are game methods changed by Harmony " &
-        "patches; ""Patched game methods"" lists who patched them."
+        "patches; ""Patched game methods"" lists who patched them. A screenshot of the game when the error " &
+        "happened may follow."
 
     ''' <summary>How much of each list to keep, from the most to the least; the budget picks the first that fits.</summary>
     Private ReadOnly FrameLevels As Integer() = {40, 20, 10, 5}

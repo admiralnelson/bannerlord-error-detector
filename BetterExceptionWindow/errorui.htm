@@ -1441,10 +1441,16 @@
             var status = document.getElementById("askAiStatus");
             status.style.display = "block";
             if (window.external.CopyAiReport() >= 0) {
-                status.innerHTML = "<b>{javascriptXXaskAiCopied}</b><br />{javascriptXXaskAiSteps}";
+                status.innerHTML = "<b>{javascriptXXaskAiCopied}</b><br />{javascriptXXaskAiSteps}" +
+                    "<div id='askAiScreenshotStatus'></div>";
             } else {
                 status.innerHTML = "<b style='color:darkred'>{javascriptXXaskAiFailed}</b>";
             }
+        }
+        function CopyAiScreenshot() {
+            document.getElementById("askAiScreenshotStatus").innerHTML = window.external.CopyAiScreenshot()
+                ? "<b>{javascriptXXaskAiScreenshotCopied}</b>"
+                : "<b style='color:darkred'>{javascriptXXaskAiScreenshotFailed}</b>";
         }
         function CheckAskAi() {
             if (isRunningInGame()) return;

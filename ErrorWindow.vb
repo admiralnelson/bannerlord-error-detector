@@ -470,6 +470,7 @@ Public Class ErrorWindow
     End Sub
     Public Function Screenshot()
         TakeScreenshot("temporary")
+        screenshotAttached = True
         Dim b64image = FileToBase64String(BewTemp & "\temporary.compressed.jpg")
         html = html.Replace("{screenshotBase64}", b64image)
         bAttachedFileNotSavedYet = True
@@ -524,6 +525,30 @@ Public Class ErrorWindow
             Return -1
         End Try
     End Function
+    ''' <summary>"Ask an AI", optional second paste: the game screenshot as an image on the clipboard.</summary>
+    Public Function CopyAiScreenshot() As Boolean
+        Try
+            Using image As New Bitmap(EnsureScreenshot())
+                Clipboard.SetDataObject(New DataObject(DataFormats.Bitmap, image), True, 5, 100)
+            End Using
+            Return True
+        Catch ex As Exception
+            ExceptionContext.WriteLog("BetterExceptionWindow: could not copy the screenshot: " & ex.Message)
+            Return False
+        End Try
+    End Function
+    ''' <summary>Path of the screenshot attached to the report, or a new one (taken once) for the AI report.</summary>
+    Private Function EnsureScreenshot() As String
+        If screenshotAttached Then Return BewTemp & "\temporary.jpg"
+        Dim path = BewTemp & "\ai.jpg"
+        If Not aiScreenshotTaken OrElse Not File.Exists(path) Then
+            TakeScreenshot("ai")
+            aiScreenshotTaken = True
+        End If
+        Return path
+    End Function
+    Private screenshotAttached As Boolean = False
+    Private aiScreenshotTaken As Boolean = False
     Public Function CanAttemptToContinue() As Boolean
         Return CanContinue
     End Function

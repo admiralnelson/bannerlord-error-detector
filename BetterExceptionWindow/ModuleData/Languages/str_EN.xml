@@ -309,8 +309,11 @@
    <string id="htmlXXaskAi" text="Ask an AI about this error. &lt;br /&gt;Copies a ready-made question with this error&apos;s context (what failed, the suspected mod, what the game was doing, your mod list) to the clipboard. Paste it into the AI of your choice, such as ChatGPT, Claude or Gemini. BEW does not send anything anywhere.&lt;br /&gt;"/>
    <string id="htmlXXaskAiCopyButton" text="Copy for AI"/>
    <string id="javascriptXXaskAiCopied" text="The question is on the clipboard."/>
-   <string id="javascriptXXaskAiSteps" text="1. Paste it into your AI chat.&lt;br /&gt;2. Press Enter or Send."/>
+   <string id="javascriptXXaskAiSteps" text="1. Paste it into your AI chat.&lt;br /&gt;2. Optional: &lt;a href=&apos;#&apos; onclick=&apos;CopyAiScreenshot()&apos;&gt;copy a screenshot of the game&lt;/a&gt; and paste it into the chat too.&lt;br /&gt;3. Press Enter or Send."/>
    <string id="javascriptXXaskAiFailed" text="Could not copy the question to the clipboard. Close other programs that may be using it and try again."/>
+   <!-- added in BEW v10 -->
+   <string id="javascriptXXaskAiScreenshotCopied" text="The screenshot is on the clipboard: paste it into the chat."/>
+   <string id="javascriptXXaskAiScreenshotFailed" text="Could not copy the screenshot."/>
 
  </strings>
 </base>
