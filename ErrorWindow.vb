@@ -508,6 +508,22 @@ Public Class ErrorWindow
         End If
         Return Nothing
     End Function
+    ''' <summary>
+    ''' "Ask an AI": puts the question with this error's context on the clipboard. Returns its length, or -1 when it
+    ''' could not be copied. Runs the integrity check first so its findings and the save advice are in it.
+    ''' </summary>
+    Public Function CopyAiReport() As Integer
+        Try
+            RunIntegrityCheck()
+            Dim text = AiReport.Build(exceptionData, Context, OccurrenceCount, GetAdviseOnAttemptContinue(), AiReport.ClipboardBudget)
+            Clipboard.SetDataObject(text.Replace(vbLf, vbCrLf), True, 5, 100) ' retries while another program holds the clipboard
+            ExceptionContext.WriteLog("BetterExceptionWindow: ai report copied (" & text.Length & " characters)")
+            Return text.Length
+        Catch ex As Exception
+            ExceptionContext.WriteLog("BetterExceptionWindow: could not copy the ai report: " & ex.Message)
+            Return -1
+        End Try
+    End Function
     Public Function CanAttemptToContinue() As Boolean
         Return CanContinue
     End Function

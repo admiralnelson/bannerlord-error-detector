@@ -305,6 +305,12 @@
    <string id="BewRuleN2" text="Troop equipment holds an item from a removed mod"/>
    <string id="BewRuleN6" text="Hero template is missing (race and face may be decoded wrongly)"/>
    <string id="BewRuleN8" text="Party position is not a number (engine crash in path finding)"/>
+   <!-- added in BEW v10 -->
+   <string id="htmlXXaskAi" text="Ask an AI about this error. &lt;br /&gt;Copies a ready-made question with this error&apos;s context (what failed, the suspected mod, what the game was doing, your mod list) to the clipboard. Paste it into the AI of your choice, such as ChatGPT, Claude or Gemini. BEW does not send anything anywhere.&lt;br /&gt;"/>
+   <string id="htmlXXaskAiCopyButton" text="Copy for AI"/>
+   <string id="javascriptXXaskAiCopied" text="The question is on the clipboard."/>
+   <string id="javascriptXXaskAiSteps" text="1. Paste it into your AI chat.&lt;br /&gt;2. Press Enter or Send."/>
+   <string id="javascriptXXaskAiFailed" text="Could not copy the question to the clipboard. Close other programs that may be using it and try again."/>
 
  </strings>
 </base>

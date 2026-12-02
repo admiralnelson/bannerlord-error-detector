@@ -352,6 +352,16 @@
             <div class="progressbar" id="dnspyProgressbar" style="display:none">{htmlXXdnspyProgressBar}</div>
             <button class="troubleshoot-buttons" onclick="StartDnspy()" id="dnspyButton" disabled>{htmlXXdnspyRestartButton}</button>
         </div>
+        <div class='border-blue' id="ask-ai">
+            <img src='http://icons.iconarchive.com/icons/paomedia/small-n-flat/256/sign-info-icon.png' width='48' />
+            <div class="troubleshoot-desc">
+                {htmlXXaskAi}
+                <div id="askAiStatus" style="display:none"></div>
+            </div>
+            <br />
+            <br />
+            <button class="troubleshoot-buttons" onclick="CopyAiReport()" id="askAiButton">{htmlXXaskAiCopyButton}</button>
+        </div>
         <div class='border-blue' id="screenshotattach">
             <img src='https://icons.iconarchive.com/icons/dtafalonso/modern-xp/512/ModernXP-28-Filetype-jpg-icon.png' width='48' />
             <div class="troubleshoot-desc">
@@ -1426,6 +1436,20 @@
             screenshotButton.disabled = true;
 
         }
+        // "Ask an AI": BEW builds the question and puts it on the clipboard; nothing is sent anywhere.
+        function CopyAiReport() {
+            var status = document.getElementById("askAiStatus");
+            status.style.display = "block";
+            if (window.external.CopyAiReport() >= 0) {
+                status.innerHTML = "<b>{javascriptXXaskAiCopied}</b><br />{javascriptXXaskAiSteps}";
+            } else {
+                status.innerHTML = "<b style='color:darkred'>{javascriptXXaskAiFailed}</b>";
+            }
+        }
+        function CheckAskAi() {
+            if (isRunningInGame()) return;
+            document.getElementById("askAiButton").disabled = true; // a saved report opened in a browser
+        }
         function LoadScreenshot() {
             if (isRunningInGame()) return;
             var screenshotImage = document.getElementById("screenshotImage"),
@@ -1542,6 +1566,7 @@
         CheckIgnoreError();
         CheckCampaignIsRunning();
         CheckDnspy();
+        CheckAskAi();
         RecordTakenAction();
 
     </script>
