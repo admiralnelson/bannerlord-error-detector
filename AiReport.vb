@@ -303,6 +303,7 @@ Public Module AiReport
         write("harmony.txt", DescribeHarmony(ex))
         write("breadcrumbs.txt", If(context Is Nothing, "", String.Join(vbLf, context.RecentEvents)))
         write("modlist.txt", DescribeModules())
+        write("tools.txt", DescribeTools())
         Dim json As New Dictionary(Of String, Object) From {
             {"Time", DateTime.Now.ToString("o")},
             {"BewVersion", GetVersionString()},
@@ -339,7 +340,8 @@ Public Module AiReport
             Replace("{{GAME_BIN}}", gameBin).
             Replace("{{SAVES_DIR}}", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Mount and Blade II Bannerlord", "Game Saves")).
             Replace("{{LOGS_DIR}}", Path.Combine(GetBanenrlordProgramDataPath(), "logs")).
-            Replace("{{RGL_LOG}}", CurrentRglLogPath())
+            Replace("{{RGL_LOG}}", CurrentRglLogPath()).
+            Replace("{{DNSPY_CONSOLE}}", Path.Combine(DnspyDir, "dnSpy.Console.exe"))
     End Function
 
     ''' <summary>
@@ -428,6 +430,39 @@ Public Module AiReport
             text.Append(vbLf)
         Next
         If text.Length = 0 Then Return "No method in the stack is patched with Harmony." & vbLf
+        Return text.ToString()
+    End Function
+
+    ''' <summary>
+    ''' State of BEW's dnSpy for the agent: installed, version, the console decompiler, and whether the settings file
+    ''' that loads the game and mod assemblies into dnSpy has been generated (it is written when dnSpy is started).
+    ''' </summary>
+    Private Function DescribeTools() As String
+        Dim text As New StringBuilder()
+        Dim yesNo = Function(value As Boolean) If(value, "yes", "no")
+        Try
+            Dim installed = DnspyInstaller.IsInstalled()
+            Dim consolePath = Path.Combine(DnspyDir, "dnSpy.Console.exe")
+            text.Append("dnSpy installed:     ").Append(yesNo(installed)).Append(If(installed, " (" & DnspyInstaller.GetInstalledVersion() & ")", "")).Append(vbLf)
+            text.Append("dnSpy folder:        ").Append(Path.GetFullPath(DnspyDir)).Append(vbLf)
+            text.Append("dnSpy.Console.exe:   ").Append(yesNo(File.Exists(consolePath))).Append(vbLf)
+            text.Append("being installed now: ").Append(yesNo(DnspyInstaller.IsInstalling)).Append(vbLf)
+            Dim settings = Path.GetFullPath(BewDir & "\temp\dnSpy.settings.1.xml")
+            If File.Exists(settings) Then
+                Dim xml = File.ReadAllText(settings)
+                Dim filled = Not xml.Contains("{BANNERLORD_") AndAlso Not xml.Contains("{THIRD_PARTY_MODULES}")
+                Dim assemblies = Regex.Matches(xml, "<section _=""File""").Count
+                text.Append("dnSpy settings:      ").Append(settings).Append(vbLf)
+                text.Append("                     generated ").Append(File.GetLastWriteTime(settings).ToString("yyyy-MM-dd HH:mm")).
+                    Append(", ").Append(assemblies).Append(" assemblies, ").
+                    Append(If(filled, "all placeholders filled", "NOT filled (placeholders left)")).Append(vbLf)
+            Else
+                text.Append("dnSpy settings:      not generated yet (written when dnSpy is started from BEW)").Append(vbLf)
+            End If
+        Catch e As Exception
+            text.Append("(could not check dnSpy: ").Append(e.Message).Append(")").Append(vbLf)
+        End Try
+        text.Append("game assemblies:     ").Append(Path.GetFullPath(BaseDir)).Append(vbLf)
         Return text.ToString()
     End Function
 

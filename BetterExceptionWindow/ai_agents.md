@@ -14,6 +14,7 @@ You are helping someone find out why Mount & Blade II: Bannerlord stopped with a
 - `breadcrumbs.txt`: the last campaign events and actions before the error, newest first.
 - `modlist.txt`: the active modules in load order with version and folder.
 - `context.json`: BEW's analysis as JSON.
+- `tools.txt`: whether BEW's dnSpy (decompiler and debugger) is installed and set up, when this folder was saved.
 - `screenshot.jpg` (if present): the game screen when the error happened. Look at it when the error involves the
   interface or what was on screen.
 
@@ -34,6 +35,22 @@ You are helping someone find out why Mount & Blade II: Bannerlord stopped with a
 - World integrity findings are possible broken states in the campaign; "in the last campaign events" means the
   object was touched just before the error, so this error probably left it broken.
 - Mods' SubModule.xml and XML data can be read in their folders when the cause looks like bad data.
+
+## Decompiling
+
+Mods rarely ship their source, but their DLLs can be decompiled. Check `tools.txt`, then check again yourself (the
+player may have installed it since):
+
+1. BEW's dnSpy: `{{DNSPY_CONSOLE}}`. Run it with `--help` first to see its options, then decompile only the
+   types you need into `decompiled\` in this folder.
+2. Otherwise `ilspycmd`, if it is on the PATH.
+3. Otherwise ask the player to install dnSpy from BEW (error window, Troubleshoot, "Restart the program in debug
+   mode", install link; or BEW's options in the Mod Options menu). Do not download decompilers yourself unless the
+   player agrees.
+
+Decompile only what the evidence points at: the types of the frames in `stack.txt` and the patch classes in
+`harmony.txt`, not whole assemblies. The game's own code is in `{{GAME_BIN}}` (TaleWorlds.*.dll) and in the
+`bin\Win64_Shipping_Client` folders of the official modules.
 
 ## Rules
 
