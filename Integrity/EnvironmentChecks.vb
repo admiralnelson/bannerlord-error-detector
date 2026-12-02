@@ -77,9 +77,10 @@ Public Module EnvironmentChecks
             For Each inner In names
                 If inner Is outer OrElse inner.Name.Length >= outer.Name.Length Then Continue For
                 If Not outer.Name.Contains(inner.Name) Then Continue For
-                Dim outerBehavior = behaviors.First(Function(b) b.GetType() Is outer)
                 Dim innerBehavior = behaviors.First(Function(b) b.GetType() Is inner)
-                If isGame(outerBehavior) AndAlso isGame(innerBehavior) Then Continue For ' the game's own pairs load fine
+                ' Only a NEW behavior (no saved key yet) takes a foreign key, and the game's behaviors are in every campaign
+                ' from the start, so the risk needs a mod behavior as the shorter name.
+                If isGame(innerBehavior) Then Continue For
                 add("C3", outer.Name, "contains " & inner.Name & " (" & inner.Assembly.GetName().Name & "); a new " & inner.Name &
                     " could take " & outer.Name & "'s saved data")
             Next
