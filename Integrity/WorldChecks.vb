@@ -1,4 +1,5 @@
 Imports TaleWorlds.CampaignSystem
+Imports TaleWorlds.CampaignSystem.Actions
 Imports TaleWorlds.CampaignSystem.MapEvents
 Imports TaleWorlds.CampaignSystem.Party
 Imports TaleWorlds.CampaignSystem.Settlements
@@ -31,8 +32,10 @@ Public Module WorldChecks
             ElseIf h.PartyBelongedToAsPrisoner IsNot Nothing Then
                 sink.Add("A2", HeroName(h), "still a prisoner of " & If(h.PartyBelongedToAsPrisoner.Id, "?"), h)
             End If
-            ' A1: the end of KillCharacterAction clears the spouse, the companion link and the governorship. Heroes
-            ' created dead (family trees) can have a dead spouse, so only a living spouse counts.
+            ' A1: the end of KillCharacterAction clears the spouse, the companion link and the governorship. Only heroes
+            ' that went through KillCharacterAction count (it sets DeathMark, which is saved): heroes created dead for the
+            ' family trees and lore (DADG's dadg_dead_lord_*) keep their living widow or widower on purpose.
+            If h.DeathMark = KillCharacterAction.KillCharacterActionDetail.None Then Continue For
             Dim links As New List(Of String)
             If h.Spouse IsNot Nothing AndAlso h.Spouse.IsAlive Then links.Add("spouse of " & HeroName(h.Spouse))
             If h.CompanionOf IsNot Nothing Then links.Add("companion of clan " & h.CompanionOf.StringId)
