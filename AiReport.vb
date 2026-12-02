@@ -40,17 +40,19 @@ Public Module AiReport
 
     ''' <summary>
     ''' The whole report. <paramref name="budget"/> &gt; 0 shortens it to that many characters: the stack first, then
-    ''' the recent events, then the end of rgl_log, then the skipped listeners; the error, its context and the mod list are always kept.
+    ''' the recent events, then the end of rgl_log, then the code where it threw, then the skipped listeners; the error, its context and the mod list are always kept.
     ''' <paramref name="hintHtml"/> is the known-issue text from solutions.json, as shown in the window.
     ''' </summary>
     Public Function Build(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
                           budget As Integer) As String
         Dim log = ReadGameLog(BundleLogLines)
-        If budget <= 0 Then Return Redact(Render(ex, context, occurrenceCount, hintHtml, log, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue))
+        Dim code = ShortCode(ex, context)
+        If budget <= 0 Then Return Redact(Render(ex, context, occurrenceCount, hintHtml, log, code, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue))
         Dim frames = 0, events = 0, logLines = 0, listeners = 0
+        Dim includeCode = True
         Dim text = ""
         Do
-            text = Redact(Render(ex, context, occurrenceCount, hintHtml, log, FrameLevels(frames), EventLevels(events), LogLevels(logLines), ListenerLevels(listeners)))
+            text = Redact(Render(ex, context, occurrenceCount, hintHtml, log, If(includeCode, code, ""), FrameLevels(frames), EventLevels(events), LogLevels(logLines), ListenerLevels(listeners)))
             If text.Length <= budget Then Return text
             If frames < FrameLevels.Length - 1 Then
                 frames += 1
@@ -58,6 +60,8 @@ Public Module AiReport
                 events += 1
             ElseIf logLines < LogLevels.Length - 1 Then
                 logLines += 1
+            ElseIf includeCode AndAlso code <> "" Then
+                includeCode = False
             ElseIf listeners < ListenerLevels.Length - 1 Then
                 listeners += 1
             Else
@@ -68,7 +72,7 @@ Public Module AiReport
     End Function
 
     Private Function Render(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
-                            log As GameLog, maxFrames As Integer, maxEvents As Integer, maxLogLines As Integer, maxListeners As Integer) As String
+                            log As GameLog, code As String, maxFrames As Integer, maxEvents As Integer, maxLogLines As Integer, maxListeners As Integer) As String
         Dim md As New StringBuilder()
         md.Append(Prompt()).Append(vbLf)
 
@@ -81,6 +85,7 @@ Public Module AiReport
         md.Append(vbLf).Append("## Error").Append(vbLf).Append("```").Append(vbLf)
         AppendException(md, ex, maxFrames)
         md.Append("```").Append(vbLf)
+        If code <> "" Then md.Append(code)
 
         If context IsNot Nothing Then
             AppendContext(md, context, occurrenceCount, maxListeners)
@@ -715,6 +720,33 @@ Public Module AiReport
     End Function
 
     Private Const MaxILLines As Integer = 400
+    Private Const ShortCodeLines As Integer = 60
+
+    ''' <summary>
+    ''' For the report: the IL of the method that threw (the first non-framework frame), as it ran (after transpilers),
+    ''' when it is at most 60 instructions. A web AI cannot decompile anything; a short method is cheap to include and
+    ''' usually shows what was null. "" for longer methods (the bundle's code.txt has them).
+    ''' </summary>
+    Private Function ShortCode(ex As Exception, context As ExceptionContext) As String
+        Try
+            Dim method = CodeMethods(ex, context, 1).FirstOrDefault()
+            If method Is Nothing Then Return ""
+            Dim il = ReadIL(method, True)
+            If il Is Nothing OrElse il.Count = 0 OrElse il.Count > ShortCodeLines Then Return ""
+            Dim transpiled = If(Harmony.GetPatchInfo(method)?.Transpilers.Any(), False)
+            Dim md As New StringBuilder()
+            md.Append(vbLf).Append("## Code where it threw (IL of ").Append(MethodName(method)).
+                Append(If(transpiled, ", as changed by the transpilers in ""Patched game methods""", "")).Append(")").Append(vbLf)
+            md.Append("```").Append(vbLf)
+            For Each line In il
+                md.Append(line).Append(vbLf)
+            Next
+            md.Append("```").Append(vbLf)
+            Return md.ToString()
+        Catch
+            Return ""
+        End Try
+    End Function
 
     ''' <summary>
     ''' code.txt: the IL of the methods at the top of the stack, read from the loaded assemblies with Harmony, so the
