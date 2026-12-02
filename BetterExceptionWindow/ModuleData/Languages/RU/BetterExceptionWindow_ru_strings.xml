@@ -304,6 +304,11 @@
 <string id="BewForensicSaveButton" text="Сохранить копию для отчета"/>
 <string id="BewAdviceWaiting" text="Совет по сохранению: ожидание проверки целостности мира..."/>
 <string id="BewAdviceTitle" text="Совет по сохранению:"/>
+<string id="BewRuleM2" text="В составе отряда воин из удаленного мода"/>
+<string id="BewRuleN1" text="Фон знамени не зарегистрирован (движок падает при отрисовке)"/>
+<string id="BewRuleN2" text="В снаряжении воина предмет из удаленного мода"/>
+<string id="BewRuleN6" text="Шаблон героя отсутствует (раса и лицо могут считаться неверно)"/>
+<string id="BewRuleN8" text="Позиция отряда не является числом (движок падает при поиске пути)"/>
 
  </strings>
 </base>

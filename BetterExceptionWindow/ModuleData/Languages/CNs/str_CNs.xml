@@ -296,6 +296,11 @@
    <string id="BewForensicSaveButton" text="保存取证副本"/>
    <string id="BewAdviceWaiting" text="保存建议：正在等待世界完整性检查……"/>
    <string id="BewAdviceTitle" text="保存建议："/>
+   <string id="BewRuleM2" text="部队名册中有来自已移除模组的兵种"/>
+   <string id="BewRuleN1" text="旗帜背景未注册（绘制时引擎崩溃）"/>
+   <string id="BewRuleN2" text="兵种装备中有来自已移除模组的物品"/>
+   <string id="BewRuleN6" text="英雄模板缺失（种族和面容可能被错误解码）"/>
+   <string id="BewRuleN8" text="部队位置不是数字（寻路时引擎崩溃）"/>
 
  </strings>
 </base>

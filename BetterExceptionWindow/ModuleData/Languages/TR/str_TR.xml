@@ -294,6 +294,11 @@
    <string id="BewForensicSaveButton" text="Adli kopya kaydet"/>
    <string id="BewAdviceWaiting" text="Kayıt önerisi: dünya bütünlüğü denetimi bekleniyor..."/>
    <string id="BewAdviceTitle" text="Kayıt önerisi:"/>
+   <string id="BewRuleM2" text="Birlik listesinde kaldırılmış bir moddan asker var"/>
+   <string id="BewRuleN1" text="Sancak arka planı kayıtlı değil (çizilince motor çöker)"/>
+   <string id="BewRuleN2" text="Asker teçhizatında kaldırılmış bir moddan eşya var"/>
+   <string id="BewRuleN6" text="Kahraman şablonu eksik (ırk ve yüz yanlış çözülebilir)"/>
+   <string id="BewRuleN8" text="Birlik konumu bir sayı değil (yol bulmada motor çöker)"/>
 
  </strings>
 </base>

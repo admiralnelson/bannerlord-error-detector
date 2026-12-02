@@ -290,6 +290,11 @@
   <string id="BewForensicSaveButton" text="フォレンジックコピーを保存"/>
   <string id="BewAdviceWaiting" text="セーブの助言：ワールド整合性チェックを待っています…"/>
   <string id="BewAdviceTitle" text="セーブの助言："/>
+  <string id="BewRuleM2" text="編成に削除された Mod の兵がいる"/>
+  <string id="BewRuleN1" text="旗の背景が登録されていない（描画時にエンジンがクラッシュ）"/>
+  <string id="BewRuleN2" text="兵の装備に削除された Mod のアイテムがある"/>
+  <string id="BewRuleN6" text="英雄のテンプレートがない（種族と顔が誤って復元される可能性）"/>
+  <string id="BewRuleN8" text="部隊の位置が数値でない（経路探索でエンジンがクラッシュ）"/>
 
  </strings>
 </base>
