@@ -258,6 +258,19 @@
    <string id="BewIntegrityWarning" text="BEW found {COUNT} broken states in the campaign world. See the &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;world integrity check&lt;/a&gt; in the troubleshoot section before saving."/>
    <string id="BewIntegrityBusy" text="Checking the campaign world..."/>
    <string id="BewIntegrityInvolved" text="in the last campaign events: probably left broken by this error"/>
+   <string id="BewRuleA1" text="Dead hero still linked to the living"/>
+   <string id="BewRuleA2" text="Dead hero still in a party"/>
+   <string id="BewRuleA4" text="Lord with no party, no settlement and not a prisoner"/>
+   <string id="BewRuleA6" text="Governor link points at another governor&apos;s town"/>
+   <string id="BewRuleA10" text="Eliminated kingdom still has clans"/>
+   <string id="BewRuleA11" text="Eliminated clan still owns fiefs"/>
+   <string id="BewRuleH6" text="Prisoner state and captor disagree"/>
+   <string id="BewRuleP1" text="Party stuck in a finished battle"/>
+   <string id="BewRuleP2" text="Army stuck dispersing"/>
+   <string id="BewRuleP3" text="Broken army link"/>
+   <string id="BewRuleP4" text="Inactive (zombie) party still in a settlement or army"/>
+   <string id="BewRuleP7" text="Siege without besiegers (ended on the next load)"/>
+   <string id="BewRuleP9" text="Garrison party outside its settlement"/>
 
  </strings>
 </base>

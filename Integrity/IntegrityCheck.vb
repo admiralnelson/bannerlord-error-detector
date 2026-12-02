@@ -6,6 +6,7 @@ Imports Newtonsoft.Json.Linq
 Imports TaleWorlds.CampaignSystem
 Imports TaleWorlds.CampaignSystem.Party
 Imports TaleWorlds.Library
+Imports TaleWorlds.Localization
 
 ''' <summary>How bad a finding is. Red: the game will throw or break; orange: likely broken; yellow: suspicious.</summary>
 Public Enum IntegritySeverity
@@ -71,8 +72,17 @@ Public NotInheritable Class IntegritySink
         End If
         Dim rule = IntegrityRules.Find(ruleId)
         result.Findings.Add(New IntegrityFinding With {
-            .RuleId = ruleId, .Severity = rule.Severity, .Title = rule.Title, .Subject = subject, .Detail = detail, .Target = target})
+            .RuleId = ruleId, .Severity = rule.Severity, .Title = LocalizedTitle(rule), .Subject = subject, .Detail = detail, .Target = target})
     End Sub
+
+    ''' <summary>The title from the language files (string id BewRule + case id), or the English one from rules.json.</summary>
+    Private Shared Function LocalizedTitle(rule As IntegrityRule) As String
+        Try
+            Return New TextObject("{=BewRule" & rule.Id & "}" & rule.Title).ToString()
+        Catch
+            Return rule.Title
+        End Try
+    End Function
 End Class
 
 ''' <summary>A case from rules.json.</summary>
