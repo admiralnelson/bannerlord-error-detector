@@ -69,7 +69,11 @@ Public Module AiReport
         AppendException(md, ex, maxFrames)
         md.Append("```").Append(vbLf)
 
-        If context IsNot Nothing Then AppendContext(md, context, occurrenceCount, maxListeners)
+        If context IsNot Nothing Then
+            AppendContext(md, context, occurrenceCount, maxListeners)
+            AppendIntegrity(md, context)
+            AppendSaveAdvice(md, context)
+        End If
 
         Dim hint = HtmlToText(hintHtml)
         If hint <> "" Then
@@ -158,6 +162,48 @@ Public Module AiReport
         Catch
         End Try
     End Sub
+
+    ''' <summary>The world integrity check findings, worst first, never shortened (the check caps them per rule).</summary>
+    Private Sub AppendIntegrity(md As StringBuilder, context As ExceptionContext)
+        Dim results = context.IntegrityResults
+        If results Is Nothing Then Return
+        Dim findings = IntegrityCheck.SortedFindings(results)
+        Dim dropped = results.Sum(Function(r) r.Dropped)
+        md.Append(vbLf).Append("## World integrity check (BEW checked the campaign for known broken states)").Append(vbLf)
+        If findings.Count = 0 Then
+            md.Append("No known broken state found (").Append(results.Count).Append(" checks).").Append(vbLf)
+        Else
+            md.Append(findings.Count + dropped).Append(" possible broken states (severity, case id, what, object). ").
+                Append("""In the last campaign events"" means the object was touched just before the error, so this error probably left it broken:").Append(vbLf)
+            For Each finding In findings
+                md.Append("- ").Append(finding.ToString()).Append(vbLf)
+            Next
+            If dropped > 0 Then md.Append("- ... (").Append(dropped).Append(" more of the same kinds)").Append(vbLf)
+        End If
+        For Each result In results.Where(Function(r) r.Failure <> "")
+            md.Append("- check ").Append(result.Name).Append(" did not finish: ").Append(result.Failure).Append(vbLf)
+        Next
+    End Sub
+
+    ''' <summary>BEW's verdict on saving now. The reasons are in the game's language.</summary>
+    Private Sub AppendSaveAdvice(md As StringBuilder, context As ExceptionContext)
+        Dim advice = context.SaveAdvice
+        If advice Is Nothing OrElse Not context.HasCampaign Then Return
+        md.Append(vbLf).Append("## Save advice (BEW's verdict on saving now)").Append(vbLf)
+        md.Append("Verdict: ").Append(VerdictText(advice.Verdict)).Append(vbLf)
+        For Each reason In advice.Reasons
+            md.Append("- ").Append(reason).Append(vbLf)
+        Next
+    End Sub
+
+    Private Function VerdictText(verdict As SaveVerdict) As String
+        Select Case verdict
+            Case SaveVerdict.Safe : Return "safe"
+            Case SaveVerdict.Careful : Return "careful (save to a new slot and keep the old save)"
+            Case SaveVerdict.Risky : Return "risky (the save may keep a broken state)"
+            Case Else : Return "do not save (only a forensic copy for the mod author)"
+        End Select
+    End Function
 
     ''' <summary>Active modules in load order with their version; the ones BEW suspects are marked.</summary>
     Private Sub AppendMods(md As StringBuilder, context As ExceptionContext)
