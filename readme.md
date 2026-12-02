@@ -6,6 +6,22 @@ Throws silenced unhandled errors to the user. This helped identification of XML/
 demo: https://www.youtube.com/watch?v=uu9iEFRz3eY&feature=youtu.be
 
 
+## Ask an AI about an error
+
+The error window's troubleshoot section has two ways to get help from an AI. BEW never sends anything anywhere.
+
+- **Ask an AI about this error**: copies a question with the error's context to the clipboard. Paste it into the
+  AI chat of your choice (ChatGPT, Claude, Gemini, ...), optionally with the screenshot.
+- **Ask an AI agent on your machine**: saves a folder with the full report and instructions for the agent
+  (`AGENTS.md` / `CLAUDE.md`) in `Documents\Mount and Blade II Bannerlord\BEW\ai`, and copies a request to paste
+  into your agent (Claude Code, Zed, Cursor, ...).
+
+The instructions tell the agent to only read the game, mod and save folders, but that rule only holds as long
+as the agent follows it, and mod files or logs could contain text meant to mislead it. Run your agent in a mode
+that asks for your permission before it edits files or runs commands, and read what it wants to do before you
+allow it.
+
+
 ## Build / install / publish
 
 Requires Visual Studio (MSBuild + "Desktop development with C++"), Bannerlord, and the Harmony + MCM workshop items.
