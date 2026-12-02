@@ -551,7 +551,7 @@ Public Class ErrorWindow
     ''' "Ask an AI agent": saves the bundle folder and puts the request for the agent on the clipboard. Returns the
     ''' folder, or "" when it could not be written.
     ''' </summary>
-    Public Function PrepareAiAgent() As String
+    Public Function PrepareAiAgent(isDeveloper As Boolean, developerModule As String) As String
         Try
             RunIntegrityCheck()
             Dim screenshot = ""
@@ -560,10 +560,14 @@ Public Class ErrorWindow
             Catch ex As Exception
                 ExceptionContext.WriteLog("BetterExceptionWindow: no screenshot for the ai bundle: " & ex.Message)
             End Try
-            aiBundleFolder = AiReport.WriteBundle(exceptionData, Context, OccurrenceCount, GetAdviseOnAttemptContinue(), screenshot)
+            Dim devModule = If(isDeveloper, If(developerModule, ""), "")
+            AiDeveloperMode = isDeveloper
+            If isDeveloper Then AiDeveloperModule = devModule
+            SaveSettings()
+            aiBundleFolder = AiReport.WriteBundle(exceptionData, Context, OccurrenceCount, GetAdviseOnAttemptContinue(), screenshot, devModule)
             ExceptionContext.WriteLog("BetterExceptionWindow: ai bundle written to " & aiBundleFolder)
             Try
-                Clipboard.SetDataObject(AiReport.AgentRequest(aiBundleFolder), True, 5, 100)
+                Clipboard.SetDataObject(AiReport.AgentRequest(aiBundleFolder, devModule), True, 5, 100)
             Catch ex As Exception
                 ExceptionContext.WriteLog("BetterExceptionWindow: could not copy the ai agent request: " & ex.Message)
             End Try
@@ -571,6 +575,25 @@ Public Class ErrorWindow
         Catch ex As Exception
             ExceptionContext.WriteLog("BetterExceptionWindow: could not write the ai bundle: " & ex.Message)
             Return ""
+        End Try
+    End Function
+    ''' <summary>
+    ''' For the "I'm developing a mod" option, as JSON: checked (last choice, or source of a mod on the stack found on
+    ''' this machine), the selected mod and the mods to offer with their source folder ("" when not found).
+    ''' </summary>
+    Public Function GetAiDevDefaults() As String
+        Try
+            Dim candidates = AiReport.DeveloperCandidates(exceptionData, Context)
+            Dim detected = candidates.FirstOrDefault(Function(c) c.Value <> "")
+            Dim selected = If(detected.Key, "")
+            If selected = "" AndAlso candidates.Any(Function(c) c.Key = AiDeveloperModule) Then selected = AiDeveloperModule
+            Return JsonConvert.SerializeObject(New With {
+                .checked = AiDeveloperMode OrElse detected.Key IsNot Nothing,
+                .selected = selected,
+                .mods = candidates.Select(Function(c) New With {.id = c.Key, .source = c.Value}).ToList()})
+        Catch ex As Exception
+            ExceptionContext.WriteLog("BetterExceptionWindow: could not list mods for the ai agent: " & ex.Message)
+            Return "{""checked"":false,""selected"":"""",""mods"":[]}"
         End Try
     End Function
     Public Sub OpenAiBundleFolder()

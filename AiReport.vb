@@ -287,7 +287,7 @@ Public Module AiReport
     ''' list, BEW's analysis as JSON, the screenshot and AGENTS.md / CLAUDE.md for the agent. Returns the folder.
     ''' </summary>
     Public Function WriteBundle(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
-                                screenshot As String) As String
+                                screenshot As String, Optional developerModule As String = "") As String
         Dim stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss")
         Dim folder = Path.Combine(BundleRoot, "crash_" & stamp)
         Dim suffix = 1
@@ -319,13 +319,23 @@ Public Module AiReport
         Catch
         End Try
         Dim agents = AgentInstructions(folder)
+        If developerModule <> "" Then
+            write("assemblies.txt", DescribeAssemblies())
+            agents &= vbLf & DeveloperInstructions(developerModule, SourceRootOf(ex, developerModule))
+        End If
         write("AGENTS.md", agents)
         write("CLAUDE.md", agents)
         Return folder
     End Function
 
     ''' <summary>What the player pastes into their agent.</summary>
-    Public Function AgentRequest(folder As String) As String
+    Public Function AgentRequest(folder As String, Optional developerModule As String = "") As String
+        If developerModule <> "" Then
+            Return "Read AGENTS.md in """ & folder & """. This Mount & Blade II: Bannerlord error may come from my mod " &
+                   developerModule & ", whose source is in this workspace. Find out whether my mod caused it, directly or through " &
+                   "a Harmony patch or its data, even if it is not at the top of the stack, and propose a fix. " &
+                   "Don't modify the game, other mods or save files."
+        End If
         Return "Read AGENTS.md in """ & folder & """ and find out what caused this Mount & Blade II: Bannerlord error. " &
                "Don't modify any game, mod or save files."
     End Function
@@ -463,6 +473,135 @@ Public Module AiReport
             text.Append("(could not check dnSpy: ").Append(e.Message).Append(")").Append(vbLf)
         End Try
         text.Append("game assemblies:     ").Append(Path.GetFullPath(BaseDir)).Append(vbLf)
+        Return text.ToString()
+    End Function
+
+    ''' <summary>
+    ''' Mods whose source is on this machine, found from the stack: a frame with a source file (from the mod's PDB) that
+    ''' exists here means this is the mod developer's machine. Module id -> source root (the git root, else the folder
+    ''' of the nearest project file, else the file's folder).
+    ''' </summary>
+    Public Function DetectSourceRoots(ex As Exception) As Dictionary(Of String, String)
+        Dim roots As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        Dim seen As New HashSet(Of Exception)
+        Dim current = ex
+        While current IsNot Nothing AndAlso seen.Add(current)
+            Try
+                Dim frames = New StackTrace(current, True).GetFrames()
+                If frames IsNot Nothing Then
+                    For Each frame In frames
+                        Dim file = frame.GetFileName()
+                        If String.IsNullOrEmpty(file) OrElse Not IO.File.Exists(file) Then Continue For
+                        Dim asm = ExceptionContext.FrameMethod(frame)?.DeclaringType?.Assembly
+                        If asm Is Nothing OrElse asm.IsDynamic Then Continue For
+                        Dim moduleId = ExceptionContext.ModuleIdOf(asm)
+                        If moduleId = "" OrElse roots.ContainsKey(moduleId) OrElse IsOfficial(moduleId) Then Continue For
+                        roots(moduleId) = FindSourceRoot(file)
+                    Next
+                End If
+            Catch
+            End Try
+            current = current.InnerException
+        End While
+        Return roots
+    End Function
+
+    Private Function SourceRootOf(ex As Exception, moduleId As String) As String
+        Dim root As String = Nothing
+        If DetectSourceRoots(ex).TryGetValue(moduleId, root) Then Return root
+        Return ""
+    End Function
+
+    Private Function FindSourceRoot(file As String) As String
+        Dim dir = Path.GetDirectoryName(file)
+        Dim project As String = Nothing
+        For level = 0 To 10
+            If String.IsNullOrEmpty(dir) Then Exit For
+            If Directory.Exists(Path.Combine(dir, ".git")) Then Return dir
+            If project Is Nothing AndAlso (Directory.GetFiles(dir, "*.csproj").Length > 0 OrElse Directory.GetFiles(dir, "*.vbproj").Length > 0 OrElse
+                                           Directory.GetFiles(dir, "*.sln").Length > 0) Then project = dir
+            dir = Path.GetDirectoryName(dir)
+        Next
+        Return If(project, Path.GetDirectoryName(file))
+    End Function
+
+    Private Function IsOfficial(moduleId As String) As Boolean
+        Try
+            Return If(ModuleHelper.GetModuleInfo(moduleId)?.IsOfficial, False)
+        Catch
+            Return False
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' Mods to offer in the "I'm developing a mod" list, most likely first: mods with source on this machine, the mod
+    ''' that threw, owners of patches on the stack, then the other active community mods in load order.
+    ''' </summary>
+    Public Function DeveloperCandidates(ex As Exception, context As ExceptionContext) As List(Of KeyValuePair(Of String, String))
+        Dim roots = DetectSourceRoots(ex)
+        Dim ordered As New List(Of String)
+        Dim add = Sub(id As String)
+                      If Not String.IsNullOrEmpty(id) AndAlso Not ordered.Contains(id) AndAlso Not IsOfficial(id) Then ordered.Add(id)
+                  End Sub
+        For Each id In roots.Keys
+            add(id)
+        Next
+        If context IsNot Nothing Then
+            add(context.CulpritModule)
+            For Each id In context.TranspilerModules
+                add(id)
+            Next
+        End If
+        Try
+            For Each frame In ExceptionContext.ChainFrames(ex)
+                Dim original = ExceptionContext.FrameMethod(frame)
+                Dim info = If(original Is Nothing, Nothing, Harmony.GetPatchInfo(original))
+                If info Is Nothing Then Continue For
+                For Each patch In info.Prefixes.Concat(info.Postfixes).Concat(info.Transpilers).Concat(info.Finalizers)
+                    Dim asm = patch.PatchMethod?.DeclaringType?.Assembly
+                    If asm IsNot Nothing Then add(ExceptionContext.ModuleIdOf(asm))
+                Next
+            Next
+        Catch
+        End Try
+        Try
+            For Each info In ModuleHelper.GetActiveModules()
+                add(info.Id)
+            Next
+        Catch
+        End Try
+        Return ordered.Select(Function(id) New KeyValuePair(Of String, String)(id, If(roots.ContainsKey(id), roots(id), ""))).ToList()
+    End Function
+
+    ''' <summary>BetterExceptionWindow\ai_agents_dev.md, appended to AGENTS.md when the player develops a mod.</summary>
+    Private Function DeveloperInstructions(moduleId As String, sourceRoot As String) As String
+        Dim template = File.ReadAllText(Path.Combine(BewBasePath(), "ai_agents_dev.md"))
+        Dim source = If(sourceRoot <> "",
+            "Its source seems to be in `" & sourceRoot & "` (found from the source paths in the stack).",
+            "BEW did not find its source on this machine from the stack; it is probably in the workspace you were opened in.")
+        Return template.Replace("{{MOD}}", moduleId).Replace("{{SOURCE}}", source)
+    End Function
+
+    ''' <summary>
+    ''' Every loaded mod assembly: module, version, MVID, file time and whether a PDB is next to it, so the developer
+    ''' can tell whether the build that ran is the one in their workspace.
+    ''' </summary>
+    Private Function DescribeAssemblies() As String
+        Dim text As New StringBuilder()
+        text.Append("module | assembly | version | MVID | file time | pdb | location").Append(vbLf)
+        For Each asm In AppDomain.CurrentDomain.GetAssemblies()
+            Try
+                If asm.IsDynamic OrElse String.IsNullOrEmpty(asm.Location) Then Continue For
+                Dim moduleId = ExceptionContext.ModuleIdOf(asm)
+                If moduleId = "" OrElse IsOfficial(moduleId) Then Continue For
+                text.Append(moduleId).Append(" | ").Append(asm.GetName().Name).Append(" | ").Append(asm.GetName().Version).
+                    Append(" | ").Append(asm.ManifestModule.ModuleVersionId).
+                    Append(" | ").Append(File.GetLastWriteTime(asm.Location).ToString("yyyy-MM-dd HH:mm:ss")).
+                    Append(" | ").Append(If(File.Exists(Path.ChangeExtension(asm.Location, ".pdb")), "yes", "no")).
+                    Append(" | ").Append(asm.Location).Append(vbLf)
+            Catch
+            End Try
+        Next
         Return text.ToString()
     End Function
 

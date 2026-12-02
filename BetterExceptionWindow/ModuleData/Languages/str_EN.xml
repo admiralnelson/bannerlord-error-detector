@@ -319,6 +319,8 @@
    <string id="javascriptXXaskAgentOpenFolder" text="open folder"/>
    <string id="javascriptXXaskAgentRequestCopied" text="The request is on the clipboard: paste it into your agent."/>
    <string id="javascriptXXaskAgentFailed" text="Could not save the folder for the AI agent."/>
+   <string id="htmlXXaskAgentDev" text="I&apos;m developing a mod:"/>
+   <string id="htmlXXaskAgentDevHint" text="Paste the request in your mod&apos;s workspace: the agent can trace the error to your source code."/>
 
  </strings>
 </base>

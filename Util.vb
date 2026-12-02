@@ -39,6 +39,10 @@ Public Module Util
     Public CaptureVerboseLog As Boolean = False
     ''' <summary>Record the last campaign events and actions for error reports (see Breadcrumbs).</summary>
     Public RecordBreadcrumbs As Boolean = True
+    ''' <summary>"Ask an AI agent": the player develops a mod (last choice in the error window).</summary>
+    Public AiDeveloperMode As Boolean = False
+    ''' <summary>Id of the mod the player develops, for the AI agent request, or "".</summary>
+    Public AiDeveloperModule As String = ""
 
     Public Sub ReadConfig()
         Try
@@ -67,13 +71,16 @@ Public Module Util
             StreamGameLog = readBool("StreamGameLog", StreamGameLog)
             CaptureVerboseLog = readBool("CaptureVerboseLog", CaptureVerboseLog)
             RecordBreadcrumbs = readBool("RecordBreadcrumbs", RecordBreadcrumbs)
+            AiDeveloperMode = readBool("AiDeveloperMode", AiDeveloperMode)
+            Dim moduleToken = configData("AiDeveloperModule")
+            If moduleToken IsNot Nothing AndAlso moduleToken.Type = JTokenType.String Then AiDeveloperModule = CStr(moduleToken)
         Catch ex As Exception
             Console.WriteLine("unable to read the config. It's ok")
         End Try
     End Sub
     Public Sub SaveSettings()
         Try
-            Dim config As New Dictionary(Of String, Boolean)
+            Dim config As New Dictionary(Of String, Object)
             config.Add("AllowInDebugger", AllowInDebugger)
             config.Add("CatchOnApplicationTick", CatchOnApplicationTick)
             config.Add("CatchOnMissionScreenTick", CatchOnMissionScreenTick)
@@ -90,6 +97,8 @@ Public Module Util
             config.Add("StreamGameLog", StreamGameLog)
             config.Add("CaptureVerboseLog", CaptureVerboseLog)
             config.Add("RecordBreadcrumbs", RecordBreadcrumbs)
+            config.Add("AiDeveloperMode", AiDeveloperMode)
+            config.Add("AiDeveloperModule", AiDeveloperModule)
             File.WriteAllText(BewConfigPath, ToJson(config))
         Catch ex As Exception
             Console.WriteLine("cannot write config " & ex.Message)

@@ -366,6 +366,12 @@
             <img src='https://icons.iconarchive.com/icons/dtafalonso/modern-xp/512/ModernXP-16-Folder-Documents-icon.png' width='48' />
             <div class="troubleshoot-desc">
                 {htmlXXaskAgent}
+                <div id="askAgentDev">
+                    <input type="checkbox" id="askAgentDevCheck" onclick="ToggleAgentDev()" />
+                    <label for="askAgentDevCheck">{htmlXXaskAgentDev}</label>
+                    <select id="askAgentDevModule" style="display:none"></select>
+                    <div id="askAgentDevHint" style="display:none">{htmlXXaskAgentDevHint}</div>
+                </div>
                 <div id="askAgentStatus" style="display:none"></div>
             </div>
             <br />
@@ -1464,7 +1470,8 @@
         }
         function PrepareAiAgent() {
             var status = document.getElementById("askAgentStatus"),
-                folder = window.external.PrepareAiAgent();
+                isDeveloper = document.getElementById("askAgentDevCheck").checked,
+                folder = window.external.PrepareAiAgent(isDeveloper, isDeveloper ? document.getElementById("askAgentDevModule").value : "");
             status.style.display = "block";
             if (folder) {
                 status.innerHTML = "<b>{javascriptXXaskAgentSaved}</b> <code id='askAgentFolder'></code> " +
@@ -1475,10 +1482,38 @@
                 status.innerHTML = "<b style='color:darkred'>{javascriptXXaskAgentFailed}</b>";
             }
         }
+        // "I'm developing a mod": the mods to pick from, most likely first; ticked when the mod's source is on this machine.
+        function LoadAgentDev() {
+            var defaults = JSON.parse(window.external.GetAiDevDefaults()),
+                select = document.getElementById("askAgentDevModule");
+            for (var i = 0; i < defaults.mods.length; i++) {
+                var mod = defaults.mods[i],
+                    option = document.createElement("option");
+                option.value = mod.id;
+                option.text = mod.source ? mod.id + " (" + mod.source + ")" : mod.id;
+                select.options.add(option);
+                if (mod.id == defaults.selected) select.selectedIndex = i;
+            }
+            if (defaults.mods.length == 0) {
+                document.getElementById("askAgentDev").style.display = "none";
+                return;
+            }
+            document.getElementById("askAgentDevCheck").checked = defaults.checked;
+            ToggleAgentDev();
+        }
+        function ToggleAgentDev() {
+            var on = document.getElementById("askAgentDevCheck").checked;
+            document.getElementById("askAgentDevModule").style.display = on ? "inline" : "none";
+            document.getElementById("askAgentDevHint").style.display = on ? "block" : "none";
+        }
         function CheckAskAi() {
-            if (isRunningInGame()) return;
+            if (isRunningInGame()) {
+                LoadAgentDev();
+                return;
+            }
             document.getElementById("askAiButton").disabled = true; // a saved report opened in a browser
             document.getElementById("askAgentButton").disabled = true;
+            document.getElementById("askAgentDev").style.display = "none";
         }
         function LoadScreenshot() {
             if (isRunningInGame()) return;
