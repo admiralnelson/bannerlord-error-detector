@@ -67,7 +67,7 @@ Public Module AiReport
     Private Function Render(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
                             log As GameLog, maxFrames As Integer, maxEvents As Integer, maxLogLines As Integer, maxListeners As Integer) As String
         Dim md As New StringBuilder()
-        md.Append(BuiltInPrompt).Append(vbLf)
+        md.Append(Prompt()).Append(vbLf)
 
         md.Append(vbLf).Append("## Game").Append(vbLf)
         md.Append("- Bannerlord ").Append(GameVersion()).Append(", Better Exception Window ").Append(GetVersionString()).Append(vbLf)
@@ -273,6 +273,29 @@ Public Module AiReport
             Case SaveVerdict.Risky : Return "risky (the save may keep a broken state)"
             Case Else : Return "do not save (only a forensic copy for the mod author)"
         End Select
+    End Function
+
+    ''' <summary>
+    ''' The question above the report: ai_prompt.md in Documents/Mount and Blade II Bannerlord/BEW when the player wrote one
+    ''' (for example to get the answer in their language), else the built-in one. It is kept out of the module folder,
+    ''' which updates replace. ai_prompt.example.md next to it holds the built-in prompt to start from.
+    ''' </summary>
+    Private Function Prompt() As String
+        Try
+            Dim folder = Path.GetDirectoryName(BundleRoot)
+            Dim custom = Path.Combine(folder, "ai_prompt.md")
+            If File.Exists(custom) Then
+                Dim text = File.ReadAllText(custom).Trim()
+                If text <> "" Then Return text.Replace(vbCrLf, vbLf)
+            End If
+            Dim example = Path.Combine(folder, "ai_prompt.example.md")
+            If Not File.Exists(example) Then
+                Directory.CreateDirectory(folder)
+                File.WriteAllText(example, BuiltInPrompt.Replace(vbLf, vbCrLf) & vbCrLf)
+            End If
+        Catch
+        End Try
+        Return BuiltInPrompt
     End Function
 
     ''' <summary>Where the AI agent bundles go: next to the game's own folders in Documents, not in the module folder (updates replace it).</summary>
