@@ -15,8 +15,8 @@ You are helping someone find out why Mount & Blade II: Bannerlord stopped with a
 - `modlist.txt`: the active modules in load order with version and folder.
 - `context.json`: BEW's analysis as JSON.
 - `tools.txt`: whether BEW's dnSpy (decompiler and debugger) is installed and set up, when this folder was saved.
-- `screenshot.jpg` (if present): the game screen when the error happened. Look at it when the error involves the
-  interface or what was on screen.
+- `screenshot.jpg` (if present): the game screen when the error happened. Always look at it before you decide on
+  the cause: what was on screen (a menu, a battle, a party or settlement on the map) is often the evidence.
 
 ## Where things are
 
