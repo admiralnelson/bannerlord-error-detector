@@ -1001,6 +1001,7 @@ Public Class ErrorWindow
         xmlScanDone = 0
         xmlScanTotal = 0
         xmlScanFailed = False
+        xmlScanCurrent = ""
         xmlScan = Task.Run(Sub() LintXmls(modulePath, workshopPath))
         xmlScanTimer.Start()
     End Sub
@@ -1009,13 +1010,16 @@ Public Class ErrorWindow
         For Each folder In {modulePath, workshopPath}
             If folder = "" OrElse Not Directory.Exists(folder) Then Continue For
             Try
-                files.AddRange(Directory.GetFiles(folder, "*.xml", SearchOption.AllDirectories))
+                ' Atmospheres\*.xml are weather/lighting presets for the engine, not game data: skip them.
+                files.AddRange(Directory.GetFiles(folder, "*.xml", SearchOption.AllDirectories).
+                    Where(Function(f) f.IndexOf("\Atmospheres\", StringComparison.OrdinalIgnoreCase) < 0))
             Catch ex As Exception
                 ExceptionContext.WriteLog("BetterExceptionWindow: could not list the xml files in " & folder & ": " & ex.Message)
             End Try
         Next
         xmlScanTotal = files.Count
         Parallel.ForEach(files, Sub(file)
+                                          xmlScanCurrent = file
                                           Try
                                               Dim doc As New XmlDocument()
                                               doc.Load(file)
@@ -1034,7 +1038,7 @@ Public Class ErrorWindow
                 xmlScanFailed = True
                 widget.Document.InvokeScript("addXMLDiagResult", item)
             End While
-            widget.Document.InvokeScript("xmlScanProgress", New Object() {xmlScanDone, xmlScanTotal})
+            widget.Document.InvokeScript("xmlScanProgress", New Object() {xmlScanDone, xmlScanTotal, ShortXmlPath(xmlScanCurrent)})
             If xmlScan.IsCompleted Then
                 xmlScanTimer.Stop()
                 If xmlScan.IsFaulted Then ExceptionContext.WriteLog("BetterExceptionWindow: xml check failed: " & xmlScan.Exception.GetBaseException().Message)
@@ -1045,11 +1049,22 @@ Public Class ErrorWindow
             ExceptionContext.WriteLog("BetterExceptionWindow: could not show the xml check: " & ex.Message)
         End Try
     End Sub
+    ''' <summary>"Native\ModuleData\spitems.xml": the path from the module folder (Modules\ or the workshop folder).</summary>
+    Private Shared Function ShortXmlPath(file As String) As String
+        If String.IsNullOrEmpty(file) Then Return ""
+        For Each marker In {"\Modules\", "\261550\"}
+            Dim i = file.LastIndexOf(marker, StringComparison.OrdinalIgnoreCase)
+            If i >= 0 Then Return file.Substring(i + marker.Length)
+        Next
+        Return Path.GetFileName(file)
+    End Function
     Private xmlScan As Task
     Private xmlScanErrors As New ConcurrentQueue(Of String())
     Private xmlScanDone As Integer
     Private xmlScanTotal As Integer
     Private xmlScanFailed As Boolean
+    ''' <summary>The file a worker is parsing right now, shown next to the flashlight.</summary>
+    Private xmlScanCurrent As String = ""
     Private WithEvents xmlScanTimer As New Windows.Forms.Timer With {.Interval = 150}
     Public Function IsCampaignRunning()
         Return Campaign.Current IsNot Nothing

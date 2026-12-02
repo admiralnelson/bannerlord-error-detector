@@ -888,9 +888,9 @@
             finishSearch(true);
         }
         // Called by BEW while the files are parsed in the background.
-        function xmlScanProgress(done, total) {
+        function xmlScanProgress(done, total, file) {
             var status = document.getElementById("scan-status");
-            if (status) status.innerText = "{javascriptXXcheckingFile} " + done + " / " + total;
+            if (status) status.innerText = "{javascriptXXcheckingFile} " + done + " / " + total + (file ? "  " + file : "");
         }
         function finishSearch(withError) {
             var xmlReport = document.getElementById('xml-report'),
@@ -899,7 +899,7 @@
                 status = document.getElementById("scan-status");
             xmlReport.style.backgroundColor = (withError) ? 'lightgoldenrodyellow' : 'darkseagreen';
             if (icon) icon.parentNode.removeChild(icon);
-            if (status) status.innerText = "{javascriptXXxmlChecksDone} " + status.innerText.replace("{javascriptXXcheckingFile}", "").replace(/^\s+/, "");
+            if (status) status.innerText = "{javascriptXXxmlChecksDone}";
             TroubleshootAction.XMLCheck = true;
             searchBtn.disabled = false;
         }
