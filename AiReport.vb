@@ -3,6 +3,7 @@ Imports System.Net
 Imports System.Reflection
 Imports System.Text
 Imports System.Text.RegularExpressions
+Imports EngineUtilities = TaleWorlds.Engine.Utilities
 Imports HarmonyLib
 Imports Newtonsoft.Json
 Imports TaleWorlds.Library
@@ -588,7 +589,7 @@ Public Module AiReport
         Catch
         End Try
         Try
-            For Each info In ModuleHelper.GetActiveModules()
+            For Each info In LoadedModules()
                 add(info.Id)
             Next
         Catch
@@ -628,12 +629,29 @@ Public Module AiReport
         Return text.ToString()
     End Function
 
+    ''' <summary>
+    ''' The modules the engine loaded, in load order: the _MODULES_ list of the launch arguments. ModuleInfo.IsActive
+    ''' (GetActiveModules) leaves some of them out, e.g. StoryMode in a sandbox campaign.
+    ''' </summary>
+    Private Function LoadedModules() As List(Of ModuleInfo)
+        Dim result As New List(Of ModuleInfo)
+        Try
+            For Each name In EngineUtilities.GetModulesNames()
+                Dim info = ModuleHelper.GetModuleInfo(name)
+                If info IsNot Nothing Then result.Add(info)
+            Next
+        Catch
+        End Try
+        If result.Count = 0 Then result = ModuleHelper.GetActiveModules()
+        Return result
+    End Function
+
     ''' <summary>The active modules in load order with version and folder.</summary>
     Private Function DescribeModules() As String
         Dim text As New StringBuilder()
         Try
             Dim index = 0
-            For Each info In ModuleHelper.GetActiveModules()
+            For Each info In LoadedModules()
                 index += 1
                 text.Append(index).Append(". ").Append(info.Id).Append(" (").Append(info.Name).Append(") ").Append(info.Version.ToString()).
                     Append(If(info.IsOfficial, " [official]", "")).Append(" ").Append(info.FolderPath).Append(vbLf)
@@ -648,7 +666,7 @@ Public Module AiReport
     Private Sub AppendMods(md As StringBuilder, context As ExceptionContext)
         Dim modules As List(Of ModuleInfo)
         Try
-            modules = ModuleHelper.GetActiveModules()
+            modules = LoadedModules()
         Catch
             Return
         End Try
