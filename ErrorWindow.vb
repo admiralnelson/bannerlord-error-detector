@@ -61,10 +61,7 @@ Public Class ErrorWindow
         If OccurrenceCount > 1 Then
             additionalInfo = additionalInfo & "<b>" & New TextObject("{=BewRepeatedException}This same error has now happened {COUNT} times this session. Attempting to continue again will most likely hit it again, and every repeat can apply part of the failed game logic once more. To stop the repeats, <a href='#pause-campaign' onclick=""GoToTroubleshootOption('pause-campaign')"">pause the campaign or ignore this error</a> in the troubleshoot section.").SetTextVariable("COUNT", OccurrenceCount).ToString() & "</b><br /><br />"
         End If
-        Dim brokenStates = If(Context?.IntegrityResults?.Sum(Function(r) r.Findings.Count + r.Dropped), 0)
-        If brokenStates > 0 Then
-            additionalInfo = additionalInfo & "<b style='color:darkred'>" & New TextObject("{=BewIntegrityWarning}BEW found {COUNT} broken states in the campaign world. See the <a href='#integrity-check' onclick=""GoToTroubleshootOption('integrity-check')"">world integrity check</a> in the troubleshoot section before saving.").SetTextVariable("COUNT", brokenStates).ToString() & "</b><br /><br />"
-        End If
+        additionalInfo = additionalInfo & IntegrityWarningSlot ' filled when the integrity check is done
         additionalInfo = additionalInfo & GetAdviseOnAttemptContinue()
         If CheckIsAssemblyLoaded("Bannerlord.ButterLib.dll") Then
             html = html.Replace("{butterlibMessage}",
@@ -74,7 +71,8 @@ Public Class ErrorWindow
         End If
         html = html.Replace("{additionalMessage}", additionalInfo)
         html = html.Replace("{contextPanel}", BuildContextPanel(Context))
-        html = html.Replace("{integrityPanel}", BuildIntegrityPanel(Context))
+        integrityBusyBox = BuildIntegrityBox(Nothing, busy:=True)
+        html = html.Replace("{integrityBox}", integrityBusyBox)
         html = html.Replace("{errorString}", exceptionData.Message)
         html = html.Replace("{faultingSource}", exceptionData.Source)
         html = html.Replace("{fullStackString}", exceptionData.StackTrace)
@@ -180,42 +178,96 @@ Public Class ErrorWindow
         Return "<table style='border:none'>" & rows.ToString() & "</table>"
     End Function
 
-    ''' <summary>The "World integrity check" box in the troubleshoot section, from <see cref="ExceptionContext.IntegrityResults"/>.</summary>
-    Private Shared Function BuildIntegrityPanel(context As ExceptionContext) As String
+    Private Const IntegrityWarningSlot As String = "<span id='integrity-warning'></span>"
+    Private Const IconBase As String = "http://icons.iconarchive.com/icons/paomedia/small-n-flat/256/"
+    Private Const FlashlightGif As String = "https://raw.githubusercontent.com/admiralnelson/bannerlord-error-detector/master/imgs/d5mbp7w-8cfa1771-1632-4206-b381-4ab3fd61e9eb.gif"
+    ''' <summary>Markup of the busy box as it is in <see cref="html"/>; replaced by the result so a saved report keeps it.</summary>
+    Private integrityBusyBox As String = ""
+    Private integrityDone As Boolean = False
+    ''' <summary>Runs on the window's thread, which is the game thread when the error was caught there.</summary>
+    Private WithEvents integrityTimer As New Windows.Forms.Timer With {.Interval = 100}
+
+    ''' <summary>
+    ''' Runs the world integrity check once, then swaps the busy box and the warning slot for the result, in the page
+    ''' and in <see cref="html"/> (what "Save page" writes).
+    ''' </summary>
+    Private Sub RunIntegrityCheck()
+        If integrityDone Then Exit Sub
+        integrityDone = True
+        Try
+            Context?.RunIntegrityCheck()
+        Catch ex As Exception
+            ExceptionContext.WriteLog("BetterExceptionWindow: integrity check failed: " & ex.Message)
+        End Try
+        Dim results = Context?.IntegrityResults
+        Dim box = BuildIntegrityBox(results, busy:=False)
+        Dim brokenStates = If(results?.Sum(Function(r) r.Findings.Count + r.Dropped), 0)
+        Dim warning = ""
+        If brokenStates > 0 Then
+            warning = "<b style='color:darkred'>" & New TextObject("{=BewIntegrityWarning}BEW found {COUNT} broken states in the campaign world. See the <a href='#integrity-check' onclick=""GoToTroubleshootOption('integrity-check')"">world integrity check</a> in the troubleshoot section before saving.").SetTextVariable("COUNT", brokenStates).ToString() & "</b><br /><br />"
+        End If
+        html = html.Replace(integrityBusyBox, box)
+        html = html.Replace(IntegrityWarningSlot, "<span id='integrity-warning'>" & warning & "</span>")
+        Try
+            Dim element = widget.Document?.GetElementById("integrity-check")
+            If element IsNot Nothing Then element.OuterHtml = box
+            Dim slot = widget.Document?.GetElementById("integrity-warning")
+            If slot IsNot Nothing Then slot.InnerHtml = warning
+        Catch
+        End Try
+    End Sub
+
+    ''' <summary>
+    ''' The "World integrity check" box in the troubleshoot section: yellow with the flashlight while it runs, then red
+    ''' (a red finding), yellow (only orange or yellow findings) or green (nothing found).
+    ''' </summary>
+    Private Shared Function BuildIntegrityBox(results As List(Of IntegrityCheckResult), busy As Boolean) As String
         Dim enc = Function(s As String) WebUtility.HtmlEncode(s)
-        Dim html As New StringBuilder()
-        html.Append("<b>").Append(enc(New TextObject("{=BewIntegrityTitle}World integrity check").ToString())).Append("</b><br />")
-        html.Append(enc(New TextObject("{=BewIntegrityDescription}When this error appeared, BEW checked the campaign world for known broken states. Saving keeps a broken state in the save, and the errors it causes come back after loading.").ToString())).Append("<br /><br />")
-        Dim results = context?.IntegrityResults
-        If results Is Nothing Then
-            html.Append(enc(New TextObject("{=BewIntegrityNotRun}Not run: there is no campaign, or the error happened outside the game thread.").ToString()))
-            Return html.ToString()
-        End If
-        Dim findings = results.SelectMany(Function(r) r.Findings).OrderByDescending(Function(f) f.Severity).ToList()
-        Dim dropped = results.Sum(Function(r) r.Dropped)
-        Dim ms = results.Sum(Function(r) r.Milliseconds).ToString("0.0")
-        If findings.Count = 0 Then
-            html.Append(enc(New TextObject("{=BewIntegrityClean}No known broken state found ({COUNT} checks, {MS} ms).").
-                SetTextVariable("COUNT", results.Count).SetTextVariable("MS", ms).ToString()))
+        Dim body As New StringBuilder()
+        body.Append("<b>").Append(enc(New TextObject("{=BewIntegrityTitle}World integrity check").ToString())).Append("</b><br />")
+        body.Append(enc(New TextObject("{=BewIntegrityDescription}When this error appeared, BEW checked the campaign world for known broken states. Saving keeps a broken state in the save, and the errors it causes come back after loading.").ToString())).Append("<br /><br />")
+        Dim color As String, icon As String
+        If busy Then
+            color = "lightgoldenrodyellow"
+            icon = FlashlightGif
+            body.Append(enc(New TextObject("{=BewIntegrityBusy}Checking the campaign world...").ToString()))
+        ElseIf results Is Nothing Then
+            color = ""
+            icon = IconBase & "sign-info-icon.png"
+            body.Append(enc(New TextObject("{=BewIntegrityNotRun}Not run: there is no campaign, or the error happened outside the game thread.").ToString()))
         Else
-            html.Append("<b style='color:darkred'>").Append(enc(New TextObject("{=BewIntegrityFound}{COUNT} broken states found ({CHECKS} checks, {MS} ms):").
-                SetTextVariable("COUNT", findings.Count + dropped).SetTextVariable("CHECKS", results.Count).SetTextVariable("MS", ms).ToString())).Append("</b>")
-            html.Append("<ul style='margin:0; padding-left:2em'>")
-            For Each finding In findings
-                Dim color = If(finding.Severity = IntegritySeverity.Red, "darkred", If(finding.Severity = IntegritySeverity.Orange, "#c05000", "#806000"))
-                html.Append("<li><b style='color:").Append(color).Append("'>").Append(enc(finding.RuleId & " " & finding.Title)).Append("</b>: <code>").
-                    Append(enc(finding.Subject)).Append("</code>")
-                If Not String.IsNullOrEmpty(finding.Detail) Then html.Append(" - ").Append(enc(finding.Detail))
-                html.Append("</li>")
+            Dim findings = results.SelectMany(Function(r) r.Findings).OrderByDescending(Function(f) f.Severity).ToList()
+            Dim dropped = results.Sum(Function(r) r.Dropped)
+            Dim ms = results.Sum(Function(r) r.Milliseconds).ToString("0.0")
+            If findings.Count = 0 Then
+                color = "#dff5d8"
+                icon = IconBase & "sign-check-icon.png"
+                body.Append(enc(New TextObject("{=BewIntegrityClean}No known broken state found ({COUNT} checks, {MS} ms).").
+                    SetTextVariable("COUNT", results.Count).SetTextVariable("MS", ms).ToString()))
+            Else
+                Dim worst = findings(0).Severity
+                color = If(worst = IntegritySeverity.Red, "#f8d7d7", "lightgoldenrodyellow")
+                icon = IconBase & If(worst = IntegritySeverity.Red, "sign-error-icon.png", "sign-warning-icon.png")
+                body.Append("<b style='color:darkred'>").Append(enc(New TextObject("{=BewIntegrityFound}{COUNT} broken states found ({CHECKS} checks, {MS} ms):").
+                    SetTextVariable("COUNT", findings.Count + dropped).SetTextVariable("CHECKS", results.Count).SetTextVariable("MS", ms).ToString())).Append("</b>")
+                body.Append("<ul style='margin:0; padding-left:2em'>")
+                For Each finding In findings
+                    Dim textColor = If(finding.Severity = IntegritySeverity.Red, "darkred", If(finding.Severity = IntegritySeverity.Orange, "#c05000", "#806000"))
+                    body.Append("<li><b style='color:").Append(textColor).Append("'>").Append(enc(finding.RuleId & " " & finding.Title)).Append("</b>: <code>").
+                        Append(enc(finding.Subject)).Append("</code>")
+                    If Not String.IsNullOrEmpty(finding.Detail) Then body.Append(" - ").Append(enc(finding.Detail))
+                    body.Append("</li>")
+                Next
+                If dropped > 0 Then body.Append("<li>... (").Append(dropped).Append(" more)</li>")
+                body.Append("</ul>")
+            End If
+            For Each result In results.Where(Function(r) r.Failure <> "")
+                body.Append("<br />").Append(enc(New TextObject("{=BewIntegrityCheckFailed}Check {NAME} did not finish: {REASON}").
+                    SetTextVariable("NAME", result.Name).SetTextVariable("REASON", result.Failure).ToString()))
             Next
-            If dropped > 0 Then html.Append("<li>... (").Append(dropped).Append(" more)</li>")
-            html.Append("</ul>")
         End If
-        For Each result In results.Where(Function(r) r.Failure <> "")
-            html.Append("<br />").Append(enc(New TextObject("{=BewIntegrityCheckFailed}Check {NAME} did not finish: {REASON}").
-                SetTextVariable("NAME", result.Name).SetTextVariable("REASON", result.Failure).ToString()))
-        Next
-        Return html.ToString()
+        Return "<div class='border-blue' id='integrity-check'" & If(color = "", "", " style='background-color:" & color & "'") & ">" &
+            "<img src='" & icon & "' width='48' /><div class='troubleshoot-desc'>" & body.ToString() & "</div></div>"
     End Function
 
     Private Shared Function ImpactText(impact As ImpactKind) As String
@@ -399,6 +451,7 @@ Public Class ErrorWindow
         Return savegameFile.Name
     End Function
     Public Function Save()
+        RunIntegrityCheck() ' a saved report must have the result, not the busy box
         'Dim filename = Str(DateTime.Now.ToFileTimeUtc()) + ".htm"
         Dim fileDialog As New SaveFileDialog()
         fileDialog.Filter = "HTML (*.htm)|*.htm|All files (*.*)|*.*"
@@ -859,7 +912,13 @@ Public Class ErrorWindow
     End Function
 
     Private Sub widget_DocumentCompleted(sender As Object, e As WebBrowserDocumentCompletedEventArgs) Handles widget.DocumentCompleted
-        'AnalyseModules()
+        ' Let the page paint the busy box first, then run the checks.
+        If Not integrityDone AndAlso Not integrityTimer.Enabled Then integrityTimer.Start()
+    End Sub
+
+    Private Sub integrityTimer_Tick(sender As Object, e As EventArgs) Handles integrityTimer.Tick
+        integrityTimer.Stop()
+        RunIntegrityCheck()
     End Sub
 
     Private Sub CopyToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles CopyToolStripMenuItem.Click

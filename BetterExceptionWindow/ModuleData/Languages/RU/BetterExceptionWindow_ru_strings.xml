@@ -260,6 +260,7 @@
 <string id="BewIntegrityFound" text="Найдено поврежденных состояний: {COUNT} (проверок: {CHECKS}, {MS} мс):"/>
 <string id="BewIntegrityCheckFailed" text="Проверка {NAME} не завершилась: {REASON}"/>
 <string id="BewIntegrityWarning" text="BEW нашел в мире кампании поврежденные состояния: {COUNT}. Перед сохранением посмотрите &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;проверку целостности мира&lt;/a&gt; в разделе устранения неполадок."/>
+<string id="BewIntegrityBusy" text="Проверка мира кампании..."/>
 
  </strings>
 </base>

@@ -256,6 +256,7 @@
    <string id="BewIntegrityFound" text="{COUNT} broken states found ({CHECKS} checks, {MS} ms):"/>
    <string id="BewIntegrityCheckFailed" text="Check {NAME} did not finish: {REASON}"/>
    <string id="BewIntegrityWarning" text="BEW found {COUNT} broken states in the campaign world. See the &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;world integrity check&lt;/a&gt; in the troubleshoot section before saving."/>
+   <string id="BewIntegrityBusy" text="Checking the campaign world..."/>
 
  </strings>
 </base>

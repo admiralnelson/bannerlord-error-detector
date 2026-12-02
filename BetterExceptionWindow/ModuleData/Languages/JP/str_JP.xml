@@ -246,6 +246,7 @@
   <string id="BewIntegrityFound" text="{COUNT} 件の破損状態が見つかりました（{CHECKS} 件のチェック、{MS} ms）："/>
   <string id="BewIntegrityCheckFailed" text="チェック {NAME} は完了しませんでした：{REASON}"/>
   <string id="BewIntegrityWarning" text="BEW はキャンペーンのワールドで {COUNT} 件の破損状態を見つけました。保存する前に、トラブルシューティングの&lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;ワールド整合性チェック&lt;/a&gt;を確認してください。"/>
+  <string id="BewIntegrityBusy" text="キャンペーンのワールドを確認しています…"/>
 
  </strings>
 </base>

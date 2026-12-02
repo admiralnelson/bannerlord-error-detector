@@ -250,6 +250,7 @@
    <string id="BewIntegrityFound" text="{COUNT} bozuk durum bulundu ({CHECKS} denetim, {MS} ms):"/>
    <string id="BewIntegrityCheckFailed" text="{NAME} denetimi tamamlanmadı: {REASON}"/>
    <string id="BewIntegrityWarning" text="BEW sefer dünyasında {COUNT} bozuk durum buldu. Kaydetmeden önce sorun giderme bölümündeki &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;dünya bütünlüğü denetimine&lt;/a&gt; bakın."/>
+   <string id="BewIntegrityBusy" text="Sefer dünyası denetleniyor..."/>
 
  </strings>
 </base>

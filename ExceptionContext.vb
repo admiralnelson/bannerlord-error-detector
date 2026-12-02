@@ -175,12 +175,6 @@ Public Class ExceptionContext
             context.RecentEvents = Breadcrumbs.Snapshot()
         Catch
         End Try
-        Try
-            ' Reads the live world, so only on the game thread; RunAll checks that too. Capture runs only when the
-            ' window will open (ignored errors return earlier), so the checks do not run on every repeat.
-            If context.OnMainThread AndAlso context.HasCampaign Then context.IntegrityResults = IntegrityCheck.RunAll()
-        Catch
-        End Try
         Return context
     End Function
 
@@ -408,11 +402,21 @@ Public Class ExceptionContext
         For Each crumb In RecentEvents.Take(10)
             WriteLog("BetterExceptionWindow:   breadcrumb " & crumb)
         Next
-        If IntegrityResults IsNot Nothing Then
-            For Each line In IntegrityCheck.Describe(IntegrityResults).Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
-                WriteLog("BetterExceptionWindow:   " & line.Trim())
-            Next
-        End If
+    End Sub
+
+    ''' <summary>
+    ''' Runs the world integrity check and logs it. Called by the error window once its page is shown (so the busy
+    ''' state is visible), on the window's thread: the game thread when the error was caught there. RunAll returns
+    ''' Nothing on any other thread or without a campaign. The window only opens for errors that are not ignored, so
+    ''' the checks do not run on every repeat.
+    ''' </summary>
+    Public Sub RunIntegrityCheck()
+        If Not HasCampaign Then Exit Sub
+        IntegrityResults = IntegrityCheck.RunAll()
+        If IntegrityResults Is Nothing Then Exit Sub
+        For Each line In IntegrityCheck.Describe(IntegrityResults).Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
+            WriteLog("BetterExceptionWindow:   " & line.Trim())
+        Next
     End Sub
 
     Friend Shared Sub WriteLog(line As String)

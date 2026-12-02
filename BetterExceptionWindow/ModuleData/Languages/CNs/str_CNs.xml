@@ -252,6 +252,7 @@
    <string id="BewIntegrityFound" text="发现 {COUNT} 个损坏状态（{CHECKS} 项检查，{MS} 毫秒）："/>
    <string id="BewIntegrityCheckFailed" text="检查 {NAME} 未完成：{REASON}"/>
    <string id="BewIntegrityWarning" text="BEW 在战役世界中发现了 {COUNT} 个损坏状态。保存之前，请查看故障排除部分中的&lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;世界完整性检查&lt;/a&gt;。"/>
+   <string id="BewIntegrityBusy" text="正在检查战役世界……"/>
 
  </strings>
 </base>
