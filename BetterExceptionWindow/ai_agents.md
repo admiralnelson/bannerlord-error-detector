@@ -34,7 +34,11 @@ You are helping someone find out why Mount & Blade II: Bannerlord stopped with a
   their part of the game logic did not happen.
 - World integrity findings are possible broken states in the campaign; "in the last campaign events" means the
   object was touched just before the error, so this error probably left it broken.
-- Mods' SubModule.xml and XML data can be read in their folders when the cause looks like bad data.
+- Find out which mod an object comes from before blaming one. The ids in the evidence (settlements, clans, heroes,
+  troops, items, kingdoms, e.g. `Lancaster_town`, `clan_lancaster`) are defined in XML: search the `ModuleData`
+  folders of the mods in `modlist.txt` for `id="<the id>"`. Several mods can define the same id; the last one in the
+  load order usually wins. Parties made during play (`garrison_party_...`, `..._party_1`) are not in XML: look up the
+  settlement or clan in their name instead.
 
 ## Decompiling
 
