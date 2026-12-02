@@ -7,7 +7,8 @@ You are helping someone find out why Mount & Blade II: Bannerlord stopped with a
 
 - `REPORT.md`: start here. The error, BEW's analysis (module that threw, likely impact, interrupted campaign
   action or event, listeners that were skipped, Harmony patches on the stack, world integrity findings, save
-  advice), the mods in load order, the last campaign events and the end of the game log.
+  advice), the XML files with syntax errors (only if the player ran BEW's XML check), the mods in load order, the
+  last campaign events and the end of the game log.
 - `stack.txt`: every exception in full (message, HResult, Data) and each frame with its IL offset, plus the
   source file and line when the mod ships a PDB. Frames of game methods patched with Harmony name the original method.
 - `harmony.txt`: every Harmony patch on the methods in the stack: owner, kind, priority, patch method, module.

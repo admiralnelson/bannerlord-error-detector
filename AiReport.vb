@@ -40,17 +40,18 @@ Public Module AiReport
     ''' The whole report. <paramref name="budget"/> &gt; 0 shortens it to that many characters: the stack first, then
     ''' the recent events, then the end of rgl_log, then the code where it threw, then the skipped listeners; the error, its context and the mod list are always kept.
     ''' <paramref name="hintHtml"/> is the known-issue text from solutions.json, as shown in the window.
+    ''' <paramref name="xmlCheck"/> is the result of the window's XML check, "" when the player did not run it.
     ''' </summary>
     Public Function Build(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
-                          budget As Integer) As String
+                          budget As Integer, Optional xmlCheck As String = "") As String
         Dim log = ReadGameLog(BundleLogLines)
         Dim code = ShortCode(ex, context)
-        If budget <= 0 Then Return Redact(Render(ex, context, occurrenceCount, hintHtml, log, code, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue))
+        If budget <= 0 Then Return Redact(Render(ex, context, occurrenceCount, hintHtml, xmlCheck, log, code, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue))
         Dim frames = 0, events = 0, logLines = 0, listeners = 0
         Dim includeCode = True
         Dim text = ""
         Do
-            text = Redact(Render(ex, context, occurrenceCount, hintHtml, log, If(includeCode, code, ""), FrameLevels(frames), EventLevels(events), LogLevels(logLines), ListenerLevels(listeners)))
+            text = Redact(Render(ex, context, occurrenceCount, hintHtml, xmlCheck, log, If(includeCode, code, ""), FrameLevels(frames), EventLevels(events), LogLevels(logLines), ListenerLevels(listeners)))
             If text.Length <= budget Then Return text
             If frames < FrameLevels.Length - 1 Then
                 frames += 1
@@ -69,7 +70,7 @@ Public Module AiReport
         Return text.Substring(0, budget) & vbLf & "... (report cut to fit)"
     End Function
 
-    Private Function Render(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
+    Private Function Render(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String, xmlCheck As String,
                             log As GameLog, code As String, maxFrames As Integer, maxEvents As Integer, maxLogLines As Integer, maxListeners As Integer) As String
         Dim md As New StringBuilder()
         md.Append(Prompt()).Append(vbLf)
@@ -94,6 +95,10 @@ Public Module AiReport
         Dim hint = HtmlToText(hintHtml)
         If hint <> "" Then
             md.Append(vbLf).Append("## Known issue that matches (from BEW's solutions list)").Append(vbLf).Append(hint).Append(vbLf)
+        End If
+
+        If xmlCheck <> "" Then
+            md.Append(vbLf).Append("## XML check (the player ran BEW's XML syntax check on the module folders)").Append(vbLf).Append(xmlCheck).Append(vbLf)
         End If
 
         AppendMods(md, context)
@@ -364,7 +369,7 @@ Public Module AiReport
     ''' list, BEW's analysis as JSON, the screenshot and AGENTS.md / CLAUDE.md for the agent. Returns the folder.
     ''' </summary>
     Public Function WriteBundle(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
-                                screenshot As String, Optional developerModule As String = "") As String
+                                screenshot As String, Optional developerModule As String = "", Optional xmlCheck As String = "") As String
         Dim stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss")
         Dim folder = Path.Combine(BundleRoot, "crash_" & stamp)
         Dim suffix = 1
@@ -375,7 +380,7 @@ Public Module AiReport
         Directory.CreateDirectory(folder)
         Dim write = Sub(name As String, text As String) File.WriteAllText(Path.Combine(folder, name), text.Replace(vbCrLf, vbLf).Replace(vbLf, vbCrLf))
 
-        write("REPORT.md", Build(ex, context, occurrenceCount, hintHtml, 0))
+        write("REPORT.md", Build(ex, context, occurrenceCount, hintHtml, 0, xmlCheck))
         write("stack.txt", DescribeStack(ex))
         write("harmony.txt", DescribeHarmony(ex))
         write("code.txt", DescribeCode(ex, context))

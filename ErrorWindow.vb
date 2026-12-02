@@ -535,7 +535,7 @@ Public Class ErrorWindow
     Public Function CopyAiReport() As Integer
         Try
             RunIntegrityCheck()
-            Dim text = AiReport.Build(exceptionData, Context, OccurrenceCount, GetAdviseOnAttemptContinue(), AiReport.ClipboardBudget)
+            Dim text = AiReport.Build(exceptionData, Context, OccurrenceCount, GetAdviseOnAttemptContinue(), AiReport.ClipboardBudget, XmlCheckForAi())
             Clipboard.SetDataObject(text.Replace(vbLf, vbCrLf), True, 5, 100) ' retries while another program holds the clipboard
             ExceptionContext.WriteLog("BetterExceptionWindow: ai report copied (" & text.Length & " characters)")
             Return text.Length
@@ -586,7 +586,7 @@ Public Class ErrorWindow
             AiDeveloperMode = isDeveloper
             If isDeveloper Then AiDeveloperModule = devModule
             SaveSettings()
-            aiBundleFolder = AiReport.WriteBundle(exceptionData, Context, OccurrenceCount, GetAdviseOnAttemptContinue(), screenshot, devModule)
+            aiBundleFolder = AiReport.WriteBundle(exceptionData, Context, OccurrenceCount, GetAdviseOnAttemptContinue(), screenshot, devModule, XmlCheckForAi())
             aiBundleModule = devModule
             ExceptionContext.WriteLog("BetterExceptionWindow: ai bundle written to " & aiBundleFolder)
             CopyAiAgentRequest()
@@ -1119,6 +1119,27 @@ Public Class ErrorWindow
         html = Regex.Replace(html, "<div class='border-blue' id='xml-report'[^>]*>",
             "<div class='border-blue' id='xml-report' style='background-color:" & If(warn, "lightgoldenrodyellow", "darkseagreen") & "'>")
     End Sub
+    ''' <summary>
+    ''' The XML check for the AI report, in English: "" when the player did not run it; while it still runs, what it
+    ''' found so far.
+    ''' </summary>
+    Private Function XmlCheckForAi() As String
+        If xmlScan Is Nothing Then Return ""
+        If IsXmlScanRunning() Then ShowXmlScanErrors()
+        Dim text As New StringBuilder()
+        If IsXmlScanRunning() Then
+            text.Append("Still running: ").Append(xmlScanDone).Append(" of ").Append(xmlScanTotal).Append(" files checked so far")
+        ElseIf xmlScanCancel.IsCancellationRequested Then
+            text.Append("Stopped by the player after ").Append(xmlScanDone).Append(" of ").Append(xmlScanTotal).Append(" files")
+        Else
+            text.Append("Done: ").Append(xmlScanTotal).Append(" files")
+        End If
+        text.Append(", ").Append(xmlScanFound.Count).Append(" with XML errors (malformed XML only, not wrong ids or values).").Append(vbLf)
+        For Each found In xmlScanFound
+            text.Append("- ").Append(found(1)).Append(": ").Append(found(2)).Append(vbLf)
+        Next
+        Return text.ToString()
+    End Function
     ''' <summary>Where the XML check result goes in errorui.htm (only in the saved report: the page shows its own table).</summary>
     Private Const XmlResultStart = "<!--xml-report-result-->"
     Private Const XmlResultEnd = "<!--/xml-report-result-->"
