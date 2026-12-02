@@ -265,6 +265,10 @@
    <string id="BewRuleP7" text="Kuşatanı olmayan kuşatma (bir sonraki yüklemede biter)"/>
    <string id="BewRuleP9" text="Garnizon birliği kendi yerleşiminin dışında"/>
    <string id="BewIntegrityInvolved" text="son sefer olaylarında: büyük olasılıkla bu hata tarafından bozuldu"/>
+   <string id="BewRuleC3" text="Davranış adı başka bir davranışın adını içeriyor"/>
+   <string id="BewRuleD6" text="Kayıt tanımlarında hatalar var: her kayıt başarısız olacak"/>
+   <string id="BewRuleM6" text="Bu seferde daha önce kullanılan modül şu anda yüklü değil"/>
+   <string id="BewRuleS14" text="İki sefer davranışı aynı kayıt anahtarını paylaşıyor"/>
 
  </strings>
 </base>

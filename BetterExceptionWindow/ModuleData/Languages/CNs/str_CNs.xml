@@ -267,6 +267,10 @@
    <string id="BewRuleP7" text="没有围城方的围城（下次读档时结束）"/>
    <string id="BewRuleP9" text="驻军部队不在其定居点内"/>
    <string id="BewIntegrityInvolved" text="在最近的战役事件中：很可能是这个错误造成的损坏"/>
+   <string id="BewRuleC3" text="行为名称包含另一个行为的名称"/>
+   <string id="BewRuleD6" text="存档定义有错误：每次保存都会失败"/>
+   <string id="BewRuleM6" text="此战役之前使用过的模组现在未加载"/>
+   <string id="BewRuleS14" text="两个战役行为共用同一个存档键"/>
 
  </strings>
 </base>

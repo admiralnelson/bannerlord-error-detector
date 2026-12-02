@@ -261,6 +261,10 @@
   <string id="BewRuleP7" text="包囲側のいない包囲（次のロードで終了）"/>
   <string id="BewRuleP9" text="守備隊が自分の拠点の外にいる"/>
   <string id="BewIntegrityInvolved" text="最近のキャンペーンイベントに含まれる：このエラーで壊れた可能性が高い"/>
+  <string id="BewRuleC3" text="ビヘイビア名が別のビヘイビア名を含んでいる"/>
+  <string id="BewRuleD6" text="セーブ定義にエラーがある：すべてのセーブが失敗する"/>
+  <string id="BewRuleM6" text="このキャンペーンで以前使われた Mod が今は読み込まれていない"/>
+  <string id="BewRuleS14" text="2 つのキャンペーンビヘイビアが同じセーブキーを共有している"/>
 
  </strings>
 </base>
