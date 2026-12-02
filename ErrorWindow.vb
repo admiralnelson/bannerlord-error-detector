@@ -224,7 +224,7 @@ Public Class ErrorWindow
     Private Shared Function BuildIntegrityBox(results As List(Of IntegrityCheckResult), busy As Boolean) As String
         Dim enc = Function(s As String) WebUtility.HtmlEncode(s)
         Dim body As New StringBuilder()
-        body.Append("<b>").Append(enc(New TextObject("{=BewIntegrityTitle}World integrity check").ToString())).Append("</b><br />")
+        body.Append(enc(New TextObject("{=BewIntegrityTitle}World integrity check").ToString())).Append("<br />")
         body.Append(enc(New TextObject("{=BewIntegrityDescription}When this error appeared, BEW checked the campaign world for known broken states. Saving keeps a broken state in the save, and the errors it causes come back after loading.").ToString())).Append("<br /><br />")
         Dim color As String, icon As String
         If busy Then
