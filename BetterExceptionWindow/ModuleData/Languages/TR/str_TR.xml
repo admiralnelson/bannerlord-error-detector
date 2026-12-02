@@ -315,6 +315,8 @@
    <string id="javascriptXXaskAgentFailed" text="Yapay zekâ ajanı için klasör kaydedilemedi."/>
    <string id="htmlXXaskAgentDev" text="Bir mod geliştiriyorum:"/>
    <string id="htmlXXaskAgentDevHint" text="İsteği modunun çalışma alanına yapıştır: ajan hatayı kaynak koduna kadar izleyebilir."/>
+   <string id="javascriptXXaskAgentWorking" text="Klasör hazırlanıyor... Kodun tersine derlenmesi birkaç saniye sürebilir."/>
+   <string id="javascriptXXaskAgentNoDnspy" text="İpucu: dnSpy&apos;ı yukarıdaki &lt;a href=&apos;#dnspy&apos; onclick=&apos;GoToDnspy()&apos;&gt;programı hata ayıklama modunda yeniden başlat&lt;/a&gt; seçeneğiyle veya &lt;a href=&apos;https://github.com/dnSpyEx/dnSpy/releases&apos;&gt;GitHub&lt;/a&gt; üzerinden kur ve klasörü yeniden hazırla: o zaman hatanın oluştuğu yerin C# kodu da içinde olur."/>
 
  </strings>
 </base>

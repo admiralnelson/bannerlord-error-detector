@@ -311,6 +311,8 @@
   <string id="javascriptXXaskAgentFailed" text="AI エージェント用のフォルダを保存できませんでした。"/>
   <string id="htmlXXaskAgentDev" text="Mod を開発しています："/>
   <string id="htmlXXaskAgentDevHint" text="依頼文は Mod のワークスペースで貼り付けてください。エージェントがエラーをソースコードまでたどれます。"/>
+  <string id="javascriptXXaskAgentWorking" text="フォルダを準備しています… コードの逆コンパイルには数秒かかることがあります。"/>
+  <string id="javascriptXXaskAgentNoDnspy" text="ヒント：上の&lt;a href=&apos;#dnspy&apos; onclick=&apos;GoToDnspy()&apos;&gt;プログラムをデバッグモードで再起動&lt;/a&gt;か &lt;a href=&apos;https://github.com/dnSpyEx/dnSpy/releases&apos;&gt;GitHub&lt;/a&gt; から dnSpy をインストールし、もう一度フォルダを準備してください。エラーが起きた箇所の C# コードも含まれるようになります。"/>
 
  </strings>
 </base>

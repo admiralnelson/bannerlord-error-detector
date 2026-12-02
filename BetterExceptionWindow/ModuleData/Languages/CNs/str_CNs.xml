@@ -317,6 +317,8 @@
    <string id="javascriptXXaskAgentFailed" text="无法为 AI 智能体保存文件夹。"/>
    <string id="htmlXXaskAgentDev" text="我正在开发一个模组："/>
    <string id="htmlXXaskAgentDevHint" text="在你的模组的工作区中粘贴这条请求：智能体可以把错误追踪到你的源代码。"/>
+   <string id="javascriptXXaskAgentWorking" text="正在准备文件夹……反编译代码可能需要几秒钟。"/>
+   <string id="javascriptXXaskAgentNoDnspy" text="提示：通过上面的&lt;a href=&apos;#dnspy&apos; onclick=&apos;GoToDnspy()&apos;&gt;以调试模式重启程序&lt;/a&gt;或从 &lt;a href=&apos;https://github.com/dnSpyEx/dnSpy/releases&apos;&gt;GitHub&lt;/a&gt; 安装 dnSpy，然后重新准备文件夹：届时文件夹中还会包含出错位置的 C# 代码。"/>
 
  </strings>
 </base>
