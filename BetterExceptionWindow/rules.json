@@ -1,0 +1,8 @@
+[
+  {
+    "id": "P9",
+    "severity": "red",
+    "title": "Garrison party outside its settlement",
+    "doc": "campaign-state-corruption.md#52-parties-stuck-or-bugged"
+  }
+]
