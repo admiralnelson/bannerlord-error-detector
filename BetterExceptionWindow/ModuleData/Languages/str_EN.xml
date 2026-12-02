@@ -271,6 +271,10 @@
    <string id="BewRuleP4" text="Inactive (zombie) party still in a settlement or army"/>
    <string id="BewRuleP7" text="Siege without besiegers (ended on the next load)"/>
    <string id="BewRuleP9" text="Garrison party outside its settlement"/>
+   <string id="BewRuleC3" text="Behavior name contains another behavior&apos;s name"/>
+   <string id="BewRuleD6" text="Save definitions have errors: every save will fail"/>
+   <string id="BewRuleM6" text="Module used earlier in this campaign is not loaded"/>
+   <string id="BewRuleS14" text="Two campaign behaviors share one save key"/>
 
  </strings>
 </base>
