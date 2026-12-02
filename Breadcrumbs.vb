@@ -274,10 +274,16 @@ Public Module Breadcrumbs
     Private Function FormatArg(arg As Object) As String
         Try
             If arg Is Nothing Then Return "null"
+            ' Checked before MBObjectBase: a MapEvent is one, but its StringId is empty.
+            Dim mapEvent = TryCast(arg, MapEvents.MapEvent)
+            If mapEvent IsNot Nothing Then
+                Return "battle " & mapEvent.EventType.ToString() & " " & PartyId(mapEvent.AttackerSide?.LeaderParty) & " vs " &
+                    PartyId(mapEvent.DefenderSide?.LeaderParty) & If(mapEvent.MapEventSettlement Is Nothing, "", " at " & mapEvent.MapEventSettlement.StringId)
+            End If
             Dim obj = TryCast(arg, MBObjectBase)
-            If obj IsNot Nothing Then Return obj.StringId
+            If obj IsNot Nothing AndAlso Not String.IsNullOrEmpty(obj.StringId) Then Return obj.StringId
             Dim party = TryCast(arg, PartyBase)
-            If party IsNot Nothing Then Return If(party.MobileParty?.StringId, party.Settlement?.StringId, "party")
+            If party IsNot Nothing Then Return PartyId(party)
             Dim agent = TryCast(arg, Agent)
             If agent IsNot Nothing Then Return If(agent.IsMainAgent, "player", "agent " & If(agent.Character?.StringId, agent.Index.ToString()))
             Dim formation = TryCast(arg, Formation)
@@ -292,6 +298,15 @@ Public Module Breadcrumbs
         Catch
             Return "?"
         End Try
+    End Function
+
+    ''' <summary>
+    ''' The mobile party's or settlement's id. Nested If on purpose: VB's three-argument If(a, b, c) is the ternary
+    ''' operator, not a chain of null fallbacks, so If(id1, id2, "party") casts id1 to Boolean and throws.
+    ''' </summary>
+    Private Function PartyId(party As PartyBase) As String
+        If party Is Nothing Then Return "null"
+        Return If(party.MobileParty?.StringId, If(party.Settlement?.StringId, "party"))
     End Function
 
     Private Function Shorten(text As String) As String
