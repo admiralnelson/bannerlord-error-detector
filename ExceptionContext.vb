@@ -83,6 +83,8 @@ Public Class ExceptionContext
     Public Property PossibleCulprit As String = ""
     ''' <summary>World integrity check run when the error was caught; Nothing when it could not run (no campaign, worker thread).</summary>
     Public Property IntegrityResults As List(Of IntegrityCheckResult) = Nothing
+    ''' <summary>Emergency save verdict, set by the error window after the integrity check.</summary>
+    Public Property SaveAdvice As SaveAdvice = Nothing
 
     Private Shared mainThreadId As Integer = -1
 

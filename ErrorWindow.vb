@@ -73,6 +73,8 @@ Public Class ErrorWindow
         html = html.Replace("{contextPanel}", BuildContextPanel(Context))
         integrityBusyBox = BuildIntegrityBox(Nothing, busy:=True)
         html = html.Replace("{integrityBox}", integrityBusyBox)
+        saveAdviceBusy = BuildSaveAdvice(Nothing)
+        html = html.Replace("{saveAdvice}", saveAdviceBusy)
         html = html.Replace("{errorString}", exceptionData.Message)
         html = html.Replace("{faultingSource}", exceptionData.Source)
         html = html.Replace("{fullStackString}", exceptionData.StackTrace)
@@ -183,6 +185,8 @@ Public Class ErrorWindow
     Private Const FlashlightGif As String = "https://raw.githubusercontent.com/admiralnelson/bannerlord-error-detector/master/imgs/d5mbp7w-8cfa1771-1632-4206-b381-4ab3fd61e9eb.gif"
     ''' <summary>Markup of the busy box as it is in <see cref="html"/>; replaced by the result so a saved report keeps it.</summary>
     Private integrityBusyBox As String = ""
+    ''' <summary>Markup of the waiting save advice in <see cref="html"/>; replaced once the verdict is known.</summary>
+    Private saveAdviceBusy As String = ""
     Private integrityDone As Boolean = False
     ''' <summary>Runs on the window's thread, which is the game thread when the error was caught there.</summary>
     Private WithEvents integrityTimer As New Windows.Forms.Timer With {.Interval = 100}
@@ -209,10 +213,23 @@ Public Class ErrorWindow
         html = html.Replace(integrityBusyBox, box)
         html = html.Replace(IntegrityWarningSlot, "<span id='integrity-warning'>" & warning & "</span>")
         Try
+            If Context IsNot Nothing Then Context.SaveAdvice = SaveAdvisor.Evaluate(Context, exceptionData, OccurrenceCount)
+        Catch ex As Exception
+            ExceptionContext.WriteLog("BetterExceptionWindow: save advisor failed: " & ex.Message)
+        End Try
+        Dim advice = If(Context IsNot Nothing AndAlso Context.HasCampaign, BuildSaveAdvice(Context.SaveAdvice), "<div id='save-advice'></div>")
+        html = html.Replace(saveAdviceBusy, advice)
+        Try
             Dim element = widget.Document?.GetElementById("integrity-check")
             If element IsNot Nothing Then element.OuterHtml = box
             Dim slot = widget.Document?.GetElementById("integrity-warning")
             If slot IsNot Nothing Then slot.InnerHtml = warning
+            Dim adviceElement = widget.Document?.GetElementById("save-advice")
+            If adviceElement IsNot Nothing Then adviceElement.OuterHtml = advice
+            If Context?.SaveAdvice?.Verdict = SaveVerdict.DoNotSave Then
+                Dim button = widget.Document?.GetElementById("savegameButton")
+                If button IsNot Nothing Then button.InnerText = New TextObject("{=BewForensicSaveButton}Save a forensic copy").ToString()
+            End If
         Catch
         End Try
     End Sub
@@ -269,6 +286,33 @@ Public Class ErrorWindow
         End If
         Return "<div class='border-blue' id='integrity-check'" & If(color = "", "", " style='background-color:" & color & "'") & ">" &
             "<img src='" & icon & "' width='48' /><div class='troubleshoot-desc'>" & body.ToString() & "</div></div>"
+    End Function
+
+    ''' <summary>
+    ''' The verdict of the emergency save advisor, under the emergency save description: a coloured bar with the
+    ''' verdict, the suggestion and one line per reason. Nothing yet = waiting for the integrity check.
+    ''' </summary>
+    Private Shared Function BuildSaveAdvice(advice As SaveAdvice) As String
+        Dim enc = Function(s As String) WebUtility.HtmlEncode(s)
+        If advice Is Nothing Then
+            Return "<div id='save-advice' style='margin-top:6px'><i>" &
+                enc(New TextObject("{=BewAdviceWaiting}Save advice: waiting for the world integrity check...").ToString()) & "</i></div>"
+        End If
+        Dim color = SaveAdvisor.VerdictColor(advice.Verdict)
+        Dim body As New StringBuilder()
+        body.Append("<div id='save-advice' style='margin-top:6px; padding-left:8px; border-left:6px solid ").Append(color).Append("'>")
+        body.Append("<b>").Append(enc(New TextObject("{=BewAdviceTitle}Save advice:").ToString())).Append(" <span style='color:").Append(color).Append("'>").
+            Append(enc(SaveAdvisor.VerdictText(advice.Verdict))).Append("</span></b><br />")
+        body.Append(enc(SaveAdvisor.SuggestionText(advice.Verdict)))
+        If advice.Reasons.Count > 0 Then
+            body.Append("<ul style='margin:0; padding-left:2em'>")
+            For Each reason In advice.Reasons
+                body.Append("<li>").Append(enc(reason)).Append("</li>")
+            Next
+            body.Append("</ul>")
+        End If
+        body.Append("</div>")
+        Return body.ToString()
     End Function
 
     Private Shared Function ImpactText(impact As ImpactKind) As String
@@ -845,7 +889,12 @@ Public Class ErrorWindow
         Return Campaign.Current IsNot Nothing
     End Function
     Public Function GetEmergencySaveName() As String
-        Return EmergencySave.GetDefaultName()
+        RunIntegrityCheck() ' the name and the forensic label depend on the verdict
+        Return EmergencySave.GetDefaultName(forensic:=IsForensicSave())
+    End Function
+    ''' <summary>The advisor said "Do not save": the save is labelled as a forensic copy, not a save to play on.</summary>
+    Public Shared Function IsForensicSave() As Boolean
+        Return If(Context?.SaveAdvice?.Verdict, SaveVerdict.Safe) = SaveVerdict.DoNotSave
     End Function
     Public Function ForceSave(filename As String)
         Return EmergencySave.Save(filename)

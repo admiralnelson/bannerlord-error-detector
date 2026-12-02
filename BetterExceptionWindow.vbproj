@@ -280,6 +280,7 @@
     <Compile Include="Integrity\EnvironmentChecks.vb" />
     <Compile Include="Integrity\IntegrityCheck.vb" />
     <Compile Include="Integrity\PartyChecks.vb" />
+    <Compile Include="Integrity\SaveAdvisor.vb" />
     <Compile Include="Integrity\WorldChecks.vb" />
     <Compile Include="LogCapture.vb" />
     <Compile Include="Main.vb" />

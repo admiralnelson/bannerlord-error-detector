@@ -275,6 +275,31 @@
    <string id="BewRuleD6" text="Save definitions have errors: every save will fail"/>
    <string id="BewRuleM6" text="Module used earlier in this campaign is not loaded"/>
    <string id="BewRuleS14" text="Two campaign behaviors share one save key"/>
+   <string id="BewAdviceDuringSave" text="The error happened while saving: saving again will most likely fail the same way."/>
+   <string id="BewAdviceDuringLoad" text="The error happened while loading: the campaign is only partly set up."/>
+   <string id="BewAdviceWorldChange" text="A campaign action or event was cut off, so part of the world may be half-changed."/>
+   <string id="BewAdviceMission" text="The error happened in a battle or mission."/>
+   <string id="BewAdviceUnknown" text="BEW could not tell what the error interrupted."/>
+   <string id="BewAdviceStillSaving" text="The game was in the middle of saving."/>
+   <string id="BewAdviceEncounter" text="You are in an encounter: its half-finished state is saved too."/>
+   <string id="BewAdviceRepeated" text="This error has happened {COUNT} times; each repeat may have applied part of the game logic again."/>
+   <string id="BewAdviceTainted" text="Earlier errors in this session were continued past."/>
+   <string id="BewAdviceNoCheck" text="The world integrity check did not run."/>
+   <string id="BewAdviceDefinitions" text="The save definitions have errors: the game refuses every save."/>
+   <string id="BewAdviceRedFindings" text="The world integrity check found {COUNT} broken states that make the game throw; saving keeps them."/>
+   <string id="BewAdviceOrangeFindings" text="The world integrity check found {COUNT} broken links that saving keeps."/>
+   <string id="BewAdviceMemory" text="The game engine read or wrote invalid memory; data in memory may already be damaged."/>
+   <string id="BewVerdictSafe" text="Safe"/>
+   <string id="BewVerdictCareful" text="Careful"/>
+   <string id="BewVerdictRisky" text="Risky"/>
+   <string id="BewVerdictDoNotSave" text="Do not save"/>
+   <string id="BewSuggestSafe" text="The world looks fine. Still save to a new slot and keep your last normal save."/>
+   <string id="BewSuggestCareful" text="Save to a new slot, keep your old saves, and load the new save once to check that it works."/>
+   <string id="BewSuggestRisky" text="The world is probably damaged. Save only to a new slot, and prefer going back to your last normal save."/>
+   <string id="BewSuggestDoNotSave" text="Saving now will most likely fail or write a broken save. You can still save a forensic copy for a bug report; do not keep playing from it."/>
+   <string id="BewForensicSaveButton" text="Save a forensic copy"/>
+   <string id="BewAdviceWaiting" text="Save advice: waiting for the world integrity check..."/>
+   <string id="BewAdviceTitle" text="Save advice:"/>
 
  </strings>
 </base>
