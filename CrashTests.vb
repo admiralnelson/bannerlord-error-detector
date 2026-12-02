@@ -296,6 +296,93 @@ Public Module CrashTests
         Return lord.StringId & " (" & lord.Name?.ToString() & ") is now a prisoner nobody holds (H6). Run bew.integrity_check; bew.corrupt_prisoner off undoes it."
     End Function
 
+    ''' <summary>The army bew.corrupt_army changed, how, and the party taken off its list ("link").</summary>
+    Private corruptedArmy As Army = Nothing
+    Private corruptedArmyMode As String = ""
+    Private corruptedArmyParty As MobileParty = Nothing
+
+    ''' <summary>
+    ''' bew.corrupt_army dispersing|link|off - breaks an AI army the way a cut-off Army.DisperseInternal or Army setter
+    ''' does. dispersing: sets the saved _armyIsDispersing flag (integrity case P2; every later disperse returns at
+    ''' once). link: takes one member party off Army._parties while the party still points at the army (P3). off puts
+    ''' it back. The player's army is never used.
+    ''' </summary>
+    <CommandLineFunctionality.CommandLineArgumentFunction("corrupt_army", "bew")>
+    Public Function CorruptArmyCommand(args As List(Of String)) As String
+        If Campaign.Current Is Nothing Then Return "Start or load a campaign first."
+        Dim arg = If(args IsNot Nothing AndAlso args.Count > 0, args(0).Trim().ToLowerInvariant(), "")
+        Dim flag = AccessTools.Field(GetType(Army), "_armyIsDispersing")
+        Dim partiesField = AccessTools.Field(GetType(Army), "_parties")
+        If flag Is Nothing OrElse partiesField Is Nothing Then Return "This game version has no Army._armyIsDispersing or Army._parties field."
+        If arg = "off" Then
+            If corruptedArmy Is Nothing Then Return "No army was changed."
+            If corruptedArmyMode = "dispersing" Then
+                flag.SetValue(corruptedArmy, False)
+            ElseIf corruptedArmyParty IsNot Nothing Then
+                Dim list = TryCast(partiesField.GetValue(corruptedArmy), MBList(Of MobileParty))
+                If list IsNot Nothing AndAlso Not list.Contains(corruptedArmyParty) Then list.Add(corruptedArmyParty)
+            End If
+            Dim restored = "The army of " & corruptedArmy.LeaderParty?.StringId & " is whole again."
+            corruptedArmy = Nothing
+            corruptedArmyParty = Nothing
+            corruptedArmyMode = ""
+            Return restored
+        End If
+        If arg <> "dispersing" AndAlso arg <> "link" Then Return "Usage: bew.corrupt_army dispersing|link|off"
+        If corruptedArmy IsNot Nothing Then Return "An army is already changed; use bew.corrupt_army off first."
+        Dim armies = Kingdom.All.Where(Function(k) k IsNot Nothing).SelectMany(Function(k) k.Armies).
+            Where(Function(a) a IsNot Nothing AndAlso a.LeaderParty IsNot Nothing AndAlso a IsNot MobileParty.MainParty.Army AndAlso Not a.IsDispersing)
+        Dim target = If(arg = "link", armies.FirstOrDefault(Function(a) a.Parties.Count >= 2), armies.FirstOrDefault())
+        If target Is Nothing Then Return "No AI army" & If(arg = "link", " with two or more parties", "") & " exists right now; let time run until a lord gathers one."
+        corruptedArmy = target
+        corruptedArmyMode = arg
+        If arg = "dispersing" Then
+            flag.SetValue(target, True)
+            Return "The army of " & target.LeaderParty.StringId & " now has its dispersing flag stuck (P2). bew.corrupt_army off undoes it."
+        End If
+        Dim member = target.Parties.First(Function(p) p IsNot target.LeaderParty)
+        Dim members = TryCast(partiesField.GetValue(target), MBList(Of MobileParty))
+        If members Is Nothing Then
+            corruptedArmy = Nothing
+            Return "Army._parties has an unexpected type in this game version."
+        End If
+        members.Remove(member)
+        corruptedArmyParty = member
+        Return member.StringId & " still follows the army of " & target.LeaderParty.StringId & ", which no longer lists it (P3). bew.corrupt_army off undoes it."
+    End Function
+
+    ''' <summary>The hero bew.corrupt_governor pointed at another governor's town.</summary>
+    Private corruptedGovernor As Hero = Nothing
+
+    ''' <summary>
+    ''' bew.corrupt_governor [off] - points a lord's GovernorOf at a town whose governor is someone else, like a
+    ''' ChangeGovernorAction cut off before the old link was cleared (integrity case A6). off clears it again.
+    ''' </summary>
+    <CommandLineFunctionality.CommandLineArgumentFunction("corrupt_governor", "bew")>
+    Public Function CorruptGovernorCommand(args As List(Of String)) As String
+        If Campaign.Current Is Nothing Then Return "Start or load a campaign first."
+        Dim arg = If(args IsNot Nothing AndAlso args.Count > 0, args(0).Trim(), "")
+        If arg.Equals("off", StringComparison.OrdinalIgnoreCase) Then
+            If corruptedGovernor Is Nothing Then Return "No governor link was changed."
+            corruptedGovernor.GovernorOf = Nothing
+            Dim restored = corruptedGovernor.StringId & " is no longer linked to a town."
+            corruptedGovernor = Nothing
+            Return restored
+        End If
+        If corruptedGovernor IsNot Nothing Then Return corruptedGovernor.StringId & " is already linked; use bew.corrupt_governor off first."
+        Dim fief = Town.AllFiefs.FirstOrDefault(Function(t) t.Governor IsNot Nothing AndAlso t.OwnerClan IsNot Clan.PlayerClan)
+        If fief Is Nothing Then fief = Town.AllFiefs.FirstOrDefault(Function(t) t.OwnerClan IsNot Clan.PlayerClan)
+        If fief Is Nothing Then Return "No town found."
+        Dim lord = Hero.AllAliveHeroes.FirstOrDefault(
+            Function(h) h.IsLord AndAlso Not h.IsChild AndAlso h.GovernorOf Is Nothing AndAlso h IsNot fief.Governor AndAlso
+                h.Clan IsNot Clan.PlayerClan AndAlso h IsNot Hero.MainHero)
+        If lord Is Nothing Then Return "No lord found."
+        lord.GovernorOf = fief
+        corruptedGovernor = lord
+        Return lord.StringId & " now thinks they govern " & fief.Settlement.StringId & ", whose governor is " &
+            If(fief.Governor?.StringId, "nobody") & " (A6). bew.corrupt_governor off undoes it."
+    End Function
+
     ''' <summary>Called from the BEW submodule's OnApplicationTick, inside the game's tick.</summary>
     Public Sub TickCrashTests()
         If listenerFired <> 0 AndAlso Threading.Interlocked.Exchange(listenerFired, 0) <> 0 Then
