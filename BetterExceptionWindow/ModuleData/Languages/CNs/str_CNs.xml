@@ -253,6 +253,20 @@
    <string id="BewIntegrityCheckFailed" text="检查 {NAME} 未完成：{REASON}"/>
    <string id="BewIntegrityWarning" text="BEW 在战役世界中发现了 {COUNT} 个损坏状态。保存之前，请查看故障排除部分中的&lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;世界完整性检查&lt;/a&gt;。"/>
    <string id="BewIntegrityBusy" text="正在检查战役世界……"/>
+   <string id="BewRuleA1" text="已死亡的英雄仍与活人关联"/>
+   <string id="BewRuleA2" text="已死亡的英雄仍在部队中"/>
+   <string id="BewRuleA4" text="既无部队、也不在定居点、又不是俘虏的领主"/>
+   <string id="BewRuleA6" text="总督关联指向另一位总督的城镇"/>
+   <string id="BewRuleA10" text="已灭亡的王国仍有家族"/>
+   <string id="BewRuleA11" text="已灭亡的家族仍拥有封地"/>
+   <string id="BewRuleH6" text="俘虏状态与俘获方不一致"/>
+   <string id="BewRuleP1" text="部队卡在已结束的战斗中"/>
+   <string id="BewRuleP2" text="军团卡在解散中"/>
+   <string id="BewRuleP3" text="军团关联损坏"/>
+   <string id="BewRuleP4" text="未激活的（僵尸）部队仍在定居点或军团中"/>
+   <string id="BewRuleP7" text="没有围城方的围城（下次读档时结束）"/>
+   <string id="BewRuleP9" text="驻军部队不在其定居点内"/>
+   <string id="BewIntegrityInvolved" text="在最近的战役事件中：很可能是这个错误造成的损坏"/>
 
  </strings>
 </base>

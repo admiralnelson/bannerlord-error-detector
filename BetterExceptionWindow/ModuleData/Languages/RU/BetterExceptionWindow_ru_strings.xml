@@ -261,6 +261,20 @@
 <string id="BewIntegrityCheckFailed" text="Проверка {NAME} не завершилась: {REASON}"/>
 <string id="BewIntegrityWarning" text="BEW нашел в мире кампании поврежденные состояния: {COUNT}. Перед сохранением посмотрите &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;проверку целостности мира&lt;/a&gt; в разделе устранения неполадок."/>
 <string id="BewIntegrityBusy" text="Проверка мира кампании..."/>
+<string id="BewRuleA1" text="Мертвый герой все еще связан с живыми"/>
+<string id="BewRuleA2" text="Мертвый герой все еще в отряде"/>
+<string id="BewRuleA4" text="Лорд без отряда, без поселения и не в плену"/>
+<string id="BewRuleA6" text="Связь губернатора указывает на город другого губернатора"/>
+<string id="BewRuleA10" text="Уничтоженное королевство все еще имеет кланы"/>
+<string id="BewRuleA11" text="Уничтоженный клан все еще владеет фьефами"/>
+<string id="BewRuleH6" text="Состояние пленника не совпадает с тем, кто его держит"/>
+<string id="BewRuleP1" text="Отряд застрял в завершенной битве"/>
+<string id="BewRuleP2" text="Армия застряла в роспуске"/>
+<string id="BewRuleP3" text="Нарушена связь с армией"/>
+<string id="BewRuleP4" text="Неактивный (зомби) отряд все еще в поселении или армии"/>
+<string id="BewRuleP7" text="Осада без осаждающих (завершится при следующей загрузке)"/>
+<string id="BewRuleP9" text="Гарнизон находится вне своего поселения"/>
+<string id="BewIntegrityInvolved" text="в последних событиях кампании: вероятно, поврежден этой ошибкой"/>
 
  </strings>
 </base>

@@ -251,6 +251,20 @@
    <string id="BewIntegrityCheckFailed" text="{NAME} denetimi tamamlanmadı: {REASON}"/>
    <string id="BewIntegrityWarning" text="BEW sefer dünyasında {COUNT} bozuk durum buldu. Kaydetmeden önce sorun giderme bölümündeki &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;dünya bütünlüğü denetimine&lt;/a&gt; bakın."/>
    <string id="BewIntegrityBusy" text="Sefer dünyası denetleniyor..."/>
+   <string id="BewRuleA1" text="Ölü kahraman hâlâ yaşayanlara bağlı"/>
+   <string id="BewRuleA2" text="Ölü kahraman hâlâ bir birlikte"/>
+   <string id="BewRuleA4" text="Birliği ve yerleşimi olmayan, esir de olmayan lord"/>
+   <string id="BewRuleA6" text="Vali bağlantısı başka bir valinin kasabasını gösteriyor"/>
+   <string id="BewRuleA10" text="Yok edilmiş krallığın hâlâ klanları var"/>
+   <string id="BewRuleA11" text="Yok edilmiş klan hâlâ tımarlara sahip"/>
+   <string id="BewRuleH6" text="Esir durumu ile esir tutan uyuşmuyor"/>
+   <string id="BewRuleP1" text="Birlik bitmiş bir savaşta takılı kaldı"/>
+   <string id="BewRuleP2" text="Ordu dağılırken takılı kaldı"/>
+   <string id="BewRuleP3" text="Bozuk ordu bağlantısı"/>
+   <string id="BewRuleP4" text="Etkin olmayan (zombi) birlik hâlâ bir yerleşimde veya orduda"/>
+   <string id="BewRuleP7" text="Kuşatanı olmayan kuşatma (bir sonraki yüklemede biter)"/>
+   <string id="BewRuleP9" text="Garnizon birliği kendi yerleşiminin dışında"/>
+   <string id="BewIntegrityInvolved" text="son sefer olaylarında: büyük olasılıkla bu hata tarafından bozuldu"/>
 
  </strings>
 </base>

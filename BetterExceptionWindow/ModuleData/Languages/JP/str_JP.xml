@@ -247,6 +247,20 @@
   <string id="BewIntegrityCheckFailed" text="チェック {NAME} は完了しませんでした：{REASON}"/>
   <string id="BewIntegrityWarning" text="BEW はキャンペーンのワールドで {COUNT} 件の破損状態を見つけました。保存する前に、トラブルシューティングの&lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;ワールド整合性チェック&lt;/a&gt;を確認してください。"/>
   <string id="BewIntegrityBusy" text="キャンペーンのワールドを確認しています…"/>
+  <string id="BewRuleA1" text="死亡した英雄がまだ生存者と結び付いている"/>
+  <string id="BewRuleA2" text="死亡した英雄がまだ部隊にいる"/>
+  <string id="BewRuleA4" text="部隊にも拠点にもおらず、捕虜でもない領主"/>
+  <string id="BewRuleA6" text="総督の結び付きが別の総督の町を指している"/>
+  <string id="BewRuleA10" text="滅亡した王国にまだクランがある"/>
+  <string id="BewRuleA11" text="滅亡したクランがまだ領地を所有している"/>
+  <string id="BewRuleH6" text="捕虜の状態と捕らえている側が一致しない"/>
+  <string id="BewRuleP1" text="終わった戦闘に部隊が取り残されている"/>
+  <string id="BewRuleP2" text="軍が解散中のまま止まっている"/>
+  <string id="BewRuleP3" text="軍の結び付きが壊れている"/>
+  <string id="BewRuleP4" text="非アクティブ（ゾンビ）部隊がまだ拠点か軍にいる"/>
+  <string id="BewRuleP7" text="包囲側のいない包囲（次のロードで終了）"/>
+  <string id="BewRuleP9" text="守備隊が自分の拠点の外にいる"/>
+  <string id="BewIntegrityInvolved" text="最近のキャンペーンイベントに含まれる：このエラーで壊れた可能性が高い"/>
 
  </strings>
 </base>
