@@ -1,0 +1,9 @@
+{
+  "_comment": "rgl_log messages that the engine writes often and that never explain an error. The AI report folds each run of them into one line with the count and the note. Only add messages proven harmless; 'contains' is case-sensitive and matched against the message without its timestamp.",
+  "noise": [
+    {
+      "contains": "Trying to make partial read on compressed asset data",
+      "note": "performance notice while assets load, harmless"
+    }
+  ]
+}

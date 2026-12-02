@@ -121,7 +121,7 @@ Public Module AiReport
 
         If log.Tail.Count > 0 AndAlso maxLogLines > 0 Then
             Dim lines = log.Tail.Skip(Math.Max(0, log.Tail.Count - maxLogLines)).ToList()
-            md.Append(vbLf).Append("## Game log (last ").Append(lines.Count).Append(" lines of rgl_log)").Append(vbLf).Append("```").Append(vbLf)
+            md.Append(vbLf).Append("## Game log (last ").Append(lines.Count).Append(" messages of rgl_log, repeats folded)").Append(vbLf).Append("```").Append(vbLf)
             For Each line In lines
                 md.Append(line).Append(vbLf)
             Next
@@ -130,7 +130,7 @@ Public Module AiReport
         Return md.ToString()
     End Function
 
-    ''' <summary>Lines of the bundle's copy of the end of rgl_log; the clipboard report uses fewer.</summary>
+    ''' <summary>Messages of the bundle's copy of the end of rgl_log; the clipboard report uses fewer.</summary>
     Private Const BundleLogLines As Integer = 200
 
     ''' <summary>What the report uses of rgl_log: the game build and launch arguments from its start, and its last lines.</summary>
@@ -142,9 +142,9 @@ Public Module AiReport
     ''' <summary>
     ''' Reads this process' rgl_log. From the start only "Build Version" and "Command Args" (the load order): the date,
     ''' computer and user lines are left out, and the module list is in the report already. The end is read from the
-    ''' last bytes of the file, which can be over a megabyte.
+    ''' last bytes of the file, which can be over a megabyte, and split into messages (see <see cref="SplitMessages"/>).
     ''' </summary>
-    Private Function ReadGameLog(tailLines As Integer) As GameLog
+    Private Function ReadGameLog(tailMessages As Integer) As GameLog
         Dim log As New GameLog()
         Try
             Dim file = CurrentRglLogPath()
@@ -162,10 +162,9 @@ Public Module AiReport
                 Const TailBytes As Long = 256 * 1024
                 stream.Seek(Math.Max(0, stream.Length - TailBytes), SeekOrigin.Begin)
                 Using reader As New StreamReader(stream, Encoding.UTF8)
-                    Dim lines = reader.ReadToEnd().Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries).ToList()
-                    If stream.Length > TailBytes AndAlso lines.Count > 0 Then lines.RemoveAt(0) ' cut in the middle
-                    lines = FoldRepeats(lines)
-                    log.Tail.AddRange(lines.Skip(Math.Max(0, lines.Count - tailLines)))
+                    Dim messages = SplitMessages(reader.ReadToEnd(), cutInMiddle:=stream.Length > TailBytes)
+                    messages = FoldRepeats(FoldDuplicates(FoldNoise(messages)))
+                    log.Tail.AddRange(messages.Skip(Math.Max(0, messages.Count - tailMessages)))
                 End Using
             End Using
         Catch
@@ -173,18 +172,145 @@ Public Module AiReport
         Return log
     End Function
 
+    ''' <summary>Where a log message starts: "[hh:mm:ss.fff] ", wherever it is on a line.</summary>
+    Private ReadOnly MessageStart As New Regex("(?=\[\d{2}:\d{2}:\d{2}\.\d{3}\] )", RegexOptions.Compiled)
+    Private ReadOnly TimestampAtStart As New Regex("^\[\d{2}:\d{2}:\d{2}\.\d{3}\]", RegexOptions.Compiled)
+
+    ''' <summary>
+    ''' Splits the end of rgl_log into messages. The engine starts each message with "[hh:mm:ss.fff] " but its newlines
+    ''' are unreliable: native messages often have none (so dozens end up on one line), managed ones get " \n" added
+    ''' even when they already end with a newline (a line with only a space), and some messages have newlines inside
+    ''' (XML errors, stack traces). A message is everything from one timestamp to the next, without its blank lines and
+    ''' with its line ends trimmed; its lines without a timestamp stay with it. <paramref name="cutInMiddle"/>: the text
+    ''' starts inside a message, which is dropped.
+    ''' </summary>
+    Private Function SplitMessages(text As String, cutInMiddle As Boolean) As List(Of String)
+        Dim result As New List(Of String)
+        Dim pieces = MessageStart.Split(text)
+        For i = 0 To pieces.Length - 1
+            If i = 0 AndAlso cutInMiddle AndAlso Not TimestampAtStart.IsMatch(pieces(0)) Then Continue For
+            Dim lines = pieces(i).Replace(vbCr, "").Split(ChrW(10)).Select(Function(l) l.TrimEnd()).Where(Function(l) l.Trim() <> "").ToList()
+            ' "[18:06:45.011]" alone, its text on the next line
+            If lines.Count > 1 AndAlso lines(0) = TimestampOf(lines(0)) Then
+                lines(1) = lines(0) & " " & lines(1).TrimStart()
+                lines.RemoveAt(0)
+            End If
+            Dim message = String.Join(vbLf, lines)
+            If message = "" OrElse message = TimestampOf(message) Then Continue For ' empty message
+            result.Add(message)
+        Next
+        Return result
+    End Function
+
+    ''' <summary>"[13:52:18.401]" of a message, "" when it has none.</summary>
+    Private Function TimestampOf(message As String) As String
+        Dim m = TimestampAtStart.Match(message)
+        Return If(m.Success, m.Value, "")
+    End Function
+
+    Private Function FirstLine(text As String) As String
+        Dim newline = text.IndexOf(ChrW(10))
+        Return If(newline < 0, text, text.Substring(0, newline))
+    End Function
+
+    ''' <summary>A message the engine writes often and that never explains an error, from log_noise.json.</summary>
+    Private NotInheritable Class NoiseRule
+        ''' <summary>Text the message contains (case-sensitive).</summary>
+        Public Property Contains As String = ""
+        ''' <summary>Why it is harmless, shown in the report.</summary>
+        Public Property Note As String = ""
+    End Class
+
+    Private NotInheritable Class NoiseFile
+        Public Property Noise As New List(Of NoiseRule)
+    End Class
+
+    Private noiseRules As List(Of NoiseRule) = Nothing
+
+    ''' <summary>BetterExceptionWindow\log_noise.json, read once; no rules when it is missing or broken.</summary>
+    Private Function LogNoiseRules() As List(Of NoiseRule)
+        If noiseRules Is Nothing Then
+            Dim rules As New List(Of NoiseRule)
+            Try
+                Dim file = Path.Combine(BewBasePath(), "log_noise.json")
+                If IO.File.Exists(file) Then
+                    Dim parsed = JsonConvert.DeserializeObject(Of NoiseFile)(IO.File.ReadAllText(file))
+                    If parsed IsNot Nothing AndAlso parsed.Noise IsNot Nothing Then
+                        rules.AddRange(parsed.Noise.Where(Function(r) r IsNot Nothing AndAlso Not String.IsNullOrWhiteSpace(r.Contains)))
+                    End If
+                End If
+            Catch
+            End Try
+            noiseRules = rules
+        End If
+        Return noiseRules
+    End Function
+
+    ''' <summary>
+    ''' Folds each run of known engine noise (log_noise.json) into one message that keeps the text, the count and the
+    ''' time span: dropping it silently would hide that the log was shortened.
+    ''' </summary>
+    Private Function FoldNoise(messages As List(Of String)) As List(Of String)
+        Dim rules = LogNoiseRules()
+        If rules.Count = 0 Then Return messages
+        Dim ruleOf = Function(message As String) rules.FirstOrDefault(Function(r) StripTimestamp(message).IndexOf(r.Contains, StringComparison.Ordinal) >= 0)
+        Dim result As New List(Of String)
+        Dim i = 0
+        While i < messages.Count
+            Dim rule = ruleOf(messages(i))
+            If rule Is Nothing Then
+                result.Add(messages(i))
+                i += 1
+                Continue While
+            End If
+            Dim j = i + 1
+            While j < messages.Count AndAlso ruleOf(messages(j)) Is rule
+                j += 1
+            End While
+            Dim count = j - i
+            Dim summary = TimestampOf(messages(i)) & " " & FirstLine(StripTimestamp(messages(i))) &
+                " (x" & count & If(count > 1, " until " & TimestampOf(messages(j - 1)), "") &
+                "; known engine noise" & If(rule.Note <> "", ": " & rule.Note, "") & ")"
+            result.Add(summary.TrimStart())
+            i = j
+        End While
+        Return result
+    End Function
+
+    ''' <summary>Folds runs of identical messages (timestamps aside) into the first one, with the count and the last time.</summary>
+    Private Function FoldDuplicates(messages As List(Of String)) As List(Of String)
+        Dim result As New List(Of String)
+        Dim i = 0
+        While i < messages.Count
+            Dim text = StripTimestamp(messages(i))
+            Dim j = i + 1
+            While j < messages.Count AndAlso StripTimestamp(messages(j)) = text
+                j += 1
+            End While
+            result.Add(If(j - i = 1, messages(i), messages(i) & " (x" & (j - i) & " until " & TimestampOf(messages(j - 1)) & ")"))
+            i = j
+        End While
+        Return result
+    End Function
+
     ''' <summary>
     ''' Folds runs of 3 or more similar "text: value" lines (same text, numbers ignored) into one, e.g. "[first time]
     ''' Null object reference found with ID: a, b, c, ... (63 similar lines until [last time])". Loading floods the log
-    ''' with such lines and they would push the useful end out. Stack frames are never folded.
+    ''' with such lines and they would push the useful end out. Runs of lines that differ only in their numbers
+    ''' ("Release Sound Event 470", "... 471") fold into the first and the last. Stack frames and messages of several
+    ''' lines are never folded.
     ''' </summary>
     Private Function FoldRepeats(lines As List(Of String)) As List(Of String)
         Dim result As New List(Of String)
+        ' "C|text: " for "text: value" lines, "N|text with # for numbers" for the others that have numbers
         Dim keyOf = Function(line As String) As String
-                        Dim text = Regex.Replace(StripTimestamp(line), "\d+", "#")
+                        If line.Contains(vbLf) Then Return Nothing
+                        Dim raw = StripTimestamp(line)
+                        If raw.StartsWith(" ") OrElse raw.StartsWith("BetterExceptionWindow") Then Return Nothing ' stack frames and BEW's own lines are never folded
+                        Dim text = Regex.Replace(raw, "\d+", "#")
                         Dim colon = text.LastIndexOf(": ")
-                        If colon < 10 OrElse text.StartsWith(" ") OrElse text.StartsWith("BetterExceptionWindow") Then Return Nothing ' stack frames and BEW's own lines are never folded
-                        Return text.Substring(0, colon + 2)
+                        If colon >= 10 Then Return "C|" & text.Substring(0, colon + 2)
+                        Return If(text <> raw, "N|" & text, Nothing)
                     End Function
         Dim i = 0
         While i < lines.Count
@@ -202,6 +328,11 @@ Public Module AiReport
                 Dim lastLine = lines(j - 1)
                 Dim lastStamp = If(lastLine.StartsWith("[") AndAlso lastLine.IndexOf("] ") > 0, lastLine.Substring(0, lastLine.IndexOf("] ") + 1), "")
                 Dim firstText = StripTimestamp(first)
+                If key.StartsWith("N|") Then
+                    result.Add(first & " ... " & StripTimestamp(lastLine) & " (" & count & " similar lines until " & lastStamp & ")")
+                    i = j
+                    Continue While
+                End If
                 Dim values = lines.GetRange(i, Math.Min(count, 8)).Select(Function(l) AfterLastColon(StripTimestamp(l)))
                 result.Add(stamp & " " & firstText.Substring(0, firstText.LastIndexOf(": ") + 2) & String.Join(", ", values) &
                            If(count > 8, ", ...", "") & " (" & count & " similar lines until " & lastStamp & ")")
