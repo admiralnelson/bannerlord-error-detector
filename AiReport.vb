@@ -373,6 +373,7 @@ Public Module AiReport
         write("REPORT.md", Build(ex, context, occurrenceCount, hintHtml, 0))
         write("stack.txt", DescribeStack(ex))
         write("harmony.txt", DescribeHarmony(ex))
+        write("code.txt", DescribeCode(ex, context))
         write("breadcrumbs.txt", If(context Is Nothing, "", String.Join(vbLf, context.RecentEvents)))
         write("modlist.txt", DescribeModules())
         write("tools.txt", DescribeTools())
@@ -675,6 +676,116 @@ Public Module AiReport
             End Try
         Next
         Return text.ToString()
+    End Function
+
+    ''' <summary>
+    ''' The methods worth reading, in stack order from the throw point: the first non-framework methods of the
+    ''' exception chain (innermost exception first), plus the first frame of the module that threw if it is further out.
+    ''' </summary>
+    Private Function CodeMethods(ex As Exception, context As ExceptionContext, max As Integer) As List(Of MethodBase)
+        Dim result As New List(Of MethodBase)
+        Dim culpritFrame As MethodBase = Nothing
+        For Each frame In ExceptionContext.ChainFrames(ex)
+            Dim method = ExceptionContext.FrameMethod(frame)
+            Dim asm = method?.DeclaringType?.Assembly
+            If asm Is Nothing OrElse ExceptionContext.IsFrameworkAssembly(asm) OrElse result.Contains(method) Then Continue For
+            If result.Count < max Then
+                result.Add(method)
+            ElseIf culpritFrame Is Nothing AndAlso context IsNot Nothing AndAlso context.CulpritModule <> "" AndAlso
+                   ExceptionContext.ModuleIdOf(asm) = context.CulpritModule Then
+                culpritFrame = method
+            End If
+        Next
+        If culpritFrame IsNot Nothing Then result.Add(culpritFrame)
+        Return result
+    End Function
+
+    ''' <summary>IL of a method as Harmony reads it: the original, or with every transpiler applied. Nothing when it has no body.</summary>
+    Private Function ReadIL(method As MethodBase, afterTranspilers As Boolean) As List(Of String)
+        Try
+            Dim instructions = PatchProcessor.GetCurrentInstructions(method, If(afterTranspilers, Integer.MaxValue, 0)) ' 0 transpilers = the original IL
+            Return instructions?.Select(Function(i) i.ToString()).ToList()
+        Catch
+            Return Nothing
+        End Try
+    End Function
+
+    Private Const MaxILLines As Integer = 400
+
+    ''' <summary>
+    ''' code.txt: the IL of the methods at the top of the stack, read from the loaded assemblies with Harmony, so the
+    ''' agent sees the code where it failed without a decompiler. For a method changed by transpilers, the IL they
+    ''' produced is shown as a diff against the original: that is the code that really ran.
+    ''' </summary>
+    Private Function DescribeCode(ex As Exception, context As ExceptionContext) As String
+        Dim text As New StringBuilder()
+        text.Append("IL of the methods at the top of the stack, throw point first (read with Harmony from the loaded assemblies).").Append(vbLf)
+        text.Append("Use a decompiler for C# (see tools.txt and decompiled\ if present).").Append(vbLf)
+        For Each method In CodeMethods(ex, context, 5)
+            text.Append(vbLf).Append("=== ").Append(MethodName(method)).Append(" ===").Append(vbLf)
+            Dim asm = method.DeclaringType?.Assembly
+            Dim moduleId = If(asm Is Nothing, "", ExceptionContext.ModuleIdOf(asm))
+            text.Append("assembly ").Append(asm?.GetName().Name).Append(If(moduleId <> "", ", module " & moduleId, "")).Append(vbLf)
+            Dim original = ReadIL(method, False)
+            If original Is Nothing Then
+                text.Append("(no IL: abstract, native or generated method)").Append(vbLf)
+                Continue For
+            End If
+            Dim info = Harmony.GetPatchInfo(method)
+            Dim transpiled = info IsNot Nothing AndAlso info.Transpilers.Any()
+            If info IsNot Nothing AndAlso info.Owners.Count > 0 Then
+                text.Append("patched by: ").Append(String.Join(", ", info.Owners)).Append(" (details in harmony.txt)").Append(vbLf)
+            End If
+            text.Append("--- IL").Append(If(transpiled, " before transpilers", "")).Append(" (").Append(original.Count).Append(" instructions) ---").Append(vbLf)
+            AppendLines(text, original)
+            If transpiled Then
+                Dim current = ReadIL(method, True)
+                If current IsNot Nothing Then
+                    text.Append("--- IL after transpilers, as a diff (- removed, + added) ---").Append(vbLf)
+                    AppendLines(text, DiffLines(original, current))
+                End If
+            End If
+        Next
+        Return text.ToString()
+    End Function
+
+    Private Sub AppendLines(text As StringBuilder, lines As List(Of String))
+        For Each line In lines.Take(MaxILLines)
+            text.Append("  ").Append(line).Append(vbLf)
+        Next
+        If lines.Count > MaxILLines Then text.Append("  ... (").Append(lines.Count - MaxILLines).Append(" more)").Append(vbLf)
+    End Sub
+
+    ''' <summary>Line diff (longest common subsequence): unchanged lines with "  ", removed with "- ", added with "+ ".</summary>
+    Private Function DiffLines(a As List(Of String), b As List(Of String)) As List(Of String)
+        Dim result As New List(Of String)
+        If a.Count * CLng(b.Count) > 4000000 Then ' too big to diff; show the new code
+            result.AddRange(b.Select(Function(l) "+ " & l))
+            Return result
+        End If
+        Dim lcs(a.Count, b.Count) As Integer
+        For i = a.Count - 1 To 0 Step -1
+            For j = b.Count - 1 To 0 Step -1
+                lcs(i, j) = If(a(i) = b(j), lcs(i + 1, j + 1) + 1, Math.Max(lcs(i + 1, j), lcs(i, j + 1)))
+            Next
+        Next
+        Dim x = 0, y = 0
+        While x < a.Count AndAlso y < b.Count
+            If a(x) = b(y) Then
+                result.Add("  " & a(x)) : x += 1 : y += 1
+            ElseIf lcs(x + 1, y) >= lcs(x, y + 1) Then
+                result.Add("- " & a(x)) : x += 1
+            Else
+                result.Add("+ " & b(y)) : y += 1
+            End If
+        End While
+        While x < a.Count
+            result.Add("- " & a(x)) : x += 1
+        End While
+        While y < b.Count
+            result.Add("+ " & b(y)) : y += 1
+        End While
+        Return result
     End Function
 
     ''' <summary>

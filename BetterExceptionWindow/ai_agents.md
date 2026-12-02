@@ -11,6 +11,8 @@ You are helping someone find out why Mount & Blade II: Bannerlord stopped with a
 - `stack.txt`: every exception in full (message, HResult, Data) and each frame with its IL offset, plus the
   source file and line when the mod ships a PDB. Frames of game methods patched with Harmony name the original method.
 - `harmony.txt`: every Harmony patch on the methods in the stack: owner, kind, priority, patch method, module.
+- `code.txt`: the IL of the methods at the top of the stack, so you can read the code that failed without a
+  decompiler. For a method changed by a transpiler it also shows, as a diff, the IL that really ran.
 - `breadcrumbs.txt`: the last campaign events and actions before the error, newest first.
 - `modlist.txt`: the active modules in load order with version and folder.
 - `context.json`: BEW's analysis as JSON.

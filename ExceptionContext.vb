@@ -356,7 +356,7 @@ Public Class ExceptionContext
         Next
     End Sub
 
-    Private Shared Function IsFrameworkAssembly(asm As Assembly) As Boolean
+    Friend Shared Function IsFrameworkAssembly(asm As Assembly) As Boolean
         If asm.IsDynamic Then Return True ' Harmony patch wrappers and other generated code
         Dim name = asm.GetName().Name
         Return name = "mscorlib" OrElse name = "netstandard" OrElse name.StartsWith("System") OrElse
