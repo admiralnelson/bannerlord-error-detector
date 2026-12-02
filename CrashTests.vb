@@ -216,6 +216,39 @@ Public Module CrashTests
         Return "Listener crash test is ON: the next " & arg & " event throws once."
     End Function
 
+    ''' <summary>The garrison moved out by bew.corrupt_garrison and its settlement, for "off".</summary>
+    Private corruptedGarrison As MobileParty = Nothing
+    Private corruptedGarrisonHome As Settlement = Nothing
+
+    ''' <summary>
+    ''' bew.corrupt_garrison [settlement id|off] - moves a fief's garrison party out of its settlement while the fief
+    ''' still points at it (integrity case P9, seen in a player's save). The next AI hourly tick of a lord that rates
+    ''' the fief throws a NullReferenceException in SettlementHelper.IsGarrisonStarving. Without an id it takes the
+    ''' first garrison; off puts it back.
+    ''' </summary>
+    <CommandLineFunctionality.CommandLineArgumentFunction("corrupt_garrison", "bew")>
+    Public Function CorruptGarrisonCommand(args As List(Of String)) As String
+        If Campaign.Current Is Nothing Then Return "Start or load a campaign first."
+        Dim arg = If(args IsNot Nothing AndAlso args.Count > 0, args(0).Trim(), "")
+        If arg.Equals("off", StringComparison.OrdinalIgnoreCase) Then
+            If corruptedGarrison Is Nothing Then Return "No garrison was moved out."
+            corruptedGarrison.CurrentSettlement = corruptedGarrisonHome
+            Dim restored = corruptedGarrison.StringId & " is back in " & corruptedGarrisonHome.StringId & "."
+            corruptedGarrison = Nothing
+            corruptedGarrisonHome = Nothing
+            Return restored
+        End If
+        If corruptedGarrison IsNot Nothing Then Return corruptedGarrison.StringId & " is already outside; use bew.corrupt_garrison off first."
+        Dim party = MobileParty.AllGarrisonParties.FirstOrDefault(
+            Function(p) p.IsActive AndAlso p.CurrentSettlement IsNot Nothing AndAlso
+                (arg = "" OrElse p.CurrentSettlement.StringId.Equals(arg, StringComparison.OrdinalIgnoreCase)))
+        If party Is Nothing Then Return "No garrison found" & If(arg = "", ".", " in " & arg & ".")
+        corruptedGarrisonHome = party.CurrentSettlement
+        corruptedGarrison = party
+        party.CurrentSettlement = Nothing
+        Return party.StringId & " moved out of " & corruptedGarrisonHome.StringId & " (P9). Run bew.integrity_check, or let time run to get the AI crash."
+    End Function
+
     ''' <summary>Called from the BEW submodule's OnApplicationTick, inside the game's tick.</summary>
     Public Sub TickCrashTests()
         If listenerFired <> 0 AndAlso Threading.Interlocked.Exchange(listenerFired, 0) <> 0 Then
