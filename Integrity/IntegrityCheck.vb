@@ -234,7 +234,8 @@ Public Module IntegrityCheck
         If Campaign.Current Is Nothing Then Return "Start or load a campaign first."
         Dim results = RunAll()
         If results Is Nothing Then Return "The integrity check runs on the game thread only."
-        Dim report = Describe(results)
+        Dim report = Describe(results) & Environment.NewLine & "  time per check: " &
+            String.Join(", ", results.Select(Function(r) r.Name & " " & r.Milliseconds.ToString("0.0") & " ms"))
         ExceptionContext.WriteLog(report)
         Return report
     End Function
