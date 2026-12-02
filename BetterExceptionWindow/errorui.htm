@@ -1063,9 +1063,11 @@
         // Patch owners that are infrastructure rather than "real" mods; hidden by default to keep the list short.
         var BewHarmonyId = "org.calradia.admiralnelson.betterexceptionwindow";
         var ButrAssemblyPrefixes = ["bannerlord.butterlib", "bannerlord.uiextenderex", "bannerlord.harmony",
-            "bannerlord.blse", "bannerlord.butrloader", "bannerlord.modulemanager", "mcmv5", "mcm."];
+            "bannerlord.blse", "bannerlord.butrloader", "bannerlord.modulemanager", "bannerlord.mcm", "mcmv5", "mcm."];
         // Harmony ids of the same infrastructure mods (MBOptionScreen is MCM's Harmony id).
-        var ButrOwnerPrefixes = ["bannerlord.butterlib", "bannerlord.uiextenderex", "bannerlord.mboptionscreen"];
+        var ButrOwnerPrefixes = ["bannerlord.butterlib", "bannerlord.uiextenderex", "bannerlord.mboptionscreen", "bannerlord.mcm"];
+        // Patch classes of the same mods, for patches whose assembly name says nothing (e.g. MCM.UI.Adapter.*).
+        var ButrClassPrefixes = ["mcm.", "mcmv5.", "bannerlord.butterlib.", "bannerlord.uiextenderex."];
 
         function GetPatchAssemblyName(patch) {
             return (patch.PatchMethod && patch.PatchMethod.AssemblyName ? patch.PatchMethod.AssemblyName : "").toLowerCase();
@@ -1084,6 +1086,10 @@
             }
             for (var i = 0; i < ButrAssemblyPrefixes.length; i++) {
                 if (assembly.indexOf(ButrAssemblyPrefixes[i]) == 0) return true;
+            }
+            var className = (patch.PatchMethod && patch.PatchMethod.ClassName ? patch.PatchMethod.ClassName : "").toLowerCase();
+            for (var k = 0; k < ButrClassPrefixes.length; k++) {
+                if (className.indexOf(ButrClassPrefixes[k]) == 0) return true;
             }
             return false;
         }
