@@ -1010,9 +1010,7 @@ Public Class ErrorWindow
         For Each folder In {modulePath, workshopPath}
             If folder = "" OrElse Not Directory.Exists(folder) Then Continue For
             Try
-                ' Atmospheres\*.xml are weather/lighting presets for the engine, not game data: skip them.
-                files.AddRange(Directory.GetFiles(folder, "*.xml", SearchOption.AllDirectories).
-                    Where(Function(f) f.IndexOf("\Atmospheres\", StringComparison.OrdinalIgnoreCase) < 0))
+                files.AddRange(Directory.GetFiles(folder, "*.xml", SearchOption.AllDirectories))
             Catch ex As Exception
                 ExceptionContext.WriteLog("BetterExceptionWindow: could not list the xml files in " & folder & ": " & ex.Message)
             End Try
@@ -1021,8 +1019,7 @@ Public Class ErrorWindow
         Parallel.ForEach(files, Sub(file)
                                           xmlScanCurrent = file
                                           Try
-                                              Dim doc As New XmlDocument()
-                                              doc.Load(file)
+                                              LintXml(file)
                                           Catch ex As XmlException
                                               xmlScanErrors.Enqueue({Path.GetFileName(file), file, ex.Message})
                                           Catch ex As Exception
@@ -1031,6 +1028,21 @@ Public Class ErrorWindow
                                           Threading.Interlocked.Increment(xmlScanDone)
                                       End Sub)
     End Sub
+    ''' <summary>
+    ''' Reads the whole file and throws XmlException at the first error. Files in <see cref="EngineXmlFolders"/> are
+    ''' read by the native engine, which accepts several top-level elements (Atmospheres\Interpolated\*.xml: &lt;atmo&gt;
+    ''' then &lt;sun_color&gt;, ...), so they are checked as a fragment; everything else must have a single root.
+    ''' Read through a StreamReader like the game does: some language files say encoding="utf-16" but are UTF-8.
+    ''' </summary>
+    Private Shared Sub LintXml(file As String)
+        Dim settings As New XmlReaderSettings With {.DtdProcessing = DtdProcessing.Ignore, .XmlResolver = Nothing}
+        If EngineXmlFolders.Any(Function(f) file.IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0) Then settings.ConformanceLevel = ConformanceLevel.Fragment
+        Using text As New StreamReader(file), reader = XmlReader.Create(text, settings)
+            While reader.Read()
+            End While
+        End Using
+    End Sub
+    Private Shared ReadOnly EngineXmlFolders As String() = {"\Atmospheres\", "\AssetPackages\"}
     Private Sub xmlScanTimer_Tick(sender As Object, e As EventArgs) Handles xmlScanTimer.Tick
         Try
             Dim item As String() = Nothing
