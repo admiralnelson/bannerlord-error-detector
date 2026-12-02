@@ -36,6 +36,30 @@
     "doc": "campaign-state-corruption.md#32-factions-and-settlements"
   },
   {
+    "id": "C3",
+    "severity": "yellow",
+    "title": "Behavior name contains another behavior's name",
+    "doc": "save-system.md#44-load-time-campaign-layer"
+  },
+  {
+    "id": "D6",
+    "severity": "red",
+    "title": "Save definitions have errors: every save will fail",
+    "doc": "save-system.md#41-definition-time-game-startup"
+  },
+  {
+    "id": "M6",
+    "severity": "yellow",
+    "title": "Module used earlier in this campaign is not loaded",
+    "doc": "campaign-state-corruption.md#4-missing-definition-failures-removed-or-changed-mods"
+  },
+  {
+    "id": "S14",
+    "severity": "orange",
+    "title": "Two campaign behaviors share one save key",
+    "doc": "save-system.md#42-save-time"
+  },
+  {
     "id": "H6",
     "severity": "orange",
     "title": "Prisoner state and captor disagree",

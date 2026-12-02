@@ -141,9 +141,12 @@ Public Module IntegrityCheck
     Private NotInheritable Class CheckEntry
         Public Name As String
         Public Run As Action(Of IntegritySink)
+        ''' <summary>T0: reads only modules and definitions, so it is safe while a campaign is still loading.</summary>
+        Public Environment As Boolean
     End Class
 
     Private ReadOnly checks As New List(Of CheckEntry) From {
+        New CheckEntry With {.Name = "environment", .Run = AddressOf EnvironmentChecks.CheckEnvironment, .Environment = True},
         New CheckEntry With {.Name = "garrisons", .Run = AddressOf PartyChecks.CheckGarrisons},
         New CheckEntry With {.Name = "heroes", .Run = AddressOf WorldChecks.CheckHeroes},
         New CheckEntry With {.Name = "parties", .Run = AddressOf WorldChecks.CheckParties},
@@ -176,11 +179,12 @@ Public Module IntegrityCheck
     End Function
 
     ''' <summary>Runs all checks. Returns Nothing when there is no campaign or this is not the game thread.</summary>
-    Public Function RunAll(Optional budgetMs As Double = 2000) As List(Of IntegrityCheckResult)
+    ''' <param name="environmentOnly">Only the T0 checks: the error happened while loading, so the world is not set up yet.</param>
+    Public Function RunAll(Optional environmentOnly As Boolean = False, Optional budgetMs As Double = 2000) As List(Of IntegrityCheckResult)
         If Campaign.Current Is Nothing OrElse Not ExceptionContext.IsMainThread Then Return Nothing
         Dim results As New List(Of IntegrityCheckResult)
         Dim total = Stopwatch.StartNew()
-        For Each check In checks
+        For Each check In checks.Where(Function(c) c.Environment OrElse Not environmentOnly)
             Dim result As New IntegrityCheckResult With {.Name = check.Name}
             results.Add(result)
             If total.Elapsed.TotalMilliseconds > budgetMs Then

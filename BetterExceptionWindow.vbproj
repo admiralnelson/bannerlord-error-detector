@@ -277,6 +277,7 @@
     <Compile Include="FrmXmlVerifier.vb">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Integrity\EnvironmentChecks.vb" />
     <Compile Include="Integrity\IntegrityCheck.vb" />
     <Compile Include="Integrity\PartyChecks.vb" />
     <Compile Include="Integrity\WorldChecks.vb" />

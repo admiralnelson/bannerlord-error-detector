@@ -412,7 +412,7 @@ Public Class ExceptionContext
     ''' </summary>
     Public Sub RunIntegrityCheck()
         If Not HasCampaign Then Exit Sub
-        IntegrityResults = IntegrityCheck.RunAll()
+        IntegrityResults = IntegrityCheck.RunAll(environmentOnly:=(Impact = ImpactKind.DuringLoad)) ' a half-loaded world would only give false findings
         If IntegrityResults Is Nothing Then Exit Sub
         For Each line In IntegrityCheck.Describe(IntegrityResults).Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
             WriteLog("BetterExceptionWindow:   " & line.Trim())
