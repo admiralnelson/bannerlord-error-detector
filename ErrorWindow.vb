@@ -1,4 +1,5 @@
-﻿Imports System.Drawing
+﻿Imports System.Collections.Concurrent
+Imports System.Drawing
 Imports System.Environment
 Imports System.IO
 Imports System.Net
@@ -7,6 +8,7 @@ Imports System.Runtime.InteropServices
 Imports System.Security.Permissions
 Imports System.Text
 Imports System.Text.RegularExpressions
+Imports System.Threading.Tasks
 Imports System.Windows.Forms
 Imports System.Windows.Forms.LinkLabel
 Imports System.Xml
@@ -987,30 +989,68 @@ Public Class ErrorWindow
         Return JsonConvert.SerializeObject(analysedModuleJSON)
     End Function
 
+    ''' <summary>
+    ''' "Check XML files": parses every XML file of the modules on worker threads, in parallel. Workers never touch the
+    ''' page (it lives on this window's thread); <see cref="xmlScanTimer"/> passes their results to it.
+    ''' </summary>
     Public Sub ScanAndLintXmls()
-        Dim errorDetected = False
+        If xmlScan IsNot Nothing AndAlso Not xmlScan.IsCompleted Then Exit Sub
         Dim modulePath = Path.GetFullPath(BaseDir & "\..\..\Modules\")
-        Dim files = Directory.GetFiles(modulePath, "*.xml", SearchOption.AllDirectories).ToList()
-        If IsRunningSteam Then
-            Dim modulePath2 = Path.GetFullPath(modulePath & "../../../workshop/content/261550")
-            files.AddRange(Directory.GetFiles(modulePath2, "*.xml", SearchOption.AllDirectories))
-        End If
-
-        For Each x In files
-            Dim filename = Path.GetFileName(x)
-            Try
-                Dim doc As New XmlDocument()
-                doc.Load(New StreamReader(x))
-                Debug.Print(x)
-                widget.Document.InvokeScript("addXMLDiagResult", New String() {filename, x})
-            Catch ex As XmlException
-                widget.Document.InvokeScript("addXMLDiagResult", New String() {filename, x, ex.Message})
-                errorDetected = True
-            End Try
-            Application.DoEvents() 'bad, but i dont care, TASK.RUN CompleteWith DOESN'T WORK FOR SOME REASONS
-        Next
-        If errorDetected Then widget.Document.InvokeScript("finishSearch", New Object() {errorDetected})
+        Dim workshopPath = If(IsRunningSteam, Path.GetFullPath(modulePath & "../../../workshop/content/261550"), "")
+        xmlScanErrors = New ConcurrentQueue(Of String())
+        xmlScanDone = 0
+        xmlScanTotal = 0
+        xmlScanFailed = False
+        xmlScan = Task.Run(Sub() LintXmls(modulePath, workshopPath))
+        xmlScanTimer.Start()
     End Sub
+    Private Sub LintXmls(modulePath As String, workshopPath As String)
+        Dim files As New List(Of String)
+        For Each folder In {modulePath, workshopPath}
+            If folder = "" OrElse Not Directory.Exists(folder) Then Continue For
+            Try
+                files.AddRange(Directory.GetFiles(folder, "*.xml", SearchOption.AllDirectories))
+            Catch ex As Exception
+                ExceptionContext.WriteLog("BetterExceptionWindow: could not list the xml files in " & folder & ": " & ex.Message)
+            End Try
+        Next
+        xmlScanTotal = files.Count
+        Parallel.ForEach(files, Sub(file)
+                                          Try
+                                              Dim doc As New XmlDocument()
+                                              doc.Load(file)
+                                          Catch ex As XmlException
+                                              xmlScanErrors.Enqueue({Path.GetFileName(file), file, ex.Message})
+                                          Catch ex As Exception
+                                              ' unreadable (locked, no access): not a typo, leave it out
+                                          End Try
+                                          Threading.Interlocked.Increment(xmlScanDone)
+                                      End Sub)
+    End Sub
+    Private Sub xmlScanTimer_Tick(sender As Object, e As EventArgs) Handles xmlScanTimer.Tick
+        Try
+            Dim item As String() = Nothing
+            While xmlScanErrors.TryDequeue(item)
+                xmlScanFailed = True
+                widget.Document.InvokeScript("addXMLDiagResult", item)
+            End While
+            widget.Document.InvokeScript("xmlScanProgress", New Object() {xmlScanDone, xmlScanTotal})
+            If xmlScan.IsCompleted Then
+                xmlScanTimer.Stop()
+                If xmlScan.IsFaulted Then ExceptionContext.WriteLog("BetterExceptionWindow: xml check failed: " & xmlScan.Exception.GetBaseException().Message)
+                widget.Document.InvokeScript("finishSearch", New Object() {xmlScanFailed})
+            End If
+        Catch ex As Exception
+            xmlScanTimer.Stop()
+            ExceptionContext.WriteLog("BetterExceptionWindow: could not show the xml check: " & ex.Message)
+        End Try
+    End Sub
+    Private xmlScan As Task
+    Private xmlScanErrors As New ConcurrentQueue(Of String())
+    Private xmlScanDone As Integer
+    Private xmlScanTotal As Integer
+    Private xmlScanFailed As Boolean
+    Private WithEvents xmlScanTimer As New Windows.Forms.Timer With {.Interval = 150}
     Public Function IsCampaignRunning()
         Return Campaign.Current IsNot Nothing
     End Function

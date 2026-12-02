@@ -856,12 +856,6 @@
             window.external.ScanAndLintXmls();
         }
 
-        function doneScanning() {
-            document.getElementById("search-icon").remove();
-            document.getElementById("scan-status").innerText = "{javascriptXXxmlChecksDone}";
-            TroubleshootAction.XMLCheck = true;
-
-        }
         function saveEmergencyCampaign() {
             var result = confirm("{javascriptXXemergencySaveConfirm}");
             if (result) {
@@ -893,12 +887,20 @@
         function stopsearch() {
             finishSearch(true);
         }
+        // Called by BEW while the files are parsed in the background.
+        function xmlScanProgress(done, total) {
+            var status = document.getElementById("scan-status");
+            if (status) status.innerText = "{javascriptXXcheckingFile} " + done + " / " + total;
+        }
         function finishSearch(withError) {
             var xmlReport = document.getElementById('xml-report'),
-                table = document.getElementById('xml-report-table'),
-                searchBtn = document.getElementById('btn-validate-xml');
+                searchBtn = document.getElementById('btn-validate-xml'),
+                icon = document.getElementById("search-icon"),
+                status = document.getElementById("scan-status");
             xmlReport.style.backgroundColor = (withError) ? 'lightgoldenrodyellow' : 'darkseagreen';
-            table.deleteRow(0);
+            if (icon) icon.parentNode.removeChild(icon);
+            if (status) status.innerText = "{javascriptXXxmlChecksDone} " + status.innerText.replace("{javascriptXXcheckingFile}", "").replace(/^\s+/, "");
+            TroubleshootAction.XMLCheck = true;
             searchBtn.disabled = false;
         }
         function addXMLDiagResult(filename, path, error) {
@@ -906,13 +908,23 @@
             var table = document.getElementById('xml-report-table'),
                 row = table.insertRow(-1),
                 icon = row.insertCell(0),
-                desc = row.insertCell(1);
+                desc = row.insertCell(1),
+                name = document.createElement("b"),
+                link = document.createElement("a"),
+                message = document.createElement("div");
             icon.style.width = '30px';
             icon.innerHTML = '<img src="http://icons.iconarchive.com/icons/paomedia/small-n-flat/1024/sign-warning-icon.png" width="24" /> ';
-            var res = '<div><b>' + filename + '</b><div><div>' + 'Location: ' + '<a onclick="openPath(\"' + path + '\")">' + path + '</a></div>';
-            res = res + '<div>' + error + '</div>';
-            desc.innerHTML = res + "<hr />";
-
+            name.innerText = filename;
+            link.href = "#";
+            link.innerText = path;
+            link.onclick = function () { window.external.OpenPath(path); return false; };
+            message.innerText = error;
+            desc.appendChild(name);
+            desc.appendChild(document.createElement("br"));
+            desc.appendChild(document.createTextNode("Location: "));
+            desc.appendChild(link);
+            desc.appendChild(message);
+            desc.appendChild(document.createElement("hr"));
         }
 
         function AnalyseModule() {
