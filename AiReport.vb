@@ -8,6 +8,7 @@ Imports HarmonyLib
 Imports Newtonsoft.Json
 Imports TaleWorlds.Library
 Imports TaleWorlds.ModuleManager
+Imports TaleWorlds.MountAndBlade
 
 ''' <summary>
 ''' "Ask an AI": turns what BEW knows about an error into a Markdown question the player can paste into any AI chat,
@@ -27,8 +28,11 @@ Public Module AiReport
         "3. Tell me whether it is risky to keep playing or to save (see ""Save advice"" and ""World integrity check"" if present)." & vbLf & vbLf &
         "Base your answer on this report. If it is not enough to be sure, say so and tell me what else to check. " &
         "Don't invent mod names, versions or links. Frames named Method_PatchN are game methods changed by Harmony " &
-        "patches; ""Patched game methods"" lists who patched them. If a screenshot of the game follows, " &
-        "look at it before you decide on the cause: what was on screen is often the evidence."
+        "patches; ""Patched game methods"" lists who patched them. BEW's own patches only catch and report " &
+        "errors, they are never the cause. A mod marked ""made for game ..."" was built for another game version: " &
+        "an outdated mod is the most common cause of errors. If a screenshot of the game follows, " &
+        "look at it before you decide on the cause: what was on screen is often the evidence." & vbLf & vbLf &
+        "Answer in the language of the game (""Game language"" below), unless I write to you in another language."
 
     ''' <summary>How much of each list to keep, from the most to the least; the budget picks the first that fits.</summary>
     Private ReadOnly FrameLevels As Integer() = {40, 20, 10, 5}
@@ -77,6 +81,8 @@ Public Module AiReport
 
         md.Append(vbLf).Append("## Game").Append(vbLf)
         md.Append("- Bannerlord ").Append(GameVersion()).Append(", Better Exception Window ").Append(GetVersionString()).Append(vbLf)
+        Dim language = GameLanguage()
+        If language <> "" Then md.Append("- Game language: ").Append(language).Append(vbLf)
         For Each line In log.Head
             md.Append("- rgl_log: ").Append(line).Append(vbLf)
         Next
@@ -515,6 +521,7 @@ Public Module AiReport
                     text.Append("  ").Append(group.Item1).Append(": ").Append(MethodName(patch.PatchMethod)).
                         Append(" owner=").Append(patch.owner).Append(" priority=").Append(patch.priority)
                     If moduleId <> "" Then text.Append(" module=").Append(moduleId)
+                    If ExceptionContext.IsBewPatch(patch) Then text.Append(" [BEW: only catches and reports the error, never the cause]")
                     If patch.before IsNot Nothing AndAlso patch.before.Length > 0 Then text.Append(" before=").Append(String.Join(",", patch.before))
                     If patch.after IsNot Nothing AndAlso patch.after.Length > 0 Then text.Append(" after=").Append(String.Join(",", patch.after))
                     text.Append(vbLf)
@@ -523,7 +530,8 @@ Public Module AiReport
             text.Append(vbLf)
         Next
         If text.Length = 0 Then Return "No method in the stack is patched with Harmony." & vbLf
-        Return text.ToString()
+        Return "Patches marked [BEW] belong to Better Exception Window, which caught this error: they catch and record" & vbLf &
+            "errors and are never the cause. Look at the other patches." & vbLf & vbLf & text.ToString()
     End Function
 
     ''' <summary>
@@ -850,7 +858,7 @@ Public Module AiReport
             For Each info In LoadedModules()
                 index += 1
                 text.Append(index).Append(". ").Append(info.Id).Append(" (").Append(info.Name).Append(") ").Append(info.Version.ToString()).
-                    Append(If(info.IsOfficial, " [official]", "")).Append(" ").Append(info.FolderPath).Append(vbLf)
+                    Append(If(info.IsOfficial, " [official]", "")).Append(TargetMark(info, always:=True)).Append(" ").Append(info.FolderPath).Append(vbLf)
             Next
         Catch e As Exception
             text.Append("(could not list the modules: ").Append(e.Message).Append(")").Append(vbLf)
@@ -875,6 +883,7 @@ Public Module AiReport
             If info.Name <> info.Id Then md.Append(" (").Append(info.Name).Append(")")
             md.Append(" ").Append(info.Version.ToString())
             If info.IsOfficial Then md.Append(" [official]")
+            md.Append(TargetMark(info, always:=False))
             If context IsNot Nothing Then
                 If info.Id = context.CulpritModule Then
                     md.Append(" [threw the error]")
@@ -897,6 +906,61 @@ Public Module AiReport
             Case Else : Return "unknown"
         End Select
     End Function
+
+    ''' <summary>The language the game is set to ("English", "Turkce", ...), "" when unknown.</summary>
+    Private Function GameLanguage() As String
+        Try
+            Return If(BannerlordConfig.Language, "")
+        Catch
+            Return ""
+        End Try
+    End Function
+
+    ''' <summary>
+    ''' The game version a mod was made for, from the versions its SubModule.xml asks of the official modules
+    ''' (DependedModule DependentVersion, or BUTR's DependedModuleMetadata version): " [made for game v1.2.9, this is
+    ''' v1.3.4]" when major or minor differ from this game, or, with <paramref name="always"/>, " [made for game
+    ''' v1.3.4]" when they match. "" for official modules and when the mod does not say.
+    ''' </summary>
+    Private Function TargetMark(info As ModuleInfo, always As Boolean) As String
+        Try
+            If info.IsOfficial Then Return ""
+            Dim target = TargetGameVersion(info)
+            If target Is Nothing Then Return ""
+            Dim game = ApplicationVersion.FromParametersFile()
+            If target.Item1 <> game.Major OrElse target.Item2 <> game.Minor Then
+                Return " [made for game " & target.Item3 & ", this is " & game.ToString() & "]"
+            End If
+            Return If(always, " [made for game " & target.Item3 & "]", "")
+        Catch
+            Return ""
+        End Try
+    End Function
+    ''' <summary>Highest (major, minor, as written) version the mod asks of an official module, or Nothing.</summary>
+    Private Function TargetGameVersion(info As ModuleInfo) As Tuple(Of Integer, Integer, String)
+        Dim file = Path.Combine(info.FolderPath, "SubModule.xml")
+        If Not IO.File.Exists(file) Then Return Nothing
+        Dim doc As New Xml.XmlDocument()
+        Using reader As New StreamReader(file)
+            doc.Load(reader)
+        End Using
+        Dim best As Tuple(Of Integer, Integer, String) = Nothing
+        For Each node As Xml.XmlNode In doc.SelectNodes("/Module/DependedModules/DependedModule | /Module/DependedModuleMetadatas/DependedModuleMetadata")
+            Dim id = If(node.Attributes("Id")?.Value, node.Attributes("id")?.Value)
+            If id Is Nothing OrElse Not OfficialModuleIds.Contains(id) Then Continue For
+            Dim version = If(node.Attributes("DependentVersion")?.Value, node.Attributes("version")?.Value)
+            ' "v1.0.0.*" is a minimum (BUTR's libraries ask for it), not the version the mod was made for.
+            If version Is Nothing OrElse version.Contains("*") Then Continue For
+            Dim match = Regex.Match(If(version, ""), "^\s*[a-zA-Z]?(\d+)\.(\d+)")
+            If Not match.Success Then Continue For
+            Dim found = Tuple.Create(Integer.Parse(match.Groups(1).Value), Integer.Parse(match.Groups(2).Value), version.Trim())
+            If best Is Nothing OrElse found.Item1 > best.Item1 OrElse (found.Item1 = best.Item1 AndAlso found.Item2 > best.Item2) Then best = found
+        Next
+        Return best
+    End Function
+    ''' <summary>Official modules that carry the game version (not NavalDLC: the DLC has its own, v1.3.7 on game v1.5.7).</summary>
+    Private ReadOnly OfficialModuleIds As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {
+        "Native", "SandBoxCore", "Sandbox", "StoryMode", "CustomBattle", "BirthAndDeath", "Multiplayer"}
 
     Private Function GameVersion() As String
         Try

@@ -302,6 +302,13 @@ Public Class ExceptionContext
     End Function
 
     Private Const BewHarmonyId As String = "org.calradia.admiralnelson.betterexceptionwindow"
+    ''' <summary>A Harmony patch of BEW itself (finalizers that catch errors, breadcrumb prefixes): never the cause.</summary>
+    Friend Shared Function IsBewPatch(patch As Patch) As Boolean
+        If patch Is Nothing Then Return False
+        If patch.owner = BewHarmonyId Then Return True
+        Dim asm = patch.PatchMethod?.DeclaringType?.Assembly
+        Return asm IsNot Nothing AndAlso asm Is GetType(ExceptionContext).Assembly
+    End Function
 
     ''' <summary>See <see cref="PatchedMethods"/>.</summary>
     Private Shared Function DescribePatchedFrames(frames As List(Of StackFrame), transpilerModules As List(Of String)) As List(Of String)

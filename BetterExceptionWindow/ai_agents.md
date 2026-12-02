@@ -31,6 +31,11 @@ You are helping someone find out why Mount & Blade II: Bannerlord stopped with a
 ## Reading the evidence
 
 - The innermost exception is where the error really happened; its frames go from the throw point outwards.
+- BEW's own Harmony patches (marked `[BEW]` in `harmony.txt`: the finalizers that caught this error and the
+  breadcrumb prefixes) only catch and record errors. They are never the cause: look at the other patches.
+- `[made for game v1.x.y, this is v1.a.b]` in `modlist.txt` and `REPORT.md`: the mod's `SubModule.xml` asks for
+  another game version. Outdated mods are the most common cause of errors, especially mods with code (DLLs) that
+  patch or call game methods whose signature changed; check them first, but a mismatch alone does not prove it.
 - `Type.Method_PatchN` is a game method rewritten by Harmony. Code from a transpiler runs inside the game method,
   so an error that seems to come from game code can come from the mod that owns the transpiler (see `harmony.txt`).
 - An error inside a campaign event listener stops the remaining listeners of that event ("skipped listeners"):
@@ -66,6 +71,9 @@ Decompile only what the evidence points at: the types of the frames in `stack.tx
 - Do not invent mod names, versions or links. If the evidence is not enough, say so and say what would settle it.
 
 ## What to answer
+
+Answer in the player's language: the language they write to you in, or else the game's language ("Game language"
+in `REPORT.md`). Keep mod names, ids, file names and error messages as they are.
 
 1. The most likely cause and the mod responsible, with the evidence (frames, patches, findings) and how sure you are.
 2. What the player should do: update, disable or reorder a mod, or report it to the mod's author (and what to send).
