@@ -309,6 +309,22 @@
 <string id="BewRuleN2" text="В снаряжении воина предмет из удаленного мода"/>
 <string id="BewRuleN6" text="Шаблон героя отсутствует (раса и лицо могут считаться неверно)"/>
 <string id="BewRuleN8" text="Позиция отряда не является числом (движок падает при поиске пути)"/>
+<!-- added in BEW v10 -->
+<string id="htmlXXaskAi" text="Спросить ИИ об этой ошибке. &lt;br /&gt;Копирует в буфер обмена готовый вопрос с контекстом ошибки (что сломалось, подозреваемый мод, что делала игра, список модов). Вставьте его в любой ИИ на ваш выбор, например ChatGPT, Claude или Gemini. BEW ничего никуда не отправляет.&lt;br /&gt;"/>
+<string id="htmlXXaskAiCopyButton" text="Копировать для ИИ"/>
+<string id="javascriptXXaskAiCopied" text="Вопрос скопирован в буфер обмена."/>
+<string id="javascriptXXaskAiSteps" text="1. Вставьте его в чат с ИИ.&lt;br /&gt;2. По желанию: &lt;a href=&apos;#&apos; onclick=&apos;CopyAiScreenshot()&apos;&gt;скопируйте скриншот игры&lt;/a&gt; и тоже вставьте его в чат.&lt;br /&gt;3. Нажмите Enter или «Отправить»."/>
+<string id="javascriptXXaskAiFailed" text="Не удалось скопировать вопрос в буфер обмена. Закройте программы, которые могут его использовать, и попробуйте снова."/>
+<string id="javascriptXXaskAiScreenshotCopied" text="Скриншот скопирован в буфер обмена: вставьте его в чат."/>
+<string id="javascriptXXaskAiScreenshotFailed" text="Не удалось скопировать скриншот."/>
+<string id="htmlXXaskAgent" text="Спросить ИИ-агента на вашем компьютере об этой ошибке. &lt;br /&gt;Сохраняет папку с полным отчетом, стеком вызовов, патчами Harmony и инструкциями для агента, затем копирует запрос в буфер обмена. Вставьте его в своего агента (Claude Code, Zed, Cursor и т. п.).&lt;br /&gt;"/>
+<string id="htmlXXaskAgentButton" text="Подготовить для ИИ-агента"/>
+<string id="javascriptXXaskAgentSaved" text="Сохранено:"/>
+<string id="javascriptXXaskAgentOpenFolder" text="открыть папку"/>
+<string id="javascriptXXaskAgentRequestCopied" text="Запрос скопирован в буфер обмена: вставьте его в своего агента."/>
+<string id="javascriptXXaskAgentFailed" text="Не удалось сохранить папку для ИИ-агента."/>
+<string id="htmlXXaskAgentDev" text="Я разрабатываю мод:"/>
+<string id="htmlXXaskAgentDevHint" text="Вставьте запрос в рабочей папке своего мода: агент сможет проследить ошибку до вашего исходного кода."/>
 
  </strings>
 </base>

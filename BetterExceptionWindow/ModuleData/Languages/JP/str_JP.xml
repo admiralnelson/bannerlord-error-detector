@@ -295,6 +295,22 @@
   <string id="BewRuleN2" text="兵の装備に削除された Mod のアイテムがある"/>
   <string id="BewRuleN6" text="英雄のテンプレートがない（種族と顔が誤って復元される可能性）"/>
   <string id="BewRuleN8" text="部隊の位置が数値でない（経路探索でエンジンがクラッシュ）"/>
+  <!-- added in BEW v10 -->
+  <string id="htmlXXaskAi" text="このエラーについて AI に質問します。&lt;br /&gt;このエラーの状況（何が失敗したか、疑わしい Mod、ゲームが何をしていたか、Mod 一覧）を含む質問文をクリップボードにコピーします。ChatGPT、Claude、Gemini など、好きな AI に貼り付けてください。BEW はどこにも何も送信しません。&lt;br /&gt;"/>
+  <string id="htmlXXaskAiCopyButton" text="AI 用にコピー"/>
+  <string id="javascriptXXaskAiCopied" text="質問文をクリップボードにコピーしました。"/>
+  <string id="javascriptXXaskAiSteps" text="1. AI のチャットに貼り付けます。&lt;br /&gt;2. 任意：&lt;a href=&apos;#&apos; onclick=&apos;CopyAiScreenshot()&apos;&gt;ゲームのスクリーンショットをコピー&lt;/a&gt;して、チャットに貼り付けます。&lt;br /&gt;3. Enter キーか送信ボタンを押します。"/>
+  <string id="javascriptXXaskAiFailed" text="質問文をクリップボードにコピーできませんでした。クリップボードを使っている可能性のある他のプログラムを閉じて、もう一度試してください。"/>
+  <string id="javascriptXXaskAiScreenshotCopied" text="スクリーンショットをクリップボードにコピーしました。チャットに貼り付けてください。"/>
+  <string id="javascriptXXaskAiScreenshotFailed" text="スクリーンショットをコピーできませんでした。"/>
+  <string id="htmlXXaskAgent" text="このエラーについて、お使いの PC 上の AI エージェントに質問します。&lt;br /&gt;完全なレポート、スタック、Harmony パッチ、エージェント向けの説明を含むフォルダを保存し、依頼文をクリップボードにコピーします。エージェント（Claude Code、Zed、Cursor など）に貼り付けてください。&lt;br /&gt;"/>
+  <string id="htmlXXaskAgentButton" text="AI エージェント用に準備"/>
+  <string id="javascriptXXaskAgentSaved" text="保存しました："/>
+  <string id="javascriptXXaskAgentOpenFolder" text="フォルダを開く"/>
+  <string id="javascriptXXaskAgentRequestCopied" text="依頼文をクリップボードにコピーしました。エージェントに貼り付けてください。"/>
+  <string id="javascriptXXaskAgentFailed" text="AI エージェント用のフォルダを保存できませんでした。"/>
+  <string id="htmlXXaskAgentDev" text="Mod を開発しています："/>
+  <string id="htmlXXaskAgentDevHint" text="依頼文は Mod のワークスペースで貼り付けてください。エージェントがエラーをソースコードまでたどれます。"/>
 
  </strings>
 </base>

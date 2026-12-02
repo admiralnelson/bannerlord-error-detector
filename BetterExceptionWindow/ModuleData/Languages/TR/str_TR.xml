@@ -299,6 +299,22 @@
    <string id="BewRuleN2" text="Asker teçhizatında kaldırılmış bir moddan eşya var"/>
    <string id="BewRuleN6" text="Kahraman şablonu eksik (ırk ve yüz yanlış çözülebilir)"/>
    <string id="BewRuleN8" text="Birlik konumu bir sayı değil (yol bulmada motor çöker)"/>
+   <!-- added in BEW v10 -->
+   <string id="htmlXXaskAi" text="Bu hatayı bir yapay zekâya sor. &lt;br /&gt;Bu hatanın bağlamını (neyin başarısız olduğu, şüpheli mod, oyunun o sırada ne yaptığı, mod listen) içeren hazır bir soruyu panoya kopyalar. ChatGPT, Claude veya Gemini gibi istediğin yapay zekâya yapıştır. BEW hiçbir yere hiçbir şey göndermez.&lt;br /&gt;"/>
+   <string id="htmlXXaskAiCopyButton" text="Yapay zekâ için kopyala"/>
+   <string id="javascriptXXaskAiCopied" text="Soru panoya kopyalandı."/>
+   <string id="javascriptXXaskAiSteps" text="1. Yapay zekâ sohbetine yapıştır.&lt;br /&gt;2. İsteğe bağlı: &lt;a href=&apos;#&apos; onclick=&apos;CopyAiScreenshot()&apos;&gt;oyunun ekran görüntüsünü kopyala&lt;/a&gt; ve onu da sohbete yapıştır.&lt;br /&gt;3. Enter&apos;a veya Gönder&apos;e bas."/>
+   <string id="javascriptXXaskAiFailed" text="Soru panoya kopyalanamadı. Panoyu kullanıyor olabilecek diğer programları kapatıp tekrar dene."/>
+   <string id="javascriptXXaskAiScreenshotCopied" text="Ekran görüntüsü panoya kopyalandı: sohbete yapıştır."/>
+   <string id="javascriptXXaskAiScreenshotFailed" text="Ekran görüntüsü kopyalanamadı."/>
+   <string id="htmlXXaskAgent" text="Bu hatayı bilgisayarındaki bir yapay zekâ ajanına sor. &lt;br /&gt;Tam raporu, çağrı yığınını, Harmony yamalarını ve ajan için talimatları içeren bir klasör kaydeder, ardından bir isteği panoya kopyalar. Onu ajanına (Claude Code, Zed, Cursor vb.) yapıştır.&lt;br /&gt;"/>
+   <string id="htmlXXaskAgentButton" text="Yapay zekâ ajanı için hazırla"/>
+   <string id="javascriptXXaskAgentSaved" text="Kaydedildi:"/>
+   <string id="javascriptXXaskAgentOpenFolder" text="klasörü aç"/>
+   <string id="javascriptXXaskAgentRequestCopied" text="İstek panoya kopyalandı: ajanına yapıştır."/>
+   <string id="javascriptXXaskAgentFailed" text="Yapay zekâ ajanı için klasör kaydedilemedi."/>
+   <string id="htmlXXaskAgentDev" text="Bir mod geliştiriyorum:"/>
+   <string id="htmlXXaskAgentDevHint" text="İsteği modunun çalışma alanına yapıştır: ajan hatayı kaynak koduna kadar izleyebilir."/>
 
  </strings>
 </base>
