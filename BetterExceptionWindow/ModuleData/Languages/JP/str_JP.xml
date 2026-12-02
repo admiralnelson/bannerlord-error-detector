@@ -265,6 +265,31 @@
   <string id="BewRuleD6" text="セーブ定義にエラーがある：すべてのセーブが失敗する"/>
   <string id="BewRuleM6" text="このキャンペーンで以前使われた Mod が今は読み込まれていない"/>
   <string id="BewRuleS14" text="2 つのキャンペーンビヘイビアが同じセーブキーを共有している"/>
+  <string id="BewAdviceDuringSave" text="エラーはセーブ中に発生しました：もう一度セーブしても同じように失敗する可能性が高いです。"/>
+  <string id="BewAdviceDuringLoad" text="エラーはロード中に発生しました：キャンペーンは一部しか準備されていません。"/>
+  <string id="BewAdviceWorldChange" text="キャンペーンのアクションまたはイベントが途中で止まったため、ワールドの一部が中途半端に変わっている可能性があります。"/>
+  <string id="BewAdviceMission" text="エラーは戦闘またはミッション中に発生しました。"/>
+  <string id="BewAdviceUnknown" text="BEW はエラーが何を中断したか判断できませんでした。"/>
+  <string id="BewAdviceStillSaving" text="ゲームはセーブの途中でした。"/>
+  <string id="BewAdviceEncounter" text="遭遇中です：その途中の状態もセーブされます。"/>
+  <string id="BewAdviceRepeated" text="このエラーは {COUNT} 回発生しました。繰り返すたびにゲームロジックの一部が再度適用された可能性があります。"/>
+  <string id="BewAdviceTainted" text="このセッションでは以前のエラーを無視して続行しています。"/>
+  <string id="BewAdviceNoCheck" text="ワールド整合性チェックは実行されませんでした。"/>
+  <string id="BewAdviceDefinitions" text="セーブ定義にエラーがあります：ゲームはすべてのセーブを拒否します。"/>
+  <string id="BewAdviceRedFindings" text="ワールド整合性チェックで、ゲームがエラーを出す破損状態が {COUNT} 件見つかりました。セーブするとそれらは残ります。"/>
+  <string id="BewAdviceOrangeFindings" text="ワールド整合性チェックで、壊れた結び付きが {COUNT} 件見つかりました。セーブするとそれらは残ります。"/>
+  <string id="BewAdviceMemory" text="ゲームエンジンが無効なメモリを読み書きしました。メモリ上のデータはすでに壊れている可能性があります。"/>
+  <string id="BewVerdictSafe" text="安全"/>
+  <string id="BewVerdictCareful" text="注意"/>
+  <string id="BewVerdictRisky" text="危険"/>
+  <string id="BewVerdictDoNotSave" text="セーブしない"/>
+  <string id="BewSuggestSafe" text="ワールドは正常に見えます。それでも新しいスロットにセーブし、最後の通常セーブを残してください。"/>
+  <string id="BewSuggestCareful" text="新しいスロットにセーブし、古いセーブを残し、新しいセーブを一度ロードして動作を確認してください。"/>
+  <string id="BewSuggestRisky" text="ワールドはおそらく壊れています。新しいスロットにだけセーブし、できれば最後の通常セーブに戻ってください。"/>
+  <string id="BewSuggestDoNotSave" text="今セーブすると失敗するか、壊れたセーブになる可能性が高いです。バグ報告用のフォレンジックコピーは保存できますが、それで遊び続けないでください。"/>
+  <string id="BewForensicSaveButton" text="フォレンジックコピーを保存"/>
+  <string id="BewAdviceWaiting" text="セーブの助言：ワールド整合性チェックを待っています…"/>
+  <string id="BewAdviceTitle" text="セーブの助言："/>
 
  </strings>
 </base>

@@ -269,6 +269,31 @@
    <string id="BewRuleD6" text="Kayıt tanımlarında hatalar var: her kayıt başarısız olacak"/>
    <string id="BewRuleM6" text="Bu seferde daha önce kullanılan modül şu anda yüklü değil"/>
    <string id="BewRuleS14" text="İki sefer davranışı aynı kayıt anahtarını paylaşıyor"/>
+   <string id="BewAdviceDuringSave" text="Hata kaydetme sırasında oluştu: yeniden kaydetmek büyük olasılıkla aynı şekilde başarısız olur."/>
+   <string id="BewAdviceDuringLoad" text="Hata yükleme sırasında oluştu: sefer yalnızca kısmen hazırlandı."/>
+   <string id="BewAdviceWorldChange" text="Bir sefer eylemi veya olayı yarıda kaldı, bu yüzden dünyanın bir kısmı yarı yarıya değişmiş olabilir."/>
+   <string id="BewAdviceMission" text="Hata bir savaşta veya görevde oluştu."/>
+   <string id="BewAdviceUnknown" text="BEW hatanın neyi yarıda bıraktığını anlayamadı."/>
+   <string id="BewAdviceStillSaving" text="Oyun kaydetmenin ortasındaydı."/>
+   <string id="BewAdviceEncounter" text="Bir karşılaşmadasınız: yarım kalmış durumu da kaydedilir."/>
+   <string id="BewAdviceRepeated" text="Bu hata {COUNT} kez oluştu; her tekrar oyun mantığının bir kısmını yeniden uygulamış olabilir."/>
+   <string id="BewAdviceTainted" text="Bu oturumda önceki hatalar geçilerek devam edildi."/>
+   <string id="BewAdviceNoCheck" text="Dünya bütünlüğü denetimi çalışmadı."/>
+   <string id="BewAdviceDefinitions" text="Kayıt tanımlarında hatalar var: oyun her kaydı reddeder."/>
+   <string id="BewAdviceRedFindings" text="Dünya bütünlüğü denetimi oyunun hata vermesine neden olan {COUNT} bozuk durum buldu; kaydetmek onları tutar."/>
+   <string id="BewAdviceOrangeFindings" text="Dünya bütünlüğü denetimi {COUNT} bozuk bağlantı buldu; kaydetmek onları tutar."/>
+   <string id="BewAdviceMemory" text="Oyun motoru geçersiz belleği okudu veya yazdı; bellekteki veriler zaten bozulmuş olabilir."/>
+   <string id="BewVerdictSafe" text="Güvenli"/>
+   <string id="BewVerdictCareful" text="Dikkatli"/>
+   <string id="BewVerdictRisky" text="Riskli"/>
+   <string id="BewVerdictDoNotSave" text="Kaydetmeyin"/>
+   <string id="BewSuggestSafe" text="Dünya normal görünüyor. Yine de yeni bir yuvaya kaydedin ve son normal kaydınızı saklayın."/>
+   <string id="BewSuggestCareful" text="Yeni bir yuvaya kaydedin, eski kayıtlarınızı saklayın ve çalıştığını görmek için yeni kaydı bir kez yükleyin."/>
+   <string id="BewSuggestRisky" text="Dünya büyük olasılıkla bozuk. Yalnızca yeni bir yuvaya kaydedin ve tercihen son normal kaydınıza dönün."/>
+   <string id="BewSuggestDoNotSave" text="Şimdi kaydetmek büyük olasılıkla başarısız olur veya bozuk bir kayıt yazar. Hata raporu için adli bir kopya yine de kaydedilebilir; onunla oynamaya devam etmeyin."/>
+   <string id="BewForensicSaveButton" text="Adli kopya kaydet"/>
+   <string id="BewAdviceWaiting" text="Kayıt önerisi: dünya bütünlüğü denetimi bekleniyor..."/>
+   <string id="BewAdviceTitle" text="Kayıt önerisi:"/>
 
  </strings>
 </base>

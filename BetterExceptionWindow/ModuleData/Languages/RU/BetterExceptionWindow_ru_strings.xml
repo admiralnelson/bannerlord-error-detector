@@ -279,6 +279,31 @@
 <string id="BewRuleD6" text="В определениях сохранения есть ошибки: каждое сохранение завершится неудачей"/>
 <string id="BewRuleM6" text="Модуль, использованный ранее в этой кампании, сейчас не загружен"/>
 <string id="BewRuleS14" text="Два поведения кампании используют один ключ сохранения"/>
+<string id="BewAdviceDuringSave" text="Ошибка произошла во время сохранения: повторное сохранение, скорее всего, завершится так же."/>
+<string id="BewAdviceDuringLoad" text="Ошибка произошла во время загрузки: кампания подготовлена лишь частично."/>
+<string id="BewAdviceWorldChange" text="Действие или событие кампании было прервано, поэтому часть мира может быть изменена лишь наполовину."/>
+<string id="BewAdviceMission" text="Ошибка произошла в битве или миссии."/>
+<string id="BewAdviceUnknown" text="BEW не смог определить, что прервала ошибка."/>
+<string id="BewAdviceStillSaving" text="Игра была в процессе сохранения."/>
+<string id="BewAdviceEncounter" text="Вы находитесь в столкновении: его незавершенное состояние тоже сохранится."/>
+<string id="BewAdviceRepeated" text="Эта ошибка произошла {COUNT} раз; каждый повтор мог снова применить часть игровой логики."/>
+<string id="BewAdviceTainted" text="В этой сессии игра уже продолжалась после предыдущих ошибок."/>
+<string id="BewAdviceNoCheck" text="Проверка целостности мира не запускалась."/>
+<string id="BewAdviceDefinitions" text="В определениях сохранения есть ошибки: игра отклоняет любое сохранение."/>
+<string id="BewAdviceRedFindings" text="Проверка целостности мира нашла поврежденные состояния, из-за которых игра выдает ошибки: {COUNT}; сохранение их оставит."/>
+<string id="BewAdviceOrangeFindings" text="Проверка целостности мира нашла нарушенные связи: {COUNT}; сохранение их оставит."/>
+<string id="BewAdviceMemory" text="Игровой движок прочитал или записал недопустимую память; данные в памяти уже могут быть повреждены."/>
+<string id="BewVerdictSafe" text="Безопасно"/>
+<string id="BewVerdictCareful" text="Осторожно"/>
+<string id="BewVerdictRisky" text="Рискованно"/>
+<string id="BewVerdictDoNotSave" text="Не сохранять"/>
+<string id="BewSuggestSafe" text="Мир выглядит нормально. Все равно сохраните в новый слот и оставьте последнее обычное сохранение."/>
+<string id="BewSuggestCareful" text="Сохраните в новый слот, оставьте старые сохранения и один раз загрузите новое, чтобы проверить, что оно работает."/>
+<string id="BewSuggestRisky" text="Мир, вероятно, поврежден. Сохраняйте только в новый слот и лучше вернитесь к последнему обычному сохранению."/>
+<string id="BewSuggestDoNotSave" text="Сохранение сейчас, скорее всего, завершится ошибкой или запишет поврежденный файл. Можно сохранить копию для отчета об ошибке; не продолжайте играть на ней."/>
+<string id="BewForensicSaveButton" text="Сохранить копию для отчета"/>
+<string id="BewAdviceWaiting" text="Совет по сохранению: ожидание проверки целостности мира..."/>
+<string id="BewAdviceTitle" text="Совет по сохранению:"/>
 
  </strings>
 </base>

@@ -271,6 +271,31 @@
    <string id="BewRuleD6" text="存档定义有错误：每次保存都会失败"/>
    <string id="BewRuleM6" text="此战役之前使用过的模组现在未加载"/>
    <string id="BewRuleS14" text="两个战役行为共用同一个存档键"/>
+   <string id="BewAdviceDuringSave" text="错误发生在保存时：再次保存很可能以同样的方式失败。"/>
+   <string id="BewAdviceDuringLoad" text="错误发生在读档时：战役只完成了部分初始化。"/>
+   <string id="BewAdviceWorldChange" text="一个战役行动或事件被中断，世界的一部分可能只改变了一半。"/>
+   <string id="BewAdviceMission" text="错误发生在战斗或任务中。"/>
+   <string id="BewAdviceUnknown" text="BEW 无法判断错误中断了什么。"/>
+   <string id="BewAdviceStillSaving" text="游戏正在保存中。"/>
+   <string id="BewAdviceEncounter" text="你正处于遭遇中：它未完成的状态也会被保存。"/>
+   <string id="BewAdviceRepeated" text="此错误已发生 {COUNT} 次；每次重复都可能再次执行了部分游戏逻辑。"/>
+   <string id="BewAdviceTainted" text="本次游戏中之前的错误已被跳过继续。"/>
+   <string id="BewAdviceNoCheck" text="世界完整性检查没有运行。"/>
+   <string id="BewAdviceDefinitions" text="存档定义有错误：游戏会拒绝每次保存。"/>
+   <string id="BewAdviceRedFindings" text="世界完整性检查发现了 {COUNT} 个会导致游戏报错的损坏状态；保存会保留它们。"/>
+   <string id="BewAdviceOrangeFindings" text="世界完整性检查发现了 {COUNT} 个损坏的关联，保存会保留它们。"/>
+   <string id="BewAdviceMemory" text="游戏引擎读取或写入了无效内存；内存中的数据可能已经损坏。"/>
+   <string id="BewVerdictSafe" text="安全"/>
+   <string id="BewVerdictCareful" text="谨慎"/>
+   <string id="BewVerdictRisky" text="有风险"/>
+   <string id="BewVerdictDoNotSave" text="不要保存"/>
+   <string id="BewSuggestSafe" text="世界看起来正常。仍请保存到新的存档位，并保留你上一个正常存档。"/>
+   <string id="BewSuggestCareful" text="保存到新的存档位，保留旧存档，并读取一次新存档以确认它能正常使用。"/>
+   <string id="BewSuggestRisky" text="世界很可能已损坏。只保存到新的存档位，最好回到你上一个正常存档。"/>
+   <string id="BewSuggestDoNotSave" text="现在保存很可能失败或写出损坏的存档。你仍可以保存一份取证副本用于错误报告；不要继续用它游玩。"/>
+   <string id="BewForensicSaveButton" text="保存取证副本"/>
+   <string id="BewAdviceWaiting" text="保存建议：正在等待世界完整性检查……"/>
+   <string id="BewAdviceTitle" text="保存建议："/>
 
  </strings>
 </base>
