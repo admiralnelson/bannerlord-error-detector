@@ -163,8 +163,13 @@ Public Module IntegrityCheck
     ''' Sets <see cref="IntegrityFinding.Involved"/> for findings on objects from the last breadcrumbs. A breadcrumb
     ''' argument can be the PartyBase of a mobile party or settlement, so both sides are matched.
     ''' </summary>
-    Private Sub MarkInvolved(results As List(Of IntegrityCheckResult))
+    Private Sub MarkInvolved(results As List(Of IntegrityCheckResult), involved As IEnumerable(Of Object))
         Dim recent = Breadcrumbs.RecentObjects()
+        If involved IsNot Nothing Then
+            For Each obj In involved.Where(Function(o) o IsNot Nothing)
+                recent.Add(obj) ' the arguments of the event that was running
+            Next
+        End If
         If recent.Count = 0 Then Exit Sub
         For Each obj In recent.ToList()
             Dim party = TryCast(obj, PartyBase)
@@ -184,7 +189,8 @@ Public Module IntegrityCheck
 
     ''' <summary>Runs all checks. Returns Nothing when there is no campaign or this is not the game thread.</summary>
     ''' <param name="environmentOnly">Only the T0 checks: the error happened while loading, so the world is not set up yet.</param>
-    Public Function RunAll(Optional environmentOnly As Boolean = False, Optional budgetMs As Double = 2000) As List(Of IntegrityCheckResult)
+    Public Function RunAll(Optional environmentOnly As Boolean = False, Optional budgetMs As Double = 2000,
+                           Optional involved As IEnumerable(Of Object) = Nothing) As List(Of IntegrityCheckResult)
         If Campaign.Current Is Nothing OrElse Not ExceptionContext.IsMainThread Then Return Nothing
         Dim results As New List(Of IntegrityCheckResult)
         Dim total = Stopwatch.StartNew()
@@ -204,7 +210,7 @@ Public Module IntegrityCheck
             result.Milliseconds = watch.Elapsed.TotalMilliseconds
         Next
         Try
-            MarkInvolved(results)
+            MarkInvolved(results, involved)
         Catch
         End Try
         Return results

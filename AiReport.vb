@@ -245,7 +245,11 @@ Public Module AiReport
         md.Append("- Module that threw: ").Append(culprit).Append(vbLf)
         md.Append("- Likely impact: ").Append(ImpactText(context.Impact)).Append(vbLf)
         If context.InterruptedAction <> "" Then md.Append("- Interrupted campaign action: ").Append(context.InterruptedAction).Append(vbLf)
-        If context.InterruptedEvent <> "" Then md.Append("- Interrupted campaign event: ").Append(context.InterruptedEvent).Append(vbLf)
+        If context.InterruptedEvent <> "" Then
+            md.Append("- Interrupted campaign event: ").Append(context.InterruptedEvent)
+            If context.InterruptedEventArgs <> "" Then md.Append("(").Append(context.InterruptedEventArgs).Append(")")
+            md.Append(vbLf)
+        End If
         If context.ThrowingListener <> "" Then
             md.Append("- Event listener that threw: ").Append(context.ThrowingListener).Append(vbLf)
             md.Append("- Listeners of the same event that never ran because of it: ").Append(context.SkippedListeners.Count).

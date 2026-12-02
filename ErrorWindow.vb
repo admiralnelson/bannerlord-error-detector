@@ -134,7 +134,7 @@ Public Class ErrorWindow
             addRow(New TextObject("{=BewContextAction}Interrupted campaign action").ToString(), "<code>" & enc(context.InterruptedAction) & "</code>")
         End If
         If context.InterruptedEvent <> "" Then
-            addRow(New TextObject("{=BewContextEvent}Interrupted campaign event").ToString(), "<code>" & enc(context.InterruptedEvent) & "</code>")
+            addRow(New TextObject("{=BewContextEvent}Interrupted campaign event").ToString(), "<code>" & enc(context.InterruptedEvent & If(context.InterruptedEventArgs = "", "", "(" & context.InterruptedEventArgs & ")")) & "</code>")
         End If
         If context.ThrowingListener <> "" Then
             addRow(New TextObject("{=BewContextThrowingListener}Event listener that threw").ToString(), "<code>" & enc(context.ThrowingListener) & "</code>")

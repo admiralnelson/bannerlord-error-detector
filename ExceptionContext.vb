@@ -56,6 +56,11 @@ Public Class ExceptionContext
     Public Property InterruptedAction As String = ""
     ''' <summary>Innermost campaign event dispatch on the stack, e.g. "CampaignEventDispatcher.OnHeroKilled", or "".</summary>
     Public Property InterruptedEvent As String = ""
+    ''' <summary>What the interrupted event was about: its arguments, e.g. "garrison_party_1" for QuarterDailyPartyTick, or "".</summary>
+    Public Property InterruptedEventArgs As String = ""
+    ''' <summary>The argument objects of the interrupted event, for the integrity check (involved objects). Not written to reports.</summary>
+    <JsonIgnore>
+    Public Property InterruptedEventObjects As Object() = Nothing
     ''' <summary>The last recorded campaign events and actions, newest first (see Breadcrumbs).</summary>
     Public Property RecentEvents As New List(Of String)
     ''' <summary>"Type.Method (module)" of the campaign event listener that threw, or "".</summary>
@@ -154,6 +159,10 @@ Public Class ExceptionContext
         Catch
         End Try
         Try
+            ReadEventArgs(context, frames)
+        Catch
+        End Try
+        Try
             context.PatchedMethods = DescribePatchedFrames(frames, context.TranspilerModules)
         Catch
         End Try
@@ -179,6 +188,24 @@ Public Class ExceptionContext
         End Try
         Return context
     End Function
+
+    ''' <summary>
+    ''' The arguments of the innermost CampaignEventDispatcher call on the stack, from the slot Breadcrumbs keeps for each
+    ''' dispatcher method on this thread. Capture runs in the finalizer, on the thread that threw, so it is that call.
+    ''' </summary>
+    Private Shared Sub ReadEventArgs(context As ExceptionContext, frames As List(Of StackFrame))
+        If context.InterruptedEvent = "" Then Return
+        For Each frame In frames
+            Dim method = FrameMethod(frame)
+            If method?.DeclaringType IsNot GetType(CampaignEventDispatcher) Then Continue For
+            Dim args = Breadcrumbs.InFlightArgs(method)
+            If args IsNot Nothing Then
+                context.InterruptedEventObjects = args
+                context.InterruptedEventArgs = Breadcrumbs.DescribeArgs(args)
+            End If
+            Return
+        Next
+    End Sub
 
     ''' <summary>Sets Impact, InterruptedAction and InterruptedEvent from the frames and the captured state.</summary>
     Private Shared Sub Classify(context As ExceptionContext, frames As List(Of StackFrame))
@@ -391,6 +418,7 @@ Public Class ExceptionContext
 
     Public Sub Log()
         WriteLog("BetterExceptionWindow: exception context: " & Describe())
+        If InterruptedEventArgs <> "" Then WriteLog("BetterExceptionWindow:   event arguments: " & InterruptedEventArgs)
         If ThrowingListener <> "" Then
             WriteLog("BetterExceptionWindow:   listener that threw: " & ThrowingListener &
                      " (" & SkippedListeners.Count & " of " & ListenerCount & " listeners skipped)")
@@ -414,7 +442,7 @@ Public Class ExceptionContext
     ''' </summary>
     Public Sub RunIntegrityCheck()
         If Not HasCampaign Then Exit Sub
-        IntegrityResults = IntegrityCheck.RunAll(environmentOnly:=(Impact = ImpactKind.DuringLoad)) ' a half-loaded world would only give false findings
+        IntegrityResults = IntegrityCheck.RunAll(environmentOnly:=(Impact = ImpactKind.DuringLoad), involved:=InterruptedEventObjects) ' a half-loaded world would only give false findings
         If IntegrityResults Is Nothing Then Exit Sub
         For Each line In IntegrityCheck.Describe(IntegrityResults).Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries)
             WriteLog("BetterExceptionWindow:   " & line.Trim())

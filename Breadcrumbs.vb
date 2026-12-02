@@ -117,9 +117,117 @@ Public Module Breadcrumbs
                 Console.WriteLine("BetterExceptionWindow: breadcrumb patch failed for " & target.Value & ": " & ex.Message)
             End Try
         Next
+        Dim argsOnly = InstallInFlight(harmony)
         installedAt = Stopwatch.GetTimestamp()
-        Console.WriteLine("BetterExceptionWindow: breadcrumbs on " & patched & " campaign, mission and player methods (" & watch.ElapsedMilliseconds & " ms)")
+        Console.WriteLine("BetterExceptionWindow: breadcrumbs on " & patched & " campaign, mission and player methods, event arguments only on " &
+                          argsOnly & " more (" & watch.ElapsedMilliseconds & " ms)")
     End Sub
+
+    ''' <summary>Slot per CampaignEventDispatcher method, for <see cref="InFlightArgs"/>. Filled once in Install, then only read.</summary>
+    Private ReadOnly dispatcherSlots As New Dictionary(Of MethodBase, Integer)
+    Private Const MaxInFlightArgs As Integer = 3
+    ''' <summary>Per thread (parallel ticks): the last arguments each dispatcher method was called with on this thread.</summary>
+    <ThreadStatic> Private slotArgs As Object(,)
+    <ThreadStatic> Private slotCounts As Integer()
+
+    ''' <summary>
+    ''' Every CampaignEventDispatcher method gets a slot with the arguments of its last call on each thread, so an
+    ''' exception that unwinds through one can name what the event was about ("QuarterDailyPartyTick(garrison_party_1)").
+    ''' The recorded events fill it from RecordPrefix. The ones left out of the breadcrumbs (per-party and
+    ''' per-settlement ticks, noisy events) get a lighter prefix that only stores references: no buffer, no lock, no
+    ''' text. Only leading reference-type parameters are kept, at most 3. Returns how many methods got that prefix.
+    ''' </summary>
+    Private Function InstallInFlight(harmony As Harmony) As Integer
+        Dim flags = BindingFlags.Public Or BindingFlags.Instance Or BindingFlags.DeclaredOnly
+        Dim methods = GetType(CampaignEventDispatcher).GetMethods(flags).
+            Where(Function(m) m.ReturnType Is GetType(Void) AndAlso Not m.IsSpecialName AndAlso Not m.IsGenericMethodDefinition).ToList()
+        For Each method In methods
+            dispatcherSlots(method) = dispatcherSlots.Count
+        Next
+        Dim patched = 0
+        For Each method In methods
+            If targets.ContainsKey(method) Then Continue For ' recorded: RecordPrefix stores the arguments
+            Dim arity = 0
+            For Each parameter In method.GetParameters()
+                If arity = MaxInFlightArgs OrElse parameter.ParameterType.IsValueType OrElse parameter.ParameterType.IsByRef Then Exit For
+                arity += 1
+            Next
+            If arity = 0 Then Continue For
+            Try
+                Dim prefix As New HarmonyMethod(AccessTools.Method(GetType(Breadcrumbs), "InFlightPrefix" & arity))
+                harmony.Patch(method, prefix:=prefix)
+                targets(method) = New Target With {.Label = "Arguments " & method.Name}
+                patched += 1
+            Catch ex As Exception
+                Console.WriteLine("BetterExceptionWindow: event argument patch failed for " & method.Name & ": " & ex.Message)
+            End Try
+        Next
+        Return patched
+    End Function
+
+    Private Sub InFlightPrefix1(__originalMethod As MethodBase, __0 As Object)
+        InFlightStore(__originalMethod, __0, Nothing, Nothing, 1)
+    End Sub
+
+    Private Sub InFlightPrefix2(__originalMethod As MethodBase, __0 As Object, __1 As Object)
+        InFlightStore(__originalMethod, __0, __1, Nothing, 2)
+    End Sub
+
+    Private Sub InFlightPrefix3(__originalMethod As MethodBase, __0 As Object, __1 As Object, __2 As Object)
+        InFlightStore(__originalMethod, __0, __1, __2, 3)
+    End Sub
+
+    ''' <summary>The arguments-only prefix. Must never throw.</summary>
+    Private Sub InFlightStore(method As MethodBase, a0 As Object, a1 As Object, a2 As Object, count As Integer)
+        Dim started = Stopwatch.GetTimestamp()
+        Dim target As Target = Nothing
+        Try
+            If Not RecordBreadcrumbs Then Exit Sub
+            StoreInFlight(method, a0, a1, a2, count)
+            targets.TryGetValue(method, target)
+        Catch
+        Finally
+            If target IsNot Nothing Then
+                Interlocked.Increment(target.Calls)
+                Interlocked.Add(target.Ticks, Stopwatch.GetTimestamp() - started)
+                If Not ExceptionContext.IsMainThread Then Interlocked.Increment(target.WorkerCalls)
+            End If
+        End Try
+    End Sub
+
+    Private Sub StoreInFlight(method As MethodBase, a0 As Object, a1 As Object, a2 As Object, count As Integer)
+        Dim slot As Integer
+        If Not dispatcherSlots.TryGetValue(method, slot) Then Exit Sub
+        If slotArgs Is Nothing Then
+            slotArgs = New Object(dispatcherSlots.Count - 1, MaxInFlightArgs - 1) {}
+            slotCounts = New Integer(dispatcherSlots.Count - 1) {}
+        End If
+        slotArgs(slot, 0) = a0
+        slotArgs(slot, 1) = a1
+        slotArgs(slot, 2) = a2
+        slotCounts(slot) = count
+    End Sub
+
+    ''' <summary>
+    ''' The arguments of the last call of a CampaignEventDispatcher method on this thread, or Nothing. Called while an
+    ''' exception unwinds through that method, on the same thread, this is the event that was running.
+    ''' </summary>
+    Public Function InFlightArgs(method As MethodBase) As Object()
+        Dim slot As Integer
+        If method Is Nothing OrElse slotArgs Is Nothing OrElse Not dispatcherSlots.TryGetValue(method, slot) Then Return Nothing
+        Dim count = slotCounts(slot)
+        If count = 0 Then Return Nothing
+        Dim result(count - 1) As Object
+        For i = 0 To count - 1
+            result(i) = slotArgs(slot, i)
+        Next
+        Return result
+    End Function
+
+    ''' <summary>"garrison_party_1, Lancaster_town" for a report.</summary>
+    Public Function DescribeArgs(args As Object()) As String
+        Return FormatArgs(args)
+    End Function
 
     Private Iterator Function FindTargets() As IEnumerable(Of KeyValuePair(Of MethodBase, String))
         Dim flags = BindingFlags.Public Or BindingFlags.Instance Or BindingFlags.DeclaredOnly
@@ -161,6 +269,10 @@ Public Module Breadcrumbs
             ' Agent methods: only the player's agent, not every soldier on the field.
             If target.PlayerOnly AndAlso Not (TypeOf __instance Is Agent AndAlso DirectCast(__instance, Agent).IsMainAgent) Then Exit Sub
             Add(target.Label, __args)
+            If __args IsNot Nothing AndAlso __args.Length > 0 AndAlso dispatcherSlots.ContainsKey(__originalMethod) Then
+                StoreInFlight(__originalMethod, __args(0), If(__args.Length > 1, __args(1), Nothing), If(__args.Length > 2, __args(2), Nothing),
+                              Math.Min(__args.Length, MaxInFlightArgs))
+            End If
         Catch
         Finally
             If target IsNot Nothing Then
