@@ -138,7 +138,7 @@ Public Class ErrorWindow
                 skipped = enc(New TextObject("{=BewContextNoSkippedListeners}none: it was the last listener of this event").ToString())
             Else
                 Dim list As New StringBuilder(enc(New TextObject("{=BewContextSkippedListenersNote}These listeners of the same event never ran, so their part of the game logic did not happen:").ToString()))
-                list.Append("<ol style='margin:0; padding-left:20px'>")
+                list.Append("<ol style='margin:0; padding-left:3.5em'>")
                 For Each listener In context.SkippedListeners.Take(30)
                     list.Append("<li><code>").Append(enc(listener)).Append("</code></li>")
                 Next
@@ -150,7 +150,7 @@ Public Class ErrorWindow
         End If
         If context.PatchedMethods.Count > 0 Then
             Dim list As New StringBuilder(enc(New TextObject("{=BewContextPatchedMethodsNote}Mods changed these game methods on the stack (shown there as Method_PatchN). A transpiler rewrites the method's own code, so an error that seems to come from game code can come from one of these mods:").ToString()))
-            list.Append("<ol style='margin:0; padding-left:20px'>")
+            list.Append("<ol style='margin:0; padding-left:3.5em'>")
             For Each patched In context.PatchedMethods.Take(20)
                 list.Append("<li><code>").Append(enc(patched)).Append("</code></li>")
             Next
@@ -164,7 +164,7 @@ Public Class ErrorWindow
         If Not context.OnMainThread Then state &= ", worker thread"
         addRow(New TextObject("{=BewContextState}Game state").ToString(), "<code>" & enc(state) & "</code>")
         If context.RecentEvents.Count > 0 Then
-            Dim list As New StringBuilder("<ol style='margin:0; padding-left:20px'>")
+            Dim list As New StringBuilder("<ol style='margin:0; padding-left:3.5em'>")
             For Each crumb In context.RecentEvents.Take(15)
                 list.Append("<li><code>").Append(enc(crumb)).Append("</code></li>")
             Next
