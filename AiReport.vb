@@ -146,12 +146,56 @@ Public Module AiReport
                 Using reader As New StreamReader(stream, Encoding.UTF8)
                     Dim lines = reader.ReadToEnd().Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries).ToList()
                     If stream.Length > TailBytes AndAlso lines.Count > 0 Then lines.RemoveAt(0) ' cut in the middle
+                    lines = FoldRepeats(lines)
                     log.Tail.AddRange(lines.Skip(Math.Max(0, lines.Count - tailLines)))
                 End Using
             End Using
         Catch
         End Try
         Return log
+    End Function
+
+    ''' <summary>
+    ''' Folds runs of 3 or more similar "text: value" lines (same text, numbers ignored) into one, e.g. "[first time]
+    ''' Null object reference found with ID: a, b, c, ... (63 similar lines until [last time])". Loading floods the log
+    ''' with such lines and they would push the useful end out. Stack frames are never folded.
+    ''' </summary>
+    Private Function FoldRepeats(lines As List(Of String)) As List(Of String)
+        Dim result As New List(Of String)
+        Dim keyOf = Function(line As String) As String
+                        Dim text = Regex.Replace(StripTimestamp(line), "\d+", "#")
+                        Dim colon = text.LastIndexOf(": ")
+                        If colon < 10 OrElse text.StartsWith(" ") OrElse text.StartsWith("BetterExceptionWindow") Then Return Nothing ' stack frames and BEW's own lines are never folded
+                        Return text.Substring(0, colon + 2)
+                    End Function
+        Dim i = 0
+        While i < lines.Count
+            Dim key = keyOf(lines(i))
+            Dim j = i + 1
+            While key IsNot Nothing AndAlso j < lines.Count AndAlso keyOf(lines(j)) = key
+                j += 1
+            End While
+            Dim count = j - i
+            If count < 3 Then
+                result.AddRange(lines.GetRange(i, count))
+            Else
+                Dim first = lines(i)
+                Dim stamp = If(first.StartsWith("[") AndAlso first.IndexOf("] ") > 0, first.Substring(0, first.IndexOf("] ") + 1), "")
+                Dim lastLine = lines(j - 1)
+                Dim lastStamp = If(lastLine.StartsWith("[") AndAlso lastLine.IndexOf("] ") > 0, lastLine.Substring(0, lastLine.IndexOf("] ") + 1), "")
+                Dim firstText = StripTimestamp(first)
+                Dim values = lines.GetRange(i, Math.Min(count, 8)).Select(Function(l) AfterLastColon(StripTimestamp(l)))
+                result.Add(stamp & " " & firstText.Substring(0, firstText.LastIndexOf(": ") + 2) & String.Join(", ", values) &
+                           If(count > 8, ", ...", "") & " (" & count & " similar lines until " & lastStamp & ")")
+            End If
+            i = j
+        End While
+        Return result
+    End Function
+
+    Private Function AfterLastColon(text As String) As String
+        Dim colon = text.LastIndexOf(": ")
+        Return If(colon < 0, text, text.Substring(colon + 2)).Trim()
     End Function
 
     ''' <summary>"[13:52:18.401] text" -> "text".</summary>
