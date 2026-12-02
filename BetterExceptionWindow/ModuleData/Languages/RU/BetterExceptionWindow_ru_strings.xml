@@ -325,8 +325,6 @@
 <string id="javascriptXXaskAgentFailed" text="Не удалось сохранить папку для ИИ-агента."/>
 <string id="htmlXXaskAgentDev" text="Я разрабатываю мод:"/>
 <string id="htmlXXaskAgentDevHint" text="Вставьте запрос в рабочей папке своего мода: агент сможет проследить ошибку до вашего исходного кода."/>
-<string id="javascriptXXaskAgentWorking" text="Папка готовится... Декомпиляция кода может занять несколько секунд."/>
-<string id="javascriptXXaskAgentNoDnspy" text="Совет: установите dnSpy через &lt;a href=&apos;#dnspy&apos; onclick=&apos;GoToDnspy()&apos;&gt;перезапуск программы в режиме отладки&lt;/a&gt; выше или с &lt;a href=&apos;https://github.com/dnSpyEx/dnSpy/releases&apos;&gt;GitHub&lt;/a&gt; и подготовьте папку снова: тогда в ней будет и код на C# в месте ошибки."/>
 
  </strings>
 </base>

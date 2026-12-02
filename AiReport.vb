@@ -1,10 +1,8 @@
-Imports System.Diagnostics
 Imports System.IO
 Imports System.Net
 Imports System.Reflection
 Imports System.Text
 Imports System.Text.RegularExpressions
-Imports System.Threading.Tasks
 Imports EngineUtilities = TaleWorlds.Engine.Utilities
 Imports HarmonyLib
 Imports Newtonsoft.Json
@@ -383,9 +381,7 @@ Public Module AiReport
         write("code.txt", DescribeCode(ex, context))
         write("breadcrumbs.txt", If(context Is Nothing, "", String.Join(vbLf, context.RecentEvents)))
         write("modlist.txt", DescribeModules())
-        Dim decompiled = DecompileTypes(folder, CodeMethods(ex, context, 5))
-        write("tools.txt", DescribeTools() & vbLf & "Decompiled into decompiled\ when this folder was saved:" & vbLf &
-              String.Join(vbLf, decompiled.Select(Function(line) "  " & line)) & vbLf)
+        write("tools.txt", DescribeTools())
         Dim json As New Dictionary(Of String, Object) From {
             {"Time", DateTime.Now.ToString("o")},
             {"BewVersion", GetVersionString()},
@@ -756,7 +752,7 @@ Public Module AiReport
     Private Function DescribeCode(ex As Exception, context As ExceptionContext) As String
         Dim text As New StringBuilder()
         text.Append("IL of the methods at the top of the stack, throw point first (read with Harmony from the loaded assemblies).").Append(vbLf)
-        text.Append("Use a decompiler for C# (see tools.txt and decompiled\ if present).").Append(vbLf)
+        text.Append("For C#, decompile these types yourself (see tools.txt and AGENTS.md, Decompiling).").Append(vbLf)
         For Each method In CodeMethods(ex, context, 5)
             text.Append(vbLf).Append("=== ").Append(MethodName(method)).Append(" ===").Append(vbLf)
             Dim asm = method.DeclaringType?.Assembly
@@ -783,87 +779,6 @@ Public Module AiReport
             End If
         Next
         Return text.ToString()
-    End Function
-
-    Public ReadOnly Property DnspyConsolePath As String
-        Get
-            Return Path.GetFullPath(Path.Combine(DnspyDir, "dnSpy.Console.exe"))
-        End Get
-    End Property
-
-    ''' <summary>
-    ''' C# of the types at the top of the stack, decompiled with BEW's dnSpy.Console.exe into decompiled\&lt;type&gt;.cs,
-    ''' one process per type, in parallel, at most 45 seconds in all. dnSpy writes a type to standard output with
-    ''' --type; if it wrote nothing there, the files it wrote with -o are taken instead. Returns one line per type for
-    ''' tools.txt, or a line saying dnSpy is not installed.
-    ''' </summary>
-    Private Function DecompileTypes(folder As String, methods As List(Of MethodBase)) As List(Of String)
-        Dim report As New List(Of String)
-        If Not File.Exists(DnspyConsolePath) OrElse DnspyInstaller.IsInstalling Then
-            report.Add("not decompiled: dnSpy.Console.exe is not installed (see AGENTS.md, Decompiling)")
-            Return report
-        End If
-        Dim types = methods.Select(Function(m) OutermostType(m.DeclaringType)).
-            Where(Function(t) t IsNot Nothing AndAlso Not String.IsNullOrEmpty(t.Assembly.Location)).Distinct().Take(4).ToList()
-        If types.Count = 0 Then Return report
-        Dim output = Path.Combine(folder, "decompiled")
-        Directory.CreateDirectory(output)
-        Dim jobs = types.Select(Function(t) Task.Run(Function() DecompileType(t, output))).ToArray()
-        Task.WaitAll(jobs, TimeSpan.FromSeconds(45))
-        For i = 0 To jobs.Length - 1
-            report.Add(types(i).FullName & ": " & If(jobs(i).IsCompleted, jobs(i).Result, "still running after 45 s, skipped"))
-        Next
-        Return report
-    End Function
-
-    Private Function OutermostType(type As Type) As Type
-        While type?.DeclaringType IsNot Nothing
-            type = type.DeclaringType
-        End While
-        Return type
-    End Function
-
-    Private Function DecompileType(type As Type, output As String) As String
-        Dim target = Path.Combine(output, type.FullName & ".cs")
-        Dim scratch = Path.Combine(output, "_" & type.FullName)
-        Try
-            Dim info As New ProcessStartInfo(DnspyConsolePath,
-                "--no-sln -t """ & type.FullName & """ -o """ & scratch & """ """ & type.Assembly.Location & """") With {
-                .UseShellExecute = False, .CreateNoWindow = True,
-                .RedirectStandardOutput = True, .RedirectStandardError = True,
-                .WorkingDirectory = Path.GetDirectoryName(type.Assembly.Location)}
-            Using proc = Process.Start(info)
-                Dim stdout = proc.StandardOutput.ReadToEndAsync()
-                Dim stderr = proc.StandardError.ReadToEndAsync()
-                If Not proc.WaitForExit(40000) Then
-                    Try
-                        proc.Kill()
-                    Catch
-                    End Try
-                    Return "timed out"
-                End If
-                If stdout.Result.Contains("{") Then
-                    File.WriteAllText(target, stdout.Result)
-                    Return "ok"
-                End If
-                Dim written = If(Directory.Exists(scratch), Directory.GetFiles(scratch, "*.cs", SearchOption.AllDirectories), New String() {})
-                Dim match = written.FirstOrDefault(Function(f) Path.GetFileNameWithoutExtension(f) = type.Name)
-                If match Is Nothing AndAlso written.Length = 1 Then match = written(0)
-                If match IsNot Nothing Then
-                    File.Copy(match, target, True)
-                    Return "ok"
-                End If
-                Dim message = (stderr.Result & " " & stdout.Result).Trim()
-                Return "failed (exit " & proc.ExitCode & "): " & If(message.Length > 300, message.Substring(0, 300), message)
-            End Using
-        Catch e As Exception
-            Return "failed: " & e.Message
-        Finally
-            Try
-                If Directory.Exists(scratch) Then Directory.Delete(scratch, True)
-            Catch
-            End Try
-        End Try
     End Function
 
     Private Sub AppendLines(text As StringBuilder, lines As List(Of String))

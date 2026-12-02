@@ -13,7 +13,6 @@ You are helping someone find out why Mount & Blade II: Bannerlord stopped with a
 - `harmony.txt`: every Harmony patch on the methods in the stack: owner, kind, priority, patch method, module.
 - `code.txt`: the IL of the methods at the top of the stack, so you can read the code that failed without a
   decompiler. For a method changed by a transpiler it also shows, as a diff, the IL that really ran.
-- `decompiled\` (if present): C# of the types at the top of the stack, decompiled with BEW's dnSpy.
 - `breadcrumbs.txt`: the last campaign events and actions before the error, newest first.
 - `modlist.txt`: the active modules in load order with version and folder.
 - `context.json`: BEW's analysis as JSON.
@@ -45,18 +44,15 @@ You are helping someone find out why Mount & Blade II: Bannerlord stopped with a
 
 ## Decompiling
 
-`code.txt` has the IL of the methods where it failed. For C#: when BEW's dnSpy was installed, BEW already
-decompiled the types at the top of the stack into `decompiled\` (the result per type is at the end of `tools.txt`).
-For anything else, check `tools.txt`, then check again yourself (the player may have installed it since):
+Mods rarely ship their source, but their DLLs can be decompiled. Check `tools.txt`, then check again yourself (the
+player may have installed it since):
 
 1. BEW's dnSpy: `{{DNSPY_CONSOLE}}`. Run it with `--help` first to see its options, then decompile only the
    types you need into `decompiled\` in this folder.
 2. Otherwise `ilspycmd`, if it is on the PATH.
-3. Otherwise tell the player that you can see more with a decompiler, and how to get one:
-   - from BEW: error window, Troubleshoot, "Restart the program in debug mode", install link (or BEW's options in
-     the Mod Options menu); BEW then decompiles the code of the next error by itself;
-   - or from GitHub: https://github.com/dnSpyEx/dnSpy/releases (`dnSpy-netframework.zip`), unpacked anywhere.
-   Do not download decompilers yourself unless the player agrees.
+3. Otherwise ask the player to install dnSpy from BEW (error window, Troubleshoot, "Restart the program in debug
+   mode", install link; or BEW's options in the Mod Options menu). Do not download decompilers yourself unless the
+   player agrees.
 
 Decompile only what the evidence points at: the types of the frames in `stack.txt` and the patch classes in
 `harmony.txt`, not whole assemblies. The game's own code is in `{{GAME_BIN}}` (TaleWorlds.*.dll) and in the

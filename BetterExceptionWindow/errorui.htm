@@ -1470,28 +1470,17 @@
         }
         function PrepareAiAgent() {
             var status = document.getElementById("askAgentStatus"),
-                button = document.getElementById("askAgentButton");
+                isDeveloper = document.getElementById("askAgentDevCheck").checked,
+                folder = window.external.PrepareAiAgent(isDeveloper, isDeveloper ? document.getElementById("askAgentDevModule").value : "");
             status.style.display = "block";
-            status.innerHTML = "<i>{javascriptXXaskAgentWorking}</i>";
-            button.disabled = true;
-            // Let the page show the message first: decompiling the code can take a few seconds.
-            setTimeout(function () {
-                var isDeveloper = document.getElementById("askAgentDevCheck").checked,
-                    folder = window.external.PrepareAiAgent(isDeveloper, isDeveloper ? document.getElementById("askAgentDevModule").value : "");
-                button.disabled = false;
-                if (folder) {
-                    status.innerHTML = "<b>{javascriptXXaskAgentSaved}</b> <code id='askAgentFolder'></code> " +
-                        "(<a href='#' onclick='window.external.OpenAiBundleFolder()'>{javascriptXXaskAgentOpenFolder}</a>)<br />" +
-                        "{javascriptXXaskAgentRequestCopied}" +
-                        (window.external.IsdnSpyAvailable() ? "" : "<br />{javascriptXXaskAgentNoDnspy}");
-                    document.getElementById("askAgentFolder").innerText = folder;
-                } else {
-                    status.innerHTML = "<b style='color:darkred'>{javascriptXXaskAgentFailed}</b>";
-                }
-            }, 50);
-        }
-        function GoToDnspy() {
-            GoToTroubleshootOption("dnspy");
+            if (folder) {
+                status.innerHTML = "<b>{javascriptXXaskAgentSaved}</b> <code id='askAgentFolder'></code> " +
+                    "(<a href='#' onclick='window.external.OpenAiBundleFolder()'>{javascriptXXaskAgentOpenFolder}</a>)<br />" +
+                    "{javascriptXXaskAgentRequestCopied}";
+                document.getElementById("askAgentFolder").innerText = folder;
+            } else {
+                status.innerHTML = "<b style='color:darkred'>{javascriptXXaskAgentFailed}</b>";
+            }
         }
         // "I'm developing a mod": the mods to pick from, most likely first; ticked when the mod's source is on this machine.
         function LoadAgentDev() {
