@@ -264,6 +264,38 @@ Public Module CrashTests
         Return party.StringId & " moved out of " & corruptedGarrisonHome.StringId & " (P9). Run bew.integrity_check, or let time run to get the AI crash."
     End Function
 
+    ''' <summary>The lord bew.corrupt_prisoner made a prisoner, and the state to give back.</summary>
+    Private corruptedPrisoner As Hero = Nothing
+    Private corruptedPrisonerState As Hero.CharacterStates
+
+    ''' <summary>
+    ''' bew.corrupt_prisoner [off] - puts a lord who is waiting in a settlement into the prisoner state without any
+    ''' party or settlement holding them, like a TakePrisonerAction cut off half-way (integrity case H6). off gives
+    ''' the old state back.
+    ''' </summary>
+    <CommandLineFunctionality.CommandLineArgumentFunction("corrupt_prisoner", "bew")>
+    Public Function CorruptPrisonerCommand(args As List(Of String)) As String
+        If Campaign.Current Is Nothing Then Return "Start or load a campaign first."
+        Dim arg = If(args IsNot Nothing AndAlso args.Count > 0, args(0).Trim(), "")
+        If arg.Equals("off", StringComparison.OrdinalIgnoreCase) Then
+            If corruptedPrisoner Is Nothing Then Return "No lord was made a prisoner."
+            corruptedPrisoner.ChangeState(corruptedPrisonerState)
+            Dim restored = corruptedPrisoner.StringId & " is " & corruptedPrisonerState.ToString() & " again."
+            corruptedPrisoner = Nothing
+            Return restored
+        End If
+        If corruptedPrisoner IsNot Nothing Then Return corruptedPrisoner.StringId & " is already a broken prisoner; use bew.corrupt_prisoner off first."
+        Dim lord = Hero.AllAliveHeroes.FirstOrDefault(
+            Function(h) h.IsLord AndAlso Not h.IsChild AndAlso h.HeroState = Hero.CharacterStates.Active AndAlso
+                h.Clan IsNot Clan.PlayerClan AndAlso h.PartyBelongedTo Is Nothing AndAlso h.StayingInSettlement IsNot Nothing AndAlso
+                h.GovernorOf Is Nothing)
+        If lord Is Nothing Then Return "No lord is waiting in a settlement right now; try again later."
+        corruptedPrisoner = lord
+        corruptedPrisonerState = lord.HeroState
+        lord.ChangeState(Hero.CharacterStates.Prisoner)
+        Return lord.StringId & " (" & lord.Name?.ToString() & ") is now a prisoner nobody holds (H6). Run bew.integrity_check; bew.corrupt_prisoner off undoes it."
+    End Function
+
     ''' <summary>Called from the BEW submodule's OnApplicationTick, inside the game's tick.</summary>
     Public Sub TickCrashTests()
         If listenerFired <> 0 AndAlso Threading.Interlocked.Exchange(listenerFired, 0) <> 0 Then
