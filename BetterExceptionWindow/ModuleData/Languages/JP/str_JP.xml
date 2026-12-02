@@ -311,6 +311,8 @@
   <string id="javascriptXXaskAgentFailed" text="AI エージェント用のフォルダを保存できませんでした。"/>
   <string id="htmlXXaskAgentDev" text="Mod を開発しています："/>
   <string id="htmlXXaskAgentDevHint" text="依頼文は Mod のワークスペースで貼り付けてください。エージェントがエラーをソースコードまでたどれます。"/>
+  <string id="javascriptXXaskAgentCopyAgain" text="もう一度コピー"/>
+  <string id="javascriptXXaskAgentCopyFailed" text="依頼文をクリップボードにコピーできませんでした。"/>
 
  </strings>
 </base>

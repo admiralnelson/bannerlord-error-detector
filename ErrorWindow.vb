@@ -568,12 +568,9 @@ Public Class ErrorWindow
             If isDeveloper Then AiDeveloperModule = devModule
             SaveSettings()
             aiBundleFolder = AiReport.WriteBundle(exceptionData, Context, OccurrenceCount, GetAdviseOnAttemptContinue(), screenshot, devModule)
+            aiBundleModule = devModule
             ExceptionContext.WriteLog("BetterExceptionWindow: ai bundle written to " & aiBundleFolder)
-            Try
-                Clipboard.SetDataObject(AiReport.AgentRequest(aiBundleFolder, devModule), True, 5, 100)
-            Catch ex As Exception
-                ExceptionContext.WriteLog("BetterExceptionWindow: could not copy the ai agent request: " & ex.Message)
-            End Try
+            CopyAiAgentRequest()
             Return aiBundleFolder
         Catch ex As Exception
             ExceptionContext.WriteLog("BetterExceptionWindow: could not write the ai bundle: " & ex.Message)
@@ -605,7 +602,19 @@ Public Class ErrorWindow
         Catch
         End Try
     End Sub
+    ''' <summary>Copies the request for the last saved AI agent folder to the clipboard (again).</summary>
+    Public Function CopyAiAgentRequest() As Boolean
+        If aiBundleFolder = "" Then Return False
+        Try
+            Clipboard.SetDataObject(AiReport.AgentRequest(aiBundleFolder, aiBundleModule), True, 5, 100)
+            Return True
+        Catch ex As Exception
+            ExceptionContext.WriteLog("BetterExceptionWindow: could not copy the ai agent request: " & ex.Message)
+            Return False
+        End Try
+    End Function
     Private aiBundleFolder As String = ""
+    Private aiBundleModule As String = ""
     Private screenshotAttached As Boolean = False
     Private aiScreenshotTaken As Boolean = False
     Public Function CanAttemptToContinue() As Boolean

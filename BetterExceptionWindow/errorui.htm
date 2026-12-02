@@ -1482,10 +1482,21 @@
             if (folder) {
                 status.innerHTML = "<b>{javascriptXXaskAgentSaved}</b> <code id='askAgentFolder'></code> " +
                     "(<a href='#' onclick='window.external.OpenAiBundleFolder()'>{javascriptXXaskAgentOpenFolder}</a>)<br />" +
-                    "{javascriptXXaskAgentRequestCopied}";
+                    "<span id='askAgentCopyStatus'>{javascriptXXaskAgentRequestCopied}</span> " +
+                    "(<a href='#' onclick='CopyAiAgentRequest(); return false;'>{javascriptXXaskAgentCopyAgain}</a>)";
                 document.getElementById("askAgentFolder").innerText = folder;
             } else {
                 status.innerHTML = "<b style='color:darkred'>{javascriptXXaskAgentFailed}</b>";
+            }
+        }
+        function CopyAiAgentRequest() {
+            var copyStatus = document.getElementById("askAgentCopyStatus");
+            if (window.external.CopyAiAgentRequest()) {
+                copyStatus.innerHTML = "{javascriptXXaskAgentRequestCopied}";
+                copyStatus.style.fontWeight = "bold";
+                setTimeout(function () { copyStatus.style.fontWeight = "normal"; }, 800);
+            } else {
+                copyStatus.innerHTML = "<b style='color:darkred'>{javascriptXXaskAgentCopyFailed}</b>";
             }
         }
         // "I'm developing a mod": the mods to pick from, most likely first; ticked when the mod's source is on this machine.

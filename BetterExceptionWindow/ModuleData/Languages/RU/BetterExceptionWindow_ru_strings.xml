@@ -325,6 +325,8 @@
 <string id="javascriptXXaskAgentFailed" text="Не удалось сохранить папку для ИИ-агента."/>
 <string id="htmlXXaskAgentDev" text="Я разрабатываю мод:"/>
 <string id="htmlXXaskAgentDevHint" text="Вставьте запрос в рабочей папке своего мода: агент сможет проследить ошибку до вашего исходного кода."/>
+<string id="javascriptXXaskAgentCopyAgain" text="скопировать снова"/>
+<string id="javascriptXXaskAgentCopyFailed" text="Не удалось скопировать запрос в буфер обмена."/>
 
  </strings>
 </base>

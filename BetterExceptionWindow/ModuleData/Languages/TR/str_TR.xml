@@ -315,6 +315,8 @@
    <string id="javascriptXXaskAgentFailed" text="Yapay zekâ ajanı için klasör kaydedilemedi."/>
    <string id="htmlXXaskAgentDev" text="Bir mod geliştiriyorum:"/>
    <string id="htmlXXaskAgentDevHint" text="İsteği modunun çalışma alanına yapıştır: ajan hatayı kaynak koduna kadar izleyebilir."/>
+   <string id="javascriptXXaskAgentCopyAgain" text="tekrar kopyala"/>
+   <string id="javascriptXXaskAgentCopyFailed" text="İstek panoya kopyalanamadı."/>
 
  </strings>
 </base>

@@ -317,6 +317,8 @@
    <string id="javascriptXXaskAgentFailed" text="无法为 AI 智能体保存文件夹。"/>
    <string id="htmlXXaskAgentDev" text="我正在开发一个模组："/>
    <string id="htmlXXaskAgentDevHint" text="在你的模组的工作区中粘贴这条请求：智能体可以把错误追踪到你的源代码。"/>
+   <string id="javascriptXXaskAgentCopyAgain" text="再次复制"/>
+   <string id="javascriptXXaskAgentCopyFailed" text="无法将请求复制到剪贴板。"/>
 
  </strings>
 </base>
