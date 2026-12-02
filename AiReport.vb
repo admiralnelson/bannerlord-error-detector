@@ -29,25 +29,29 @@ Public Module AiReport
     ''' <summary>How much of each list to keep, from the most to the least; the budget picks the first that fits.</summary>
     Private ReadOnly FrameLevels As Integer() = {40, 20, 10, 5}
     Private ReadOnly EventLevels As Integer() = {30, 15, 5, 0}
+    Private ReadOnly LogLevels As Integer() = {40, 20, 10, 0}
     Private ReadOnly ListenerLevels As Integer() = {30, 10, 0}
 
     ''' <summary>
     ''' The whole report. <paramref name="budget"/> &gt; 0 shortens it to that many characters: the stack first, then
-    ''' the recent events, then the skipped listeners; the error, its context and the mod list are always kept.
+    ''' the recent events, then the end of rgl_log, then the skipped listeners; the error, its context and the mod list are always kept.
     ''' <paramref name="hintHtml"/> is the known-issue text from solutions.json, as shown in the window.
     ''' </summary>
     Public Function Build(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
                           budget As Integer) As String
-        If budget <= 0 Then Return Redact(Render(ex, context, occurrenceCount, hintHtml, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue))
-        Dim frames = 0, events = 0, listeners = 0
+        Dim log = ReadGameLog(BundleLogLines)
+        If budget <= 0 Then Return Redact(Render(ex, context, occurrenceCount, hintHtml, log, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue, Integer.MaxValue))
+        Dim frames = 0, events = 0, logLines = 0, listeners = 0
         Dim text = ""
         Do
-            text = Redact(Render(ex, context, occurrenceCount, hintHtml, FrameLevels(frames), EventLevels(events), ListenerLevels(listeners)))
+            text = Redact(Render(ex, context, occurrenceCount, hintHtml, log, FrameLevels(frames), EventLevels(events), LogLevels(logLines), ListenerLevels(listeners)))
             If text.Length <= budget Then Return text
             If frames < FrameLevels.Length - 1 Then
                 frames += 1
             ElseIf events < EventLevels.Length - 1 Then
                 events += 1
+            ElseIf logLines < LogLevels.Length - 1 Then
+                logLines += 1
             ElseIf listeners < ListenerLevels.Length - 1 Then
                 listeners += 1
             Else
@@ -58,12 +62,15 @@ Public Module AiReport
     End Function
 
     Private Function Render(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
-                            maxFrames As Integer, maxEvents As Integer, maxListeners As Integer) As String
+                            log As GameLog, maxFrames As Integer, maxEvents As Integer, maxLogLines As Integer, maxListeners As Integer) As String
         Dim md As New StringBuilder()
         md.Append(BuiltInPrompt).Append(vbLf)
 
         md.Append(vbLf).Append("## Game").Append(vbLf)
         md.Append("- Bannerlord ").Append(GameVersion()).Append(", Better Exception Window ").Append(GetVersionString()).Append(vbLf)
+        For Each line In log.Head
+            md.Append("- rgl_log: ").Append(line).Append(vbLf)
+        Next
 
         md.Append(vbLf).Append("## Error").Append(vbLf).Append("```").Append(vbLf)
         AppendException(md, ex, maxFrames)
@@ -89,7 +96,67 @@ Public Module AiReport
             Next
             If context.RecentEvents.Count > maxEvents Then md.Append("- ... (").Append(context.RecentEvents.Count - maxEvents).Append(" older)").Append(vbLf)
         End If
+
+        If log.Tail.Count > 0 AndAlso maxLogLines > 0 Then
+            Dim lines = log.Tail.Skip(Math.Max(0, log.Tail.Count - maxLogLines)).ToList()
+            md.Append(vbLf).Append("## Game log (last ").Append(lines.Count).Append(" lines of rgl_log)").Append(vbLf).Append("```").Append(vbLf)
+            For Each line In lines
+                md.Append(line).Append(vbLf)
+            Next
+            md.Append("```").Append(vbLf)
+        End If
         Return md.ToString()
+    End Function
+
+    ''' <summary>Lines of the bundle's copy of the end of rgl_log; the clipboard report uses fewer.</summary>
+    Private Const BundleLogLines As Integer = 200
+
+    ''' <summary>What the report uses of rgl_log: the game build and launch arguments from its start, and its last lines.</summary>
+    Private NotInheritable Class GameLog
+        Public ReadOnly Head As New List(Of String)
+        Public ReadOnly Tail As New List(Of String)
+    End Class
+
+    ''' <summary>
+    ''' Reads this process' rgl_log. From the start only "Build Version" and "Command Args" (the load order): the date,
+    ''' computer and user lines are left out, and the module list is in the report already. The end is read from the
+    ''' last bytes of the file, which can be over a megabyte.
+    ''' </summary>
+    Private Function ReadGameLog(tailLines As Integer) As GameLog
+        Dim log As New GameLog()
+        Try
+            Dim file = CurrentRglLogPath()
+            If Not IO.File.Exists(file) Then Return log
+            Using stream As New FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite Or FileShare.Delete)
+                Using reader As New StreamReader(stream, Encoding.UTF8, True, 4096, leaveOpen:=True)
+                    For i = 1 To 3000 ' one "Loading xml file" line per installed module comes first
+                        Dim line = reader.ReadLine()
+                        If line Is Nothing Then Exit For
+                        Dim text = StripTimestamp(line)
+                        If text.StartsWith("Build Version:") OrElse text.StartsWith("Command Args:") Then log.Head.Add(text)
+                        If log.Head.Count = 2 Then Exit For
+                    Next
+                End Using
+                Const TailBytes As Long = 256 * 1024
+                stream.Seek(Math.Max(0, stream.Length - TailBytes), SeekOrigin.Begin)
+                Using reader As New StreamReader(stream, Encoding.UTF8)
+                    Dim lines = reader.ReadToEnd().Split({vbCrLf, vbLf}, StringSplitOptions.RemoveEmptyEntries).ToList()
+                    If stream.Length > TailBytes AndAlso lines.Count > 0 Then lines.RemoveAt(0) ' cut in the middle
+                    log.Tail.AddRange(lines.Skip(Math.Max(0, lines.Count - tailLines)))
+                End Using
+            End Using
+        Catch
+        End Try
+        Return log
+    End Function
+
+    ''' <summary>"[13:52:18.401] text" -> "text".</summary>
+    Private Function StripTimestamp(line As String) As String
+        If line.StartsWith("[") Then
+            Dim close = line.IndexOf("] ")
+            If close > 0 AndAlso close < 20 Then Return line.Substring(close + 2)
+        End If
+        Return line
     End Function
 
     ''' <summary>The exception and every inner exception, outermost first, each with at most <paramref name="maxFrames"/> frames.</summary>
