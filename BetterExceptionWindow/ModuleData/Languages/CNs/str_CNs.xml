@@ -245,6 +245,13 @@
    <string id="RecordBreadcrumbs" text="记录最近的战役和战斗事件"/>
    <string id="RecordBreadcrumbsHint" text="保留最近的战役事件、战役行动、战斗事件和玩家操作的简短列表，并显示在错误报告中，用来说明涉及了哪些对象。关闭后会立即停止记录；要完全移除其钩子，请重启游戏。"/>
    <string id="BewContextCulpritTranspiler" text="可能是 {MODS}：调用栈中只有游戏代码，但抛出错误的游戏方法被这个 transpiler 改写过"/>
+   <string id="BewIntegrityTitle" text="世界完整性检查"/>
+   <string id="BewIntegrityDescription" text="出现此错误时，BEW 检查了战役世界中已知的损坏状态。保存会把损坏状态留在存档中，它引起的错误在读档后会再次出现。"/>
+   <string id="BewIntegrityNotRun" text="未运行：没有战役，或错误发生在游戏线程之外。"/>
+   <string id="BewIntegrityClean" text="未发现已知的损坏状态（{COUNT} 项检查，{MS} 毫秒）。"/>
+   <string id="BewIntegrityFound" text="发现 {COUNT} 个损坏状态（{CHECKS} 项检查，{MS} 毫秒）："/>
+   <string id="BewIntegrityCheckFailed" text="检查 {NAME} 未完成：{REASON}"/>
+   <string id="BewIntegrityWarning" text="BEW 在战役世界中发现了 {COUNT} 个损坏状态。保存之前，请查看故障排除部分中的&lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;世界完整性检查&lt;/a&gt;。"/>
 
  </strings>
 </base>

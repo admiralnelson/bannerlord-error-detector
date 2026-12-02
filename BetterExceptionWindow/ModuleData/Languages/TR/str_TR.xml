@@ -243,6 +243,13 @@
    <string id="RecordBreadcrumbs" text="Son sefer ve savaş olaylarını kaydet"/>
    <string id="RecordBreadcrumbsHint" text="Son sefer olaylarının, sefer eylemlerinin, savaş olaylarının ve oyuncu eylemlerinin kısa bir listesini tutar ve hangi nesnelerin dahil olduğunu göstermek için hata raporunda gösterir. Kapatıldığında kayıt hemen durur; kancalarını tamamen kaldırmak için oyunu yeniden başlatın."/>
    <string id="BewContextCulpritTranspiler" text="muhtemelen {MODS}: yığında yalnızca oyun kodu var, ancak hatayı fırlatan oyun yöntemi bu transpiler tarafından yeniden yazılmış"/>
+   <string id="BewIntegrityTitle" text="Dünya bütünlüğü denetimi"/>
+   <string id="BewIntegrityDescription" text="Bu hata ortaya çıktığında BEW, sefer dünyasını bilinen bozuk durumlar için denetledi. Kaydetmek bozuk durumu kayıtta tutar ve neden olduğu hatalar yüklemeden sonra geri gelir."/>
+   <string id="BewIntegrityNotRun" text="Çalıştırılmadı: sefer yok veya hata oyun iş parçacığının dışında oluştu."/>
+   <string id="BewIntegrityClean" text="Bilinen bozuk durum bulunamadı ({COUNT} denetim, {MS} ms)."/>
+   <string id="BewIntegrityFound" text="{COUNT} bozuk durum bulundu ({CHECKS} denetim, {MS} ms):"/>
+   <string id="BewIntegrityCheckFailed" text="{NAME} denetimi tamamlanmadı: {REASON}"/>
+   <string id="BewIntegrityWarning" text="BEW sefer dünyasında {COUNT} bozuk durum buldu. Kaydetmeden önce sorun giderme bölümündeki &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;dünya bütünlüğü denetimine&lt;/a&gt; bakın."/>
 
  </strings>
 </base>

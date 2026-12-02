@@ -253,6 +253,13 @@
 <string id="RecordBreadcrumbs" text="Записывать недавние события кампании и битв"/>
 <string id="RecordBreadcrumbsHint" text="Хранить короткий список последних событий кампании, действий кампании, событий битвы и действий игрока и показывать его в отчете об ошибке, чтобы было видно, какие объекты были затронуты. При отключении запись сразу прекращается; чтобы полностью убрать перехваты, перезапустите игру."/>
 <string id="BewContextCulpritTranspiler" text="возможно, {MODS}: в стеке только код игры, но метод игры, вызвавший ошибку, был переписан этим transpiler"/>
+<string id="BewIntegrityTitle" text="Проверка целостности мира"/>
+<string id="BewIntegrityDescription" text="Когда возникла эта ошибка, BEW проверил мир кампании на известные поврежденные состояния. При сохранении поврежденное состояние остается в сохранении, и вызванные им ошибки вернутся после загрузки."/>
+<string id="BewIntegrityNotRun" text="Не запускалась: кампании нет, или ошибка произошла вне игрового потока."/>
+<string id="BewIntegrityClean" text="Известных поврежденных состояний не найдено (проверок: {COUNT}, {MS} мс)."/>
+<string id="BewIntegrityFound" text="Найдено поврежденных состояний: {COUNT} (проверок: {CHECKS}, {MS} мс):"/>
+<string id="BewIntegrityCheckFailed" text="Проверка {NAME} не завершилась: {REASON}"/>
+<string id="BewIntegrityWarning" text="BEW нашел в мире кампании поврежденные состояния: {COUNT}. Перед сохранением посмотрите &lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;проверку целостности мира&lt;/a&gt; в разделе устранения неполадок."/>
 
  </strings>
 </base>

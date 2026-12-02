@@ -239,6 +239,13 @@
   <string id="RecordBreadcrumbs" text="最近のキャンペーンと戦闘のイベントを記録"/>
   <string id="RecordBreadcrumbsHint" text="直近のキャンペーンイベント、キャンペーンアクション、戦闘イベント、プレイヤーの行動を短いリストとして保持し、どのオブジェクトが関係していたかをエラーレポートに表示します。オフにすると記録はすぐに止まります。フックを完全に取り除くにはゲームを再起動してください。"/>
   <string id="BewContextCulpritTranspiler" text="{MODS} の可能性があります：スタックにはゲームのコードしかありませんが、エラーを投げたゲームメソッドはこの transpiler によって書き換えられています"/>
+  <string id="BewIntegrityTitle" text="ワールド整合性チェック"/>
+  <string id="BewIntegrityDescription" text="このエラーが発生したとき、BEW はキャンペーンのワールドに既知の破損状態がないか確認しました。保存すると破損状態はセーブに残り、それが原因のエラーはロード後に再び発生します。"/>
+  <string id="BewIntegrityNotRun" text="未実行：キャンペーンがないか、エラーがゲームスレッドの外で発生しました。"/>
+  <string id="BewIntegrityClean" text="既知の破損状態は見つかりませんでした（{COUNT} 件のチェック、{MS} ms）。"/>
+  <string id="BewIntegrityFound" text="{COUNT} 件の破損状態が見つかりました（{CHECKS} 件のチェック、{MS} ms）："/>
+  <string id="BewIntegrityCheckFailed" text="チェック {NAME} は完了しませんでした：{REASON}"/>
+  <string id="BewIntegrityWarning" text="BEW はキャンペーンのワールドで {COUNT} 件の破損状態を見つけました。保存する前に、トラブルシューティングの&lt;a href=&apos;#integrity-check&apos; onclick=&quot;GoToTroubleshootOption(&apos;integrity-check&apos;)&quot;&gt;ワールド整合性チェック&lt;/a&gt;を確認してください。"/>
 
  </strings>
 </base>
