@@ -321,6 +321,8 @@
    <string id="javascriptXXaskAgentFailed" text="Could not save the folder for the AI agent."/>
    <string id="htmlXXaskAgentDev" text="I&apos;m developing a mod:"/>
    <string id="htmlXXaskAgentDevHint" text="Paste the request in your mod&apos;s workspace: the agent can trace the error to your source code."/>
+   <string id="javascriptXXaskAgentWorking" text="Preparing the folder... Decompiling the code can take a few seconds."/>
+   <string id="javascriptXXaskAgentNoDnspy" text="Tip: install dnSpy with &lt;a href=&apos;#dnspy&apos; onclick=&apos;GoToDnspy()&apos;&gt;Restart the program in debug mode&lt;/a&gt; above, or from &lt;a href=&apos;https://github.com/dnSpyEx/dnSpy/releases&apos;&gt;GitHub&lt;/a&gt;, and prepare the folder again: it will then also have the C# code where the error happened."/>
 
  </strings>
 </base>
