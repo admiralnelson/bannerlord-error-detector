@@ -855,6 +855,13 @@ Public Class ErrorWindow
             e.Cancel = True
             Exit Sub
         End If
+        ' The page is loaded from DocumentText, so its address is about:blank. An in-page link such as
+        ' <a href='#integrity-check' onclick=...> becomes a navigation to about:blank#integrity-check, which replaces
+        ' the whole report with an empty page. The onclick has already done the scrolling, so just cancel it.
+        If e.Url.ToString().StartsWith("about:blank#", StringComparison.OrdinalIgnoreCase) Then
+            e.Cancel = True
+            Exit Sub
+        End If
         Dim isUri = Uri.IsWellFormedUriString(e.Url.ToString(), UriKind.RelativeOrAbsolute)
         If (isUri AndAlso (e.Url.ToString().StartsWith("http://") Or e.Url.ToString().StartsWith("https://"))) Then
             e.Cancel = True
