@@ -311,9 +311,14 @@
    <string id="javascriptXXaskAiCopied" text="The question is on the clipboard."/>
    <string id="javascriptXXaskAiSteps" text="1. Paste it into your AI chat.&lt;br /&gt;2. Optional: &lt;a href=&apos;#&apos; onclick=&apos;CopyAiScreenshot()&apos;&gt;copy a screenshot of the game&lt;/a&gt; and paste it into the chat too.&lt;br /&gt;3. Press Enter or Send."/>
    <string id="javascriptXXaskAiFailed" text="Could not copy the question to the clipboard. Close other programs that may be using it and try again."/>
-   <!-- added in BEW v10 -->
    <string id="javascriptXXaskAiScreenshotCopied" text="The screenshot is on the clipboard: paste it into the chat."/>
    <string id="javascriptXXaskAiScreenshotFailed" text="Could not copy the screenshot."/>
+   <string id="htmlXXaskAgent" text="Ask an AI agent on your machine about this error. &lt;br /&gt;Saves a folder with the full report, the stack, the Harmony patches and instructions for the agent, then copies a request to the clipboard. Paste it into your agent (Claude Code, Zed, Cursor, ...).&lt;br /&gt;"/>
+   <string id="htmlXXaskAgentButton" text="Prepare for AI agent"/>
+   <string id="javascriptXXaskAgentSaved" text="Saved:"/>
+   <string id="javascriptXXaskAgentOpenFolder" text="open folder"/>
+   <string id="javascriptXXaskAgentRequestCopied" text="The request is on the clipboard: paste it into your agent."/>
+   <string id="javascriptXXaskAgentFailed" text="Could not save the folder for the AI agent."/>
 
  </strings>
 </base>

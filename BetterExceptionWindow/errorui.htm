@@ -362,6 +362,16 @@
             <br />
             <button class="troubleshoot-buttons" onclick="CopyAiReport()" id="askAiButton">{htmlXXaskAiCopyButton}</button>
         </div>
+        <div class='border-blue' id="ask-agent">
+            <img src='https://icons.iconarchive.com/icons/dtafalonso/modern-xp/512/ModernXP-16-Folder-Documents-icon.png' width='48' />
+            <div class="troubleshoot-desc">
+                {htmlXXaskAgent}
+                <div id="askAgentStatus" style="display:none"></div>
+            </div>
+            <br />
+            <br />
+            <button class="troubleshoot-buttons" onclick="PrepareAiAgent()" id="askAgentButton">{htmlXXaskAgentButton}</button>
+        </div>
         <div class='border-blue' id="screenshotattach">
             <img src='https://icons.iconarchive.com/icons/dtafalonso/modern-xp/512/ModernXP-28-Filetype-jpg-icon.png' width='48' />
             <div class="troubleshoot-desc">
@@ -1452,9 +1462,23 @@
                 ? "<b>{javascriptXXaskAiScreenshotCopied}</b>"
                 : "<b style='color:darkred'>{javascriptXXaskAiScreenshotFailed}</b>";
         }
+        function PrepareAiAgent() {
+            var status = document.getElementById("askAgentStatus"),
+                folder = window.external.PrepareAiAgent();
+            status.style.display = "block";
+            if (folder) {
+                status.innerHTML = "<b>{javascriptXXaskAgentSaved}</b> <code id='askAgentFolder'></code> " +
+                    "(<a href='#' onclick='window.external.OpenAiBundleFolder()'>{javascriptXXaskAgentOpenFolder}</a>)<br />" +
+                    "{javascriptXXaskAgentRequestCopied}";
+                document.getElementById("askAgentFolder").innerText = folder;
+            } else {
+                status.innerHTML = "<b style='color:darkred'>{javascriptXXaskAgentFailed}</b>";
+            }
+        }
         function CheckAskAi() {
             if (isRunningInGame()) return;
             document.getElementById("askAiButton").disabled = true; // a saved report opened in a browser
+            document.getElementById("askAgentButton").disabled = true;
         }
         function LoadScreenshot() {
             if (isRunningInGame()) return;

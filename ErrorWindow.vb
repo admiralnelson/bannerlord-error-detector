@@ -547,6 +547,39 @@ Public Class ErrorWindow
         End If
         Return path
     End Function
+    ''' <summary>
+    ''' "Ask an AI agent": saves the bundle folder and puts the request for the agent on the clipboard. Returns the
+    ''' folder, or "" when it could not be written.
+    ''' </summary>
+    Public Function PrepareAiAgent() As String
+        Try
+            RunIntegrityCheck()
+            Dim screenshot = ""
+            Try
+                screenshot = EnsureScreenshot()
+            Catch ex As Exception
+                ExceptionContext.WriteLog("BetterExceptionWindow: no screenshot for the ai bundle: " & ex.Message)
+            End Try
+            aiBundleFolder = AiReport.WriteBundle(exceptionData, Context, OccurrenceCount, GetAdviseOnAttemptContinue(), screenshot)
+            ExceptionContext.WriteLog("BetterExceptionWindow: ai bundle written to " & aiBundleFolder)
+            Try
+                Clipboard.SetDataObject(AiReport.AgentRequest(aiBundleFolder), True, 5, 100)
+            Catch ex As Exception
+                ExceptionContext.WriteLog("BetterExceptionWindow: could not copy the ai agent request: " & ex.Message)
+            End Try
+            Return aiBundleFolder
+        Catch ex As Exception
+            ExceptionContext.WriteLog("BetterExceptionWindow: could not write the ai bundle: " & ex.Message)
+            Return ""
+        End Try
+    End Function
+    Public Sub OpenAiBundleFolder()
+        Try
+            If aiBundleFolder <> "" Then Process.Start("explorer.exe", """" & aiBundleFolder & """")
+        Catch
+        End Try
+    End Sub
+    Private aiBundleFolder As String = ""
     Private screenshotAttached As Boolean = False
     Private aiScreenshotTaken As Boolean = False
     Public Function CanAttemptToContinue() As Boolean

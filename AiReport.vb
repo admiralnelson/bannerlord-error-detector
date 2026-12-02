@@ -3,6 +3,8 @@ Imports System.Net
 Imports System.Reflection
 Imports System.Text
 Imports System.Text.RegularExpressions
+Imports HarmonyLib
+Imports Newtonsoft.Json
 Imports TaleWorlds.Library
 Imports TaleWorlds.ModuleManager
 
@@ -271,6 +273,178 @@ Public Module AiReport
             Case SaveVerdict.Risky : Return "risky (the save may keep a broken state)"
             Case Else : Return "do not save (only a forensic copy for the mod author)"
         End Select
+    End Function
+
+    ''' <summary>Where the AI agent bundles go: next to the game's own folders in Documents, not in the module folder (updates replace it).</summary>
+    Public ReadOnly Property BundleRoot As String
+        Get
+            Return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Mount and Blade II Bannerlord", "BEW", "ai")
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' "Ask an AI agent": writes a folder with the full report, the stack, the Harmony patches, the breadcrumbs, the mod
+    ''' list, BEW's analysis as JSON, the screenshot and AGENTS.md / CLAUDE.md for the agent. Returns the folder.
+    ''' </summary>
+    Public Function WriteBundle(ex As Exception, context As ExceptionContext, occurrenceCount As Integer, hintHtml As String,
+                                screenshot As String) As String
+        Dim stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss")
+        Dim folder = Path.Combine(BundleRoot, "crash_" & stamp)
+        Dim suffix = 1
+        While Directory.Exists(folder)
+            suffix += 1
+            folder = Path.Combine(BundleRoot, "crash_" & stamp & "_" & suffix)
+        End While
+        Directory.CreateDirectory(folder)
+        Dim write = Sub(name As String, text As String) File.WriteAllText(Path.Combine(folder, name), text.Replace(vbCrLf, vbLf).Replace(vbLf, vbCrLf))
+
+        write("REPORT.md", Build(ex, context, occurrenceCount, hintHtml, 0))
+        write("stack.txt", DescribeStack(ex))
+        write("harmony.txt", DescribeHarmony(ex))
+        write("breadcrumbs.txt", If(context Is Nothing, "", String.Join(vbLf, context.RecentEvents)))
+        write("modlist.txt", DescribeModules())
+        Dim json As New Dictionary(Of String, Object) From {
+            {"Time", DateTime.Now.ToString("o")},
+            {"BewVersion", GetVersionString()},
+            {"GameVersion", GameVersion()},
+            {"ExceptionType", ex?.GetType().FullName},
+            {"Message", ex?.Message},
+            {"OccurrenceCount", occurrenceCount},
+            {"Context", context}
+        }
+        write("context.json", JsonConvert.SerializeObject(json, Formatting.Indented))
+        Try
+            If screenshot <> "" AndAlso File.Exists(screenshot) Then File.Copy(screenshot, Path.Combine(folder, "screenshot.jpg"))
+        Catch
+        End Try
+        Dim agents = AgentInstructions(folder)
+        write("AGENTS.md", agents)
+        write("CLAUDE.md", agents)
+        Return folder
+    End Function
+
+    ''' <summary>What the player pastes into their agent.</summary>
+    Public Function AgentRequest(folder As String) As String
+        Return "Read AGENTS.md in """ & folder & """ and find out what caused this Mount & Blade II: Bannerlord error. " &
+               "Don't modify any game, mod or save files."
+    End Function
+
+    ''' <summary>BetterExceptionWindow\ai_agents.md with the paths filled in.</summary>
+    Private Function AgentInstructions(folder As String) As String
+        Dim template = File.ReadAllText(Path.Combine(BewBasePath(), "ai_agents.md"))
+        Dim gameBin = Path.GetFullPath(BaseDir)
+        Return template.
+            Replace("{{TIME}}", DateTime.Now.ToString("yyyy-MM-dd HH:mm")).
+            Replace("{{GAME_DIR}}", Path.GetFullPath(Path.Combine(gameBin, "..", ".."))).
+            Replace("{{GAME_BIN}}", gameBin).
+            Replace("{{SAVES_DIR}}", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Mount and Blade II Bannerlord", "Game Saves")).
+            Replace("{{LOGS_DIR}}", Path.Combine(GetBanenrlordProgramDataPath(), "logs")).
+            Replace("{{RGL_LOG}}", CurrentRglLogPath())
+    End Function
+
+    ''' <summary>
+    ''' Every exception of the chain, outermost first, with what ToString leaves out: HResult, Data, and per frame the
+    ''' IL offset (always there, unlike line numbers) and the original of a Harmony-patched method.
+    ''' </summary>
+    Private Function DescribeStack(ex As Exception) As String
+        Dim text As New StringBuilder()
+        Dim seen As New HashSet(Of Exception)
+        Dim current = ex
+        Dim index = 0
+        While current IsNot Nothing AndAlso seen.Add(current)
+            index += 1
+            text.Append("=== Exception ").Append(index).Append(If(index = 1, " (outermost)", "")).Append(" ===").Append(vbLf)
+            text.Append("Type: ").Append(current.GetType().FullName).Append(vbLf)
+            text.Append("Message: ").Append(current.Message).Append(vbLf)
+            text.Append("HResult: 0x").Append(current.HResult.ToString("X8")).Append(vbLf)
+            text.Append("Source: ").Append(current.Source).Append(vbLf)
+            Try
+                For Each key In current.Data.Keys
+                    text.Append("Data: ").Append(key).Append(" = ").Append(current.Data(key)).Append(vbLf)
+                Next
+            Catch
+            End Try
+            text.Append("Frames (throw point first):").Append(vbLf)
+            Dim frames = New StackTrace(current, True).GetFrames()
+            If frames IsNot Nothing Then
+                For Each frame In frames
+                    Dim method = frame.GetMethod()
+                    Dim original = ExceptionContext.FrameMethod(frame)
+                    text.Append("  at ").Append(MethodName(method))
+                    text.Append(" [IL 0x").Append(frame.GetILOffset().ToString("X4")).Append("]")
+                    If frame.GetFileName() IsNot Nothing Then text.Append(" in ").Append(frame.GetFileName()).Append(":").Append(frame.GetFileLineNumber())
+                    If original IsNot Nothing AndAlso method IsNot Nothing AndAlso Not original.Equals(method) Then
+                        text.Append(" (Harmony replacement of ").Append(MethodName(original)).Append(")")
+                    End If
+                    Dim asm = original?.DeclaringType?.Assembly
+                    If asm IsNot Nothing AndAlso Not asm.IsDynamic Then
+                        Dim moduleId = ExceptionContext.ModuleIdOf(asm)
+                        text.Append(" {").Append(asm.GetName().Name).Append(If(moduleId <> "", ", module " & moduleId, "")).Append("}")
+                    End If
+                    text.Append(vbLf)
+                Next
+            End If
+            text.Append(vbLf)
+            current = current.InnerException
+        End While
+        text.Append("=== Exception.ToString() ===").Append(vbLf).Append(ex?.ToString()).Append(vbLf)
+        Return text.ToString()
+    End Function
+
+    Private Function MethodName(method As MethodBase) As String
+        If method Is Nothing Then Return "?"
+        Dim params = ""
+        Try
+            params = String.Join(", ", method.GetParameters().Select(Function(p) p.ParameterType.Name & " " & p.Name))
+        Catch
+        End Try
+        Return If(method.DeclaringType?.FullName, "?") & "." & method.Name & "(" & params & ")"
+    End Function
+
+    ''' <summary>All Harmony patches on the game methods in the stack, with priority and ordering, BEW's own included.</summary>
+    Private Function DescribeHarmony(ex As Exception) As String
+        Dim text As New StringBuilder()
+        Dim seen As New HashSet(Of MethodBase)
+        For Each frame In ExceptionContext.ChainFrames(ex)
+            Dim original = ExceptionContext.FrameMethod(frame)
+            If original Is Nothing OrElse Not seen.Add(original) Then Continue For
+            Dim info = Harmony.GetPatchInfo(original)
+            If info Is Nothing Then Continue For
+            text.Append(MethodName(original)).Append(vbLf)
+            For Each group In {Tuple.Create("prefix", info.Prefixes), Tuple.Create("postfix", info.Postfixes),
+                               Tuple.Create("transpiler", info.Transpilers), Tuple.Create("finalizer", info.Finalizers)}
+                If group.Item2 Is Nothing Then Continue For
+                For Each patch In group.Item2
+                    Dim asm = patch.PatchMethod?.DeclaringType?.Assembly
+                    Dim moduleId = If(asm Is Nothing, "", ExceptionContext.ModuleIdOf(asm))
+                    text.Append("  ").Append(group.Item1).Append(": ").Append(MethodName(patch.PatchMethod)).
+                        Append(" owner=").Append(patch.owner).Append(" priority=").Append(patch.priority)
+                    If moduleId <> "" Then text.Append(" module=").Append(moduleId)
+                    If patch.before IsNot Nothing AndAlso patch.before.Length > 0 Then text.Append(" before=").Append(String.Join(",", patch.before))
+                    If patch.after IsNot Nothing AndAlso patch.after.Length > 0 Then text.Append(" after=").Append(String.Join(",", patch.after))
+                    text.Append(vbLf)
+                Next
+            Next
+            text.Append(vbLf)
+        Next
+        If text.Length = 0 Then Return "No method in the stack is patched with Harmony." & vbLf
+        Return text.ToString()
+    End Function
+
+    ''' <summary>The active modules in load order with version and folder.</summary>
+    Private Function DescribeModules() As String
+        Dim text As New StringBuilder()
+        Try
+            Dim index = 0
+            For Each info In ModuleHelper.GetActiveModules()
+                index += 1
+                text.Append(index).Append(". ").Append(info.Id).Append(" (").Append(info.Name).Append(") ").Append(info.Version.ToString()).
+                    Append(If(info.IsOfficial, " [official]", "")).Append(" ").Append(info.FolderPath).Append(vbLf)
+            Next
+        Catch e As Exception
+            text.Append("(could not list the modules: ").Append(e.Message).Append(")").Append(vbLf)
+        End Try
+        Return text.ToString()
     End Function
 
     ''' <summary>Active modules in load order with their version; the ones BEW suspects are marked.</summary>

@@ -340,7 +340,7 @@ Public Class ExceptionContext
     Private Shared ReadOnly moduleIds As New Dictionary(Of Assembly, String)
 
     ''' <summary>Id of the module an assembly was loaded from (the nearest SubModule.xml above it), or "".</summary>
-    Private Shared Function ModuleIdOf(asm As Assembly) As String
+    Friend Shared Function ModuleIdOf(asm As Assembly) As String
         SyncLock moduleIds
             Dim cached As String = Nothing
             If moduleIds.TryGetValue(asm, cached) Then Return cached
