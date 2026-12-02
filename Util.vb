@@ -399,6 +399,23 @@ Public Module Util
         Dim ici As ImageCodecInfo = GetEncoderInfo("image/jpeg")
         image.Save(szFileName, ici, eps)
     End Sub
+    ''' <summary>
+    ''' A real JPEG of at most <paramref name="maxWidth"/> pixels wide. The engine writes its screenshots as BMP even
+    ''' with a .jpg name, 24 MB at 4K: too big for AI chats, and tools that trust the extension cannot open them.
+    ''' </summary>
+    Public Sub SaveDownscaledJpeg(source As String, destination As String, maxWidth As Integer)
+        Using original = Image.FromFile(source)
+            Dim width = Math.Min(original.Width, maxWidth)
+            Dim height = CInt(Math.Round(original.Height * (width / CDbl(original.Width))))
+            Using scaled As New Bitmap(width, height)
+                Using g = Graphics.FromImage(scaled)
+                    g.InterpolationMode = Drawing2D.InterpolationMode.HighQualityBicubic
+                    g.DrawImage(original, 0, 0, width, height)
+                End Using
+                SaveJPGWithCompressionSetting(scaled, destination, 85L)
+            End Using
+        End Using
+    End Sub
     Public Sub TakeScreenshot(filename As String)
         If Not Directory.Exists(Path.GetFullPath(BewDir & "\temp\")) Then Directory.CreateDirectory(Path.GetFullPath(BewDir & "\temp\"))
         Dim filenameAndPath = BewTemp & "\" & filename & ".jpg"

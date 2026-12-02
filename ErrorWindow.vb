@@ -539,12 +539,15 @@ Public Class ErrorWindow
     End Function
     ''' <summary>Path of the screenshot attached to the report, or a new one (taken once) for the AI report.</summary>
     Private Function EnsureScreenshot() As String
-        If screenshotAttached Then Return BewTemp & "\temporary.jpg"
-        Dim path = BewTemp & "\ai.jpg"
-        If Not aiScreenshotTaken OrElse Not File.Exists(path) Then
+        Dim path = BewTemp & "\ai.screenshot.jpg"
+        If aiScreenshotTaken AndAlso File.Exists(path) Then Return path
+        Dim raw = BewTemp & "\temporary.jpg" ' the screenshot attached to the report, if any
+        If Not screenshotAttached Then
             TakeScreenshot("ai")
-            aiScreenshotTaken = True
+            raw = BewTemp & "\ai.jpg"
         End If
+        SaveDownscaledJpeg(raw, path, 1920)
+        aiScreenshotTaken = True
         Return path
     End Function
     ''' <summary>
