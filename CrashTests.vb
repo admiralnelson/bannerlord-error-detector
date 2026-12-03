@@ -320,7 +320,8 @@ Public Module CrashTests
                 flag.SetValue(corruptedArmy, False)
             ElseIf corruptedArmyParty IsNot Nothing Then
                 Dim list = TryCast(partiesField.GetValue(corruptedArmy), MBList(Of MobileParty))
-                If list IsNot Nothing AndAlso Not list.Contains(corruptedArmyParty) Then list.Add(corruptedArmyParty)
+                ' Not when BEW's P3 repair already took the party out of the army.
+                If list IsNot Nothing AndAlso Not list.Contains(corruptedArmyParty) AndAlso corruptedArmyParty.Army Is corruptedArmy Then list.Add(corruptedArmyParty)
             End If
             Dim restored = "The army of " & corruptedArmy.LeaderParty?.StringId & " is whole again."
             corruptedArmy = Nothing

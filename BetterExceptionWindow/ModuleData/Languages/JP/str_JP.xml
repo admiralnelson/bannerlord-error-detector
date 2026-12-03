@@ -329,6 +329,15 @@
   <string id="BewFixReasonBattle" text="戦闘中です"/>
   <string id="BewFixReasonSiege" text="拠点が包囲されています"/>
   <string id="BewFixReasonOtherGarrison" text="拠点には別の守備隊がいます"/>
+  <string id="BewFixP2" text="固まったフラグを消して、軍団が普通に解散できるようにする"/>
+  <string id="BewFixP2Done" text="{PARTY} の軍団は再び解散できます"/>
+  <string id="BewFixP3" text="軍団から外す（単独で行動します）"/>
+  <string id="BewFixP3Done" text="{PARTY} は {LEADER} の軍団を離れ、単独で行動します"/>
+  <string id="BewFixReasonAlreadyFixed" text="すでに修正されています"/>
+  <string id="BewFixReasonArmyLeader" text="軍団の指揮官が離れています"/>
+  <string id="BewFixReasonLeader" text="軍団を率いています"/>
+  <string id="BewFixReasonSiegeCamp" text="包囲陣地にいます"/>
+  <string id="BewFixReasonPlayer" text="あなた自身の部隊です"/>
 
  </strings>
 </base>

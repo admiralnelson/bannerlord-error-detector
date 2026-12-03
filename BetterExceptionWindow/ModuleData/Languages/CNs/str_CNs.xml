@@ -335,6 +335,15 @@
    <string id="BewFixReasonBattle" text="正在进行战斗"/>
    <string id="BewFixReasonSiege" text="该定居点正被围攻"/>
    <string id="BewFixReasonOtherGarrison" text="该定居点已有另一支守军"/>
+   <string id="BewFixP2" text="清除卡住的标记，让军团可以正常解散"/>
+   <string id="BewFixP2Done" text="{PARTY} 的军团可以再次解散"/>
+   <string id="BewFixP3" text="把它移出军团；它将独自行动"/>
+   <string id="BewFixP3Done" text="{PARTY} 已离开 {LEADER} 的军团并独自行动"/>
+   <string id="BewFixReasonAlreadyFixed" text="它已经修复了"/>
+   <string id="BewFixReasonArmyLeader" text="军团的统领已离开"/>
+   <string id="BewFixReasonLeader" text="它是军团的统领"/>
+   <string id="BewFixReasonSiegeCamp" text="它在围攻营地中"/>
+   <string id="BewFixReasonPlayer" text="这是你自己的部队"/>
 
  </strings>
 </base>

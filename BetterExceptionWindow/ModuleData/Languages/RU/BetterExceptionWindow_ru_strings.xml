@@ -343,6 +343,15 @@
 <string id="BewFixReasonBattle" text="идёт сражение"/>
 <string id="BewFixReasonSiege" text="поселение в осаде"/>
 <string id="BewFixReasonOtherGarrison" text="у поселения другой гарнизон"/>
+<string id="BewFixP2" text="Снять зависший флаг, чтобы армия могла распуститься как обычно"/>
+<string id="BewFixP2Done" text="армия {PARTY} снова может распуститься"/>
+<string id="BewFixP3" text="Вывести из армии; отряд пойдёт сам"/>
+<string id="BewFixP3Done" text="{PARTY} покинул армию {LEADER} и действует сам"/>
+<string id="BewFixReasonAlreadyFixed" text="уже исправлено"/>
+<string id="BewFixReasonArmyLeader" text="предводитель армии её покинул"/>
+<string id="BewFixReasonLeader" text="он ведёт армию"/>
+<string id="BewFixReasonSiegeCamp" text="он в осадном лагере"/>
+<string id="BewFixReasonPlayer" text="это ваш собственный отряд"/>
 
  </strings>
 </base>

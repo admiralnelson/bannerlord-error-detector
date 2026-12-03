@@ -333,6 +333,15 @@
    <string id="BewFixReasonBattle" text="bir savaş sürüyor"/>
    <string id="BewFixReasonSiege" text="yerleşim kuşatma altında"/>
    <string id="BewFixReasonOtherGarrison" text="yerleşimin başka bir garnizonu var"/>
+   <string id="BewFixP2" text="Takılı kalan işareti temizle, ordu normal şekilde dağılabilsin"/>
+   <string id="BewFixP2Done" text="{PARTY} ordusu yeniden dağılabilir"/>
+   <string id="BewFixP3" text="Ordudan çıkar; kendi başına devam eder"/>
+   <string id="BewFixP3Done" text="{PARTY}, {LEADER} ordusundan ayrıldı ve kendi başına devam ediyor"/>
+   <string id="BewFixReasonAlreadyFixed" text="zaten düzeltildi"/>
+   <string id="BewFixReasonArmyLeader" text="ordunun lideri ayrıldı"/>
+   <string id="BewFixReasonLeader" text="orduyu yönetiyor"/>
+   <string id="BewFixReasonSiegeCamp" text="kuşatma kampında"/>
+   <string id="BewFixReasonPlayer" text="bu senin kendi birliğin"/>
 
  </strings>
 </base>

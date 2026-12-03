@@ -50,12 +50,87 @@ Public Module IntegrityFixes
     ''' <summary>The repair for this finding, or Nothing when its rule has none.</summary>
     Public Function Find(finding As IntegrityFinding) As IntegrityFix
         If finding Is Nothing Then Return Nothing
+        Dim party = TryCast(finding.Target, MobileParty)
         Select Case finding.RuleId
             Case "P9"
-                Dim party = TryCast(finding.Target, MobileParty)
                 If party IsNot Nothing Then Return GarrisonFix(party, finding.Subject)
+            Case "P2"
+                ' The finding's target is the army's leader party (to match it against the breadcrumbs).
+                Dim stuck = Kingdom.All.Where(Function(k) k IsNot Nothing).SelectMany(Function(k) k.Armies).
+                    FirstOrDefault(Function(a) a IsNot Nothing AndAlso a.LeaderParty Is party AndAlso a.IsDispersing)
+                If stuck IsNot Nothing Then Return DispersingFix(stuck, finding.Subject)
+            Case "P3"
+                ' Only the party side ("follows an army that does not list it"); an army without a leader has no fix.
+                If party IsNot Nothing AndAlso party.Army IsNot Nothing Then Return ArmyLinkFix(party, finding.Subject)
         End Select
         Return Nothing
+    End Function
+
+    Private ReadOnly ArmyIsDispersingField As Reflection.FieldInfo = HarmonyLib.AccessTools.Field(GetType(Army), "_armyIsDispersing")
+    Private ReadOnly PartyArmyField As Reflection.FieldInfo = HarmonyLib.AccessTools.Field(GetType(MobileParty), "_army")
+
+    ''' <summary>
+    ''' P2: clears Army._armyIsDispersing, the last thing Army.DisperseInternal does. A disperse that was cut off left
+    ''' it set, and every later disperse returns at once; once cleared, the game can disband the army the normal way
+    ''' (objective finished, leader gone, not enough parties). Only while the leader is still in its own army, so the
+    ''' army is whole enough to go on.
+    ''' </summary>
+    Private Function DispersingFix(army As Army, subject As String) As IntegrityFix
+        If ArmyIsDispersingField Is Nothing Then Return Nothing
+        Dim t = Function(text As String) New TextObject(text).ToString()
+        Dim leader = army.LeaderParty
+        Return New IntegrityFix With {
+            .RuleId = "P2",
+            .Subject = subject,
+            .Label = t("{=BewFixP2}Clear the stuck flag so the army can disband normally"),
+            .Check = Function()
+                         If Campaign.Current Is Nothing OrElse Not ExceptionContext.IsMainThread Then Return t("{=BewFixReasonThread}the game is not running on this thread")
+                         If Not army.IsDispersing Then Return t("{=BewFixReasonAlreadyFixed}it is already fixed")
+                         If leader Is Nothing OrElse Not leader.IsActive OrElse leader.Army IsNot army OrElse Not army.Parties.Contains(leader) Then Return t("{=BewFixReasonArmyLeader}the army's leader has left it")
+                         If leader.MapEvent IsNot Nothing Then Return t("{=BewFixReasonBattle}a battle is going on")
+                         Return ""
+                     End Function,
+            .Apply = Function()
+                         ArmyIsDispersingField.SetValue(army, False)
+                         Return New TextObject("{=BewFixP2Done}the army of {PARTY} can disband again").SetTextVariable("PARTY", leader.StringId).ToString()
+                     End Function}
+    End Function
+
+    ''' <summary>
+    ''' P3: a party points at an army that does not list it. Takes it out the way Army.OnRemovePartyInternal ends:
+    ''' MobileParty._army cleared (the Army setter would call OnRemovePartyInternal on an army that does not have it and
+    ''' fire OnPartyRemovedFromArmy / OnPartyLeftArmy), detached from the army leader, AI initiative reset and a rethink
+    ''' at the next hourly tick, so the lord goes on alone. Not for the army's leader, nor in a battle or a siege camp
+    ''' (detaching there changes the map event and the siege).
+    ''' </summary>
+    Private Function ArmyLinkFix(party As MobileParty, subject As String) As IntegrityFix
+        If PartyArmyField Is Nothing Then Return Nothing
+        Dim t = Function(text As String) New TextObject(text).ToString()
+        Dim army = party.Army
+        Return New IntegrityFix With {
+            .RuleId = "P3",
+            .Subject = subject,
+            .Label = t("{=BewFixP3}Take it out of the army; it goes on alone"),
+            .Check = Function()
+                         If Campaign.Current Is Nothing OrElse Not ExceptionContext.IsMainThread Then Return t("{=BewFixReasonThread}the game is not running on this thread")
+                         If party.Army IsNot army OrElse army.Parties.Contains(party) Then Return t("{=BewFixReasonAlreadyFixed}it is already fixed")
+                         If Not party.IsActive Then Return t("{=BewFixReasonGone}the party no longer exists")
+                         If party Is MobileParty.MainParty Then Return t("{=BewFixReasonPlayer}it is your own party")
+                         If army.LeaderParty Is party Then Return t("{=BewFixReasonLeader}it leads the army")
+                         If party.MapEvent IsNot Nothing Then Return t("{=BewFixReasonBattle}a battle is going on")
+                         If party.BesiegerCamp IsNot Nothing Then Return t("{=BewFixReasonSiegeCamp}it is in a siege camp")
+                         Return ""
+                     End Function,
+            .Apply = Function()
+                         PartyArmyField.SetValue(party, Nothing)
+                         If party.AttachedTo IsNot Nothing AndAlso party.AttachedTo Is army.LeaderParty Then party.AttachedTo = Nothing
+                         party.Ai.SetInitiative(1.0F, 1.0F, 24.0F)
+                         party.Ai.RethinkAtNextHourlyTick = True
+                         party.Party.SetVisualAsDirty()
+                         If party.Army IsNot Nothing Then Throw New InvalidOperationException("the party still points at an army")
+                         Return New TextObject("{=BewFixP3Done}{PARTY} left the army of {LEADER} and goes on alone").
+                             SetTextVariable("PARTY", party.StringId).SetTextVariable("LEADER", If(army.LeaderParty?.StringId, "?")).ToString()
+                     End Function}
     End Function
 
     ''' <summary>Checks, applies and records a repair. Returns what was done, or "" with the reason in <paramref name="failure"/>.</summary>
@@ -148,6 +223,36 @@ Public Module IntegrityFixes
             lines.Add(If(result <> "", result, item.Subject & ": " & failure))
         Next
         If lines.Count = 0 Then Return "No garrison " & arg & " outside its settlement."
+        Return String.Join(Environment.NewLine, lines)
+    End Function
+
+    ''' <summary>
+    ''' bew.integrity_fix [number|all] - runs the integrity check and lists every finding BEW can repair (P2, P3, P9);
+    ''' with a number from that list, or all, applies the repair.
+    ''' </summary>
+    <CommandLineFunctionality.CommandLineArgumentFunction("integrity_fix", "bew")>
+    Public Function IntegrityFixCommand(args As List(Of String)) As String
+        If Campaign.Current Is Nothing Then Return "Start or load a campaign first."
+        Dim arg = If(args IsNot Nothing AndAlso args.Count > 0, args(0).Trim(), "")
+        Dim results = IntegrityCheck.RunAll()
+        If results Is Nothing Then Return "The integrity check runs on the game thread only."
+        Dim fixes = IntegrityCheck.SortedFindings(results).Select(Function(f) Find(f)).Where(Function(f) f IsNot Nothing).ToList()
+        If fixes.Count = 0 Then Return "Nothing to repair: no finding with a fix (P2, P3, P9)."
+        Dim number As Integer
+        If arg = "" OrElse (Not arg.Equals("all", StringComparison.OrdinalIgnoreCase) AndAlso Not Integer.TryParse(arg, number)) Then
+            Return fixes.Count & " finding(s) can be repaired; run bew.integrity_fix <number> or bew.integrity_fix all:" & Environment.NewLine &
+                String.Join(Environment.NewLine, fixes.Select(Function(f, i) "  " & (i + 1) & ". " & f.RuleId & " " & f.Subject & ": " & f.Label &
+                    If(f.Check() = "", "", " (cannot be fixed now: " & f.Check() & ")")))
+        End If
+        Dim chosen = If(arg.Equals("all", StringComparison.OrdinalIgnoreCase), fixes,
+                        fixes.Where(Function(f, i) i + 1 = number).ToList())
+        If chosen.Count = 0 Then Return "No repair number " & arg & "; run bew.integrity_fix to see the list."
+        Dim lines As New List(Of String)
+        For Each item In chosen
+            Dim failure = ""
+            Dim result = Run(item, failure)
+            lines.Add(item.RuleId & " " & If(result <> "", result, item.Subject & ": " & failure))
+        Next
         Return String.Join(Environment.NewLine, lines)
     End Function
 End Module

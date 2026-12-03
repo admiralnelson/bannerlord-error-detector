@@ -339,6 +339,15 @@
    <string id="BewFixReasonBattle" text="a battle is going on"/>
    <string id="BewFixReasonSiege" text="the settlement is under siege"/>
    <string id="BewFixReasonOtherGarrison" text="the settlement has another garrison"/>
+   <string id="BewFixP2" text="Clear the stuck flag so the army can disband normally"/>
+   <string id="BewFixP2Done" text="the army of {PARTY} can disband again"/>
+   <string id="BewFixP3" text="Take it out of the army; it goes on alone"/>
+   <string id="BewFixP3Done" text="{PARTY} left the army of {LEADER} and goes on alone"/>
+   <string id="BewFixReasonAlreadyFixed" text="it is already fixed"/>
+   <string id="BewFixReasonArmyLeader" text="the army&apos;s leader has left it"/>
+   <string id="BewFixReasonLeader" text="it leads the army"/>
+   <string id="BewFixReasonSiegeCamp" text="it is in a siege camp"/>
+   <string id="BewFixReasonPlayer" text="it is your own party"/>
 
  </strings>
 </base>
