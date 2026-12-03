@@ -348,6 +348,7 @@
    <string id="BewRuleT3" text="文化没有藏身处的强盗氏族（每个夜间小时都会崩溃）"/>
    <string id="BewRuleLD1" text="没有氏族的战斗部队（存档无法读取）"/>
    <string id="BewRuleLD4" text="前往游戏不认识的定居点的领主（读档时和每小时都会崩溃）"/>
+   <string id="BewIntegrityNotRunWorker" text="未运行：此错误发生在工作线程上（部队 AI 并行运行），在那里读取战役数据并不安全。这并不代表世界没有问题。请选择“尝试继续”，然后打开控制台（Alt + ~）运行 bew.integrity_check；bew.integrity_fix 会修复 BEW 能修复的部分。"/>
 
  </strings>
 </base>

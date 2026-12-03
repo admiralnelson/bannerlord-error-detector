@@ -347,7 +347,15 @@ Public Class ErrorWindow
         ElseIf results Is Nothing Then
             color = ""
             icon = IconBase & "sign-info-icon.png"
-            body.Append(enc(New TextObject("{=BewIntegrityNotRun}Not run: there is no campaign, or the error happened outside the game thread.").ToString()))
+            If Context IsNot Nothing AndAlso Context.HasCampaign AndAlso Not Context.OnMainThread Then
+                ' Party AI runs in parallel on worker threads; the campaign is not safe to read from there, so the
+                ' check (and its fixes) can only run from the console once the game thread is back.
+                color = "lightgoldenrodyellow"
+                icon = IconBase & "sign-warning-icon.png"
+                body.Append(enc(New TextObject("{=BewIntegrityNotRunWorker}Not run: this error happened on a worker thread (party AI runs in parallel), where reading the campaign is not safe. This does not mean the world is fine. Choose Attempt to continue, then open the console (Alt + ~) and run bew.integrity_check; bew.integrity_fix repairs what BEW can.").ToString()))
+            Else
+                body.Append(enc(New TextObject("{=BewIntegrityNotRun}Not run: there is no campaign, or the error happened outside the game thread.").ToString()))
+            End If
         Else
             Dim findings = IntegrityCheck.SortedFindings(results)
             Dim dropped = results.Sum(Function(r) r.Dropped)

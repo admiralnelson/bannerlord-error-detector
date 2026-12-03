@@ -342,6 +342,7 @@
   <string id="BewRuleT3" text="文化に隠れ家がない盗賊氏族（夜の毎時クラッシュ）"/>
   <string id="BewRuleLD1" text="氏族のない戦闘部隊（セーブがロードできない）"/>
   <string id="BewRuleLD4" text="ゲームが知らない拠点へ向かう領主（ロード時と毎時クラッシュ）"/>
+  <string id="BewIntegrityNotRunWorker" text="未実行：このエラーはワーカースレッド（部隊 AI は並列で動きます）で発生し、そこではキャンペーンを安全に読めません。世界に問題がないという意味ではありません。「続行を試みる」を選び、コンソール（Alt + ~）で bew.integrity_check を実行してください。bew.integrity_fix は BEW が直せるものを修正します。"/>
 
  </strings>
 </base>

@@ -352,6 +352,7 @@
    <string id="BewRuleT3" text="Bandit clan whose culture has no hideout (crash every night hour)"/>
    <string id="BewRuleLD1" text="War party without a clan (the save will not load)"/>
    <string id="BewRuleLD4" text="Lord heading to a settlement the game does not know (crash on load and every hour)"/>
+   <string id="BewIntegrityNotRunWorker" text="Not run: this error happened on a worker thread (party AI runs in parallel), where reading the campaign is not safe. This does not mean the world is fine. Choose Attempt to continue, then open the console (Alt + ~) and run bew.integrity_check; bew.integrity_fix repairs what BEW can."/>
 
  </strings>
 </base>

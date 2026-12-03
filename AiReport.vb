@@ -434,7 +434,14 @@ Public Module AiReport
     ''' <summary>The world integrity check findings, worst first, never shortened (the check caps them per rule).</summary>
     Private Sub AppendIntegrity(md As StringBuilder, context As ExceptionContext)
         Dim results = context.IntegrityResults
-        If results Is Nothing Then Return
+        If results Is Nothing Then
+            If context.HasCampaign AndAlso Not context.OnMainThread Then
+                md.Append(vbLf).Append("## World integrity check").Append(vbLf).
+                    Append("Not run: the error happened on a worker thread (party AI runs in parallel), where BEW does not read the campaign. ").
+                    Append("Broken states may still be there; the player can run bew.integrity_check in the game console after continuing.").Append(vbLf)
+            End If
+            Return
+        End If
         Dim findings = IntegrityCheck.SortedFindings(results)
         Dim dropped = results.Sum(Function(r) r.Dropped)
         md.Append(vbLf).Append("## World integrity check (BEW checked the campaign for known broken states)").Append(vbLf)

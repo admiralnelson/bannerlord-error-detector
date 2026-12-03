@@ -346,6 +346,7 @@
    <string id="BewRuleT3" text="Kültürünün sığınağı olmayan haydut klanı (her gece saatinde çökme)"/>
    <string id="BewRuleLD1" text="Klanı olmayan savaş birliği (kayıt yüklenmez)"/>
    <string id="BewRuleLD4" text="Oyunun tanımadığı bir yerleşime giden lord (yüklemede ve her saat çökme)"/>
+   <string id="BewIntegrityNotRunWorker" text="Çalıştırılmadı: bu hata bir yardımcı iş parçacığında oldu (birlik yapay zekası paralel çalışır) ve orada seferi okumak güvenli değil. Bu, dünyanın sağlam olduğu anlamına gelmez. Devam etmeyi dene&apos;yi seç, sonra konsolu aç (Alt + ~) ve bew.integrity_check çalıştır; bew.integrity_fix BEW&apos;in düzeltebildiklerini düzeltir."/>
 
  </strings>
 </base>
