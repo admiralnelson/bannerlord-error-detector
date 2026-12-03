@@ -21,3 +21,7 @@
 /supporting modules/**/obj
 /supporting modules/**/x64
 /x64
+/out
+/tests/BewTests/Module/bin
+/tests/BewTests/obj
+/tests/BewTests/bin

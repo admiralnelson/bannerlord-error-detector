@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- In-game test module (tests/README.md). Deployed to <game>\Modules\BewTests only by tools/Invoke-BewTest.ps1.
+       It does nothing unless BEW_TEST_JOB is set, so an accidental deploy is harmless. No reference to
+       BetterExceptionWindow.dll: the tests check the game's state with BEW loaded, not BEW's code. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>BewTests</AssemblyName>
+    <RootNamespace>BewTests</RootNamespace>
+    <OptionStrict>On</OptionStrict>
+    <OptionInfer>On</OptionInfer>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)Module\bin\Win64_Shipping_Client\</OutputPath>
+    <DebugType>portable</DebugType>
+    <BannerlordBin>$(BannerlordDir)\bin\Win64_Shipping_Client</BannerlordBin>
+  </PropertyGroup>
+
+  <!-- Game assemblies: compile against them, never copy them (Private=false). BannerlordDir comes from the repo's
+       Directory.Build.props. -->
+  <ItemGroup>
+    <Reference Include="TaleWorlds.CampaignSystem" HintPath="$(BannerlordBin)\TaleWorlds.CampaignSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.Core" HintPath="$(BannerlordBin)\TaleWorlds.Core.dll" Private="false" />
+    <Reference Include="TaleWorlds.DotNet" HintPath="$(BannerlordBin)\TaleWorlds.DotNet.dll" Private="false" />
+    <Reference Include="TaleWorlds.Engine" HintPath="$(BannerlordBin)\TaleWorlds.Engine.dll" Private="false" />
+    <Reference Include="TaleWorlds.Library" HintPath="$(BannerlordBin)\TaleWorlds.Library.dll" Private="false" />
+    <Reference Include="TaleWorlds.Localization" HintPath="$(BannerlordBin)\TaleWorlds.Localization.dll" Private="false" />
+    <Reference Include="TaleWorlds.MountAndBlade" HintPath="$(BannerlordBin)\TaleWorlds.MountAndBlade.dll" Private="false" />
+    <Reference Include="TaleWorlds.ObjectSystem" HintPath="$(BannerlordBin)\TaleWorlds.ObjectSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.ScreenSystem" HintPath="$(BannerlordBin)\TaleWorlds.ScreenSystem.dll" Private="false" />
+    <Reference Include="TaleWorlds.SaveSystem" HintPath="$(BannerlordBin)\TaleWorlds.SaveSystem.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(BannerlordBin)\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="SandBox" HintPath="$(BannerlordDir)\Modules\SandBox\bin\Win64_Shipping_Client\SandBox.dll" Private="false" />
+  </ItemGroup>
+
+</Project>
