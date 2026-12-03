@@ -1,5 +1,25 @@
 [
   {
+    "Keywords": [ "NullReferenceException", "LeaderPartyAndAttachedPartiesCount", "RefreshTheTargetingSettlementDictionary" ],
+    "Priority": 90,
+    "Reason": "<b>An army has no leader (broken save state, BEW case P10).</b> The army still exists and still has members, but its leader party is gone. Every hour (and on every load) the game counts how many parties follow each army leader and crashes on this one. The army was left behind by an army action that was cut off, usually by an error that was continued past or by a mod. The <a href='#integrity-check' onclick=\"GoToTroubleshootOption('integrity-check')\">world integrity check</a> in the troubleshoot section names the army. Continuing will not help: it throws again every hour. Go back to a save from before it happened, and report the mod that was involved in the last army actions."
+  },
+  {
+    "Keywords": [ "KeyNotFoundException", "RefreshTheTargetingSettlementDictionary" ],
+    "Priority": 90,
+    "Reason": "<b>A lord is heading to a settlement the game does not know (BEW case LD4).</b> Every hour (and on every load) the game counts the lords heading to each town, castle and village; one lord's target is not in that list, usually a settlement from a mod that was removed or changed. The <a href='#integrity-check' onclick=\"GoToTroubleshootOption('integrity-check')\">world integrity check</a> in the troubleshoot section names the lord and the settlement. Re-enable the mod that added that settlement, or go back to a save from before it was removed."
+  },
+  {
+    "Keywords": [ "KeyNotFoundException", "GetInfestedHideoutCount" ],
+    "Priority": 90,
+    "Reason": "<b>A bandit clan has no hideout for its culture (BEW case T3).</b> Every night hour the game spawns bandits around the hideouts of each bandit culture; this clan's culture has none on the map, so the lookup crashes. It is almost always a mod's bandit culture (or a map mod without hideouts for it), not the game. The <a href='#integrity-check' onclick=\"GoToTroubleshootOption('integrity-check')\">world integrity check</a> in the troubleshoot section names the clan and its culture: update or disable the mod that adds that bandit culture, or the map mod that removed its hideouts."
+  },
+  {
+    "Keywords": [ "NullReferenceException", "OnWarPartyAdded" ],
+    "Priority": 90,
+    "Reason": "<b>A war party has no clan (BEW case LD1).</b> While loading, every lord, bandit and patrol party registers itself with its clan; one party in this save has none, so the load crashes. It is usually a party made by a mod, or one left behind when a clan was destroyed half-way. The save cannot be repaired from inside the game: load an older save. If you still play the campaign that wrote this save, BEW's world integrity check (LD1) shows the party before you save again."
+  },
+  {
     "Keywords": [ "NullReferenceException", "SettlementHelper.IsGarrisonStarving(Settlement", "GetEffectivePartyMorale" ],
     "Priority": 90,
     "Reason": "<b>A garrison is outside its castle or town (broken save state, BEW case P9).</b> The settlement still points at its garrison party, but the party is no longer inside it. Every hour, when a lord's AI rates that settlement, the game reads the garrison's morale and crashes here. The modules at the top of the stack (the game, NavalDLC) are not the cause: the broken state is in the campaign, usually left by a mod or by an earlier error that was continued past. BEW's world integrity check should list it as P9; if it does not, the cause is something else (for example a mod that changed the morale or food code). Fix: open the <a href='#integrity-check' onclick=\"GoToTroubleshootOption('integrity-check')\">world integrity check</a> in the troubleshoot section, find the P9 entry and click <i>Put it back into ...</i>, then save to a new slot and keep your old save. In the game console the same fix is <code>bew.fix_garrison all</code>. If it comes back, the mod that moves garrisons out (or changes settlement owners) is the one to report."
