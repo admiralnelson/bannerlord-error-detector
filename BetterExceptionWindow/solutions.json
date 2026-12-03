@@ -1,5 +1,10 @@
 [
   {
+    "Keywords": [ "SettlementHelper.IsGarrisonStarving", "NullReferenceException" ],
+    "Priority": 90,
+    "Reason": "<b>A garrison is outside its castle or town (broken save state, BEW case P9).</b> The settlement still points at its garrison party, but the party is no longer inside it. Every hour, when a lord's AI rates that settlement, the game reads the garrison's morale and crashes here. The modules at the top of the stack (the game, NavalDLC) are not the cause: the broken state is in the campaign, usually left by a mod or by an earlier error that was continued past. Fix: open the <a href='#integrity-check' onclick=\"GoToTroubleshootOption('integrity-check')\">world integrity check</a> in the troubleshoot section, find the P9 entry and click <i>Put it back into ...</i>, then save to a new slot and keep your old save. In the game console the same fix is <code>bew.fix_garrison all</code>. If it comes back, the mod that moves garrisons out (or changes settlement owners) is the one to report."
+  },
+  {
     "Keywords": [ "0x80131515" ],
     "Priority": 100,
     "Reason": "<b>Blocked mod DLL.</b> Windows marked a mod's DLL files as downloaded from the internet, so .NET refuses to load them. This happens with mods downloaded as .zip (e.g. from Nexus), not with Steam Workshop mods. Fix: right-click the .dll files in Modules\\&lt;mod&gt;\\bin\\Win64_Shipping_Client, choose Properties and tick <i>Unblock</i>, or run this in PowerShell: <code>Get-ChildItem -Recurse \"&lt;Bannerlord folder&gt;\\Modules\" | Unblock-File</code>"
