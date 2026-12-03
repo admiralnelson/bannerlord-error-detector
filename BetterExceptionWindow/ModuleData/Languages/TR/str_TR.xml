@@ -320,6 +320,19 @@
    <string id="javascriptXXxmlScanStop" text="XML denetimi hâlâ çalışıyor. Şimdi durdurulsun mu? Şu ana kadar bulunanlar rapora eklenir."/>
    <string id="BewXmlScanStopped" text="XML denetimi {TOTAL} dosyanın {DONE} tanesinden sonra durduruldu, {ERRORS} tanesinde hata var."/>
    <string id="BewXmlScanDone" text="XML denetimi bitti: {TOTAL} dosya, {ERRORS} tanesinde hata var."/>
+   <string id="javascriptXXintegrityFixConfirm" text="Bu, seferini değiştirir. Sonra yeni bir yuvaya kaydet ve eski kaydını sakla. Düzeltme uygulansın mı?"/>
+   <string id="BewFixP9" text="{SETTLEMENT} içine geri koy"/>
+   <string id="BewFixP9Done" text="{PARTY} yeniden {SETTLEMENT} içinde"/>
+   <string id="BewFixFailed" text="Düzeltme başarısız oldu: {ERROR}"/>
+   <string id="BewFixNotNow" text="şu anda düzeltilemez: {REASON}"/>
+   <string id="BewFixAppliedTitle" text="Bu oturumda oyuncunun düzelttikleri:"/>
+   <string id="BewAdviceFixed" text="BEW ile {COUNT} bozuk durumu düzelttin: yeni bir yuvaya kaydet, eski kaydını sakla ve yeni kaydı bir kez yükleyip kontrol et."/>
+   <string id="BewFixReasonThread" text="oyun bu iş parçacığında çalışmıyor"/>
+   <string id="BewFixReasonGone" text="birlik artık yok"/>
+   <string id="BewFixReasonDone" text="zaten geri döndü"/>
+   <string id="BewFixReasonBattle" text="bir savaş sürüyor"/>
+   <string id="BewFixReasonSiege" text="yerleşim kuşatma altında"/>
+   <string id="BewFixReasonOtherGarrison" text="yerleşimin başka bir garnizonu var"/>
 
  </strings>
 </base>

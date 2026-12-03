@@ -776,7 +776,18 @@
     <script>
         var TroubleshootAction = {
             ForceSave: false,
-            XMLCheck: false
+            XMLCheck: false,
+            IntegrityFixes: 0
+        }
+
+        // A repair link in the world integrity check box: asks first, applies it, then lets BEW check the world again
+        // (in a timeout: the refresh replaces the box that holds the link being clicked).
+        function ApplyIntegrityFix(index) {
+            if (!confirm("{javascriptXXintegrityFixConfirm}")) return;
+            var result = window.external.ApplyIntegrityFix(index);
+            if (result) alert(result);
+            TroubleshootAction.IntegrityFixes++;
+            setTimeout(function () { window.external.RefreshIntegrityCheck(); }, 0);
         }
 
         if (!document.getElementsByClassName) {

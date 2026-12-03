@@ -222,6 +222,23 @@ Public Class ErrorWindow
     Private Sub RunIntegrityCheck()
         If integrityDone Then Exit Sub
         integrityDone = True
+        RefreshIntegrity()
+    End Sub
+
+    ''' <summary>What the integrity box, the warning, the save advice and the save box style are now in <see cref="html"/>.</summary>
+    Private shownIntegrityBox As String = Nothing
+    Private shownIntegrityWarning As String = IntegrityWarningSlot
+    Private shownSaveAdvice As String = Nothing
+    Private shownSaveBoxStyle As String = Nothing
+
+    ''' <summary>
+    ''' Runs the integrity check (again, after a fix) and swaps the box, the warning slot, the save advice and the
+    ''' emergency save colour for the result, in the page and in <see cref="html"/> (what "Save page" writes).
+    ''' </summary>
+    Private Sub RefreshIntegrity()
+        If shownIntegrityBox Is Nothing Then shownIntegrityBox = integrityBusyBox
+        If shownSaveAdvice Is Nothing Then shownSaveAdvice = saveAdviceBusy
+        If shownSaveBoxStyle Is Nothing Then shownSaveBoxStyle = SaveBoxBusyStyle
         Try
             Context?.RunIntegrityCheck()
         Catch ex As Exception
@@ -234,22 +251,27 @@ Public Class ErrorWindow
         If brokenStates > 0 Then
             warning = "<b style='color:darkred'>" & New TextObject("{=BewIntegrityWarning}BEW found {COUNT} possible broken states in the campaign world. See the <a href='#integrity-check' onclick=""GoToTroubleshootOption('integrity-check')"">world integrity check</a> in the troubleshoot section before saving.").SetTextVariable("COUNT", brokenStates).ToString() & "</b><br /><br />"
         End If
-        html = html.Replace(integrityBusyBox, box)
-        html = html.Replace(IntegrityWarningSlot, "<span id='integrity-warning'>" & warning & "</span>")
+        html = html.Replace(shownIntegrityBox, box)
+        shownIntegrityBox = box
+        Dim warningSpan = "<span id='integrity-warning'>" & warning & "</span>"
+        html = html.Replace(shownIntegrityWarning, warningSpan)
+        shownIntegrityWarning = warningSpan
         Try
             If Context IsNot Nothing Then Context.SaveAdvice = SaveAdvisor.Evaluate(Context, exceptionData, OccurrenceCount)
         Catch ex As Exception
             ExceptionContext.WriteLog("BetterExceptionWindow: save advisor failed: " & ex.Message)
         End Try
         Dim advice = If(Context IsNot Nothing AndAlso Context.HasCampaign, BuildSaveAdvice(Context.SaveAdvice), "<div id='save-advice'></div>")
-        html = html.Replace(saveAdviceBusy, advice)
+        html = html.Replace(shownSaveAdvice, advice)
+        shownSaveAdvice = advice
         ' The whole emergency save box takes the colour of the verdict.
         Dim saveBoxStyle = ""
         If Context IsNot Nothing AndAlso Context.HasCampaign AndAlso Context.SaveAdvice IsNot Nothing Then
             saveBoxStyle = "background-color:" & SaveAdvisor.VerdictBackground(Context.SaveAdvice.Verdict) &
                 "; border-color:" & SaveAdvisor.VerdictColor(Context.SaveAdvice.Verdict)
         End If
-        html = html.Replace(SaveBoxTag(SaveBoxBusyStyle), SaveBoxTag(saveBoxStyle))
+        html = html.Replace(SaveBoxTag(shownSaveBoxStyle), SaveBoxTag(saveBoxStyle))
+        shownSaveBoxStyle = saveBoxStyle
         Try
             Dim saveBox = widget.Document?.GetElementById("emergency-save")
             If saveBox IsNot Nothing Then saveBox.Style = saveBoxStyle
@@ -267,12 +289,53 @@ Public Class ErrorWindow
         End Try
     End Sub
 
+    ''' <summary>The repairs offered in the integrity box; the page's links pass their index to <see cref="ApplyIntegrityFix"/>.</summary>
+    Private ReadOnly offeredFixes As New List(Of IntegrityFix)
+
+    ''' <summary>The "fix" link of a finding, or why it cannot be fixed now; nothing when its rule has no repair.</summary>
+    Private Sub AppendFixLink(body As StringBuilder, finding As IntegrityFinding)
+        Dim fix As IntegrityFix = Nothing
+        Dim reason = ""
+        Try
+            fix = IntegrityFixes.Find(finding)
+            If fix IsNot Nothing Then reason = fix.Check()
+        Catch ex As Exception
+            ExceptionContext.WriteLog("BEW integrity: could not offer a fix for " & finding.ToString() & ": " & ex.Message)
+            Exit Sub
+        End Try
+        If fix Is Nothing Then Exit Sub
+        If reason <> "" Then
+            body.Append(" <i>(").Append(WebUtility.HtmlEncode(New TextObject("{=BewFixNotNow}cannot be fixed now: {REASON}").SetTextVariable("REASON", reason).ToString())).Append(")</i>")
+            Exit Sub
+        End If
+        offeredFixes.Add(fix)
+        body.Append("<br /><a href='#' class='integrity-fix' onclick='ApplyIntegrityFix(").Append(offeredFixes.Count - 1).Append("); return false;'>").
+            Append(WebUtility.HtmlEncode(fix.Label)).Append("</a>")
+    End Sub
+
+    ''' <summary>
+    ''' Called from the page (after the player confirmed): applies the repair of link <paramref name="index"/> and
+    ''' returns what was done or why not. The page then calls <see cref="RefreshIntegrityCheck"/>.
+    ''' </summary>
+    Public Function ApplyIntegrityFix(index As Integer) As String
+        If index < 0 OrElse index >= offeredFixes.Count Then Return ""
+        Dim failure = ""
+        Dim result = IntegrityFixes.Run(offeredFixes(index), failure)
+        Return If(result <> "", result, failure)
+    End Function
+
+    ''' <summary>Runs the integrity check again (after a fix) and updates the page and the report.</summary>
+    Public Sub RefreshIntegrityCheck()
+        RefreshIntegrity()
+    End Sub
+
     ''' <summary>
     ''' The "World integrity check" box in the troubleshoot section: yellow with the flashlight while it runs, then red
     ''' (a red finding), yellow (only orange or yellow findings) or green (nothing found).
     ''' </summary>
-    Private Shared Function BuildIntegrityBox(results As List(Of IntegrityCheckResult), busy As Boolean) As String
+    Private Function BuildIntegrityBox(results As List(Of IntegrityCheckResult), busy As Boolean) As String
         Dim enc = Function(s As String) WebUtility.HtmlEncode(s)
+        offeredFixes.Clear()
         Dim body As New StringBuilder()
         body.Append(enc(New TextObject("{=BewIntegrityTitle}World integrity check").ToString())).Append("<br />")
         body.Append(enc(New TextObject("{=BewIntegrityDescription}When this error appeared, BEW checked the campaign world for known broken states. Saving keeps a broken state in the save, and the errors it causes come back after loading.").ToString())).Append("<br /><br />")
@@ -307,6 +370,7 @@ Public Class ErrorWindow
                         Append(enc(finding.Subject)).Append("</code>")
                     If Not String.IsNullOrEmpty(finding.Detail) Then body.Append(" - ").Append(enc(finding.Detail))
                     If finding.Involved Then body.Append(" <i>(").Append(enc(New TextObject("{=BewIntegrityInvolved}in the last campaign events: probably left broken by this error").ToString())).Append(")</i>")
+                    AppendFixLink(body, finding)
                     body.Append("</li>")
                 Next
                 If dropped > 0 Then body.Append("<li>... (").Append(dropped).Append(" more)</li>")
@@ -316,6 +380,18 @@ Public Class ErrorWindow
                 body.Append("<br />").Append(enc(New TextObject("{=BewIntegrityCheckFailed}Check {NAME} did not finish: {REASON}").
                     SetTextVariable("NAME", result.Name).SetTextVariable("REASON", result.Failure).ToString()))
             Next
+        End If
+        ' Repairs the player applied: kept in the saved report, so whoever reads it knows the save was changed.
+        Dim applied = IntegrityFixes.Applied
+        If Not busy AndAlso applied.Count > 0 Then
+            body.Append("<div id='integrity-fixes' style='margin-top:6px'><b>").
+                Append(enc(New TextObject("{=BewFixAppliedTitle}Fixed by the player in this session:").ToString())).Append("</b>")
+            body.Append("<ul style='margin:0; padding-left:2em'>")
+            For Each record In applied
+                body.Append("<li>").Append(enc(record.Time.ToString("HH:mm:ss"))).Append(" <b>").Append(enc(record.RuleId)).Append("</b> <code>").
+                    Append(enc(record.Subject)).Append("</code>: ").Append(enc(record.Result)).Append("</li>")
+            Next
+            body.Append("</ul></div>")
         End If
         Return "<div class='border-blue' id='integrity-check'" & If(color = "", "", " style='" & BoxColorStyle(color) & "'") & ">" &
             "<img src='" & icon & "' width='48' /><div class='troubleshoot-desc'>" & body.ToString() & "</div></div>"

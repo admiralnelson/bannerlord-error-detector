@@ -330,6 +330,19 @@
 <string id="javascriptXXxmlScanStop" text="Проверка XML ещё идёт. Остановить её сейчас? Найденное к этому моменту попадёт в отчёт."/>
 <string id="BewXmlScanStopped" text="Проверка XML остановлена после {DONE} из {TOTAL} файлов, с ошибками: {ERRORS}."/>
 <string id="BewXmlScanDone" text="Проверка XML завершена: файлов {TOTAL}, с ошибками: {ERRORS}."/>
+<string id="javascriptXXintegrityFixConfirm" text="Это изменит вашу кампанию. После этого сохранитесь в новый слот и оставьте старое сохранение. Применить исправление?"/>
+<string id="BewFixP9" text="Вернуть в {SETTLEMENT}"/>
+<string id="BewFixP9Done" text="{PARTY} снова в {SETTLEMENT}"/>
+<string id="BewFixFailed" text="Исправление не удалось: {ERROR}"/>
+<string id="BewFixNotNow" text="сейчас нельзя исправить: {REASON}"/>
+<string id="BewFixAppliedTitle" text="Исправлено игроком в этой сессии:"/>
+<string id="BewAdviceFixed" text="Вы исправили с помощью BEW повреждённых состояний: {COUNT}. Сохранитесь в новый слот, оставьте старое сохранение и один раз загрузите новое, чтобы проверить его."/>
+<string id="BewFixReasonThread" text="игра работает не в этом потоке"/>
+<string id="BewFixReasonGone" text="отряд больше не существует"/>
+<string id="BewFixReasonDone" text="он уже вернулся"/>
+<string id="BewFixReasonBattle" text="идёт сражение"/>
+<string id="BewFixReasonSiege" text="поселение в осаде"/>
+<string id="BewFixReasonOtherGarrison" text="у поселения другой гарнизон"/>
 
  </strings>
 </base>

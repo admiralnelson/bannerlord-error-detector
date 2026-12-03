@@ -62,6 +62,10 @@ Public Module SaveAdvisor
         If SessionTaint.IsTainted Then
             advice.Raise(SaveVerdict.Careful, t("{=BewAdviceTainted}Earlier errors in this session were continued past."))
         End If
+        Dim fixed = IntegrityFixes.Applied.Count
+        If fixed > 0 Then
+            advice.Raise(SaveVerdict.Careful, New TextObject("{=BewAdviceFixed}You repaired {COUNT} broken states with BEW: save to a new slot, keep your old save, and load the new one once to check it.").SetTextVariable("COUNT", fixed).ToString())
+        End If
 
         ' F5 / F6: the world integrity check.
         Dim results = context.IntegrityResults

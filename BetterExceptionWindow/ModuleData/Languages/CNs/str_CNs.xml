@@ -322,6 +322,19 @@
    <string id="javascriptXXxmlScanStop" text="XML 检查仍在进行。现在停止吗？目前找到的结果会写入报告。"/>
    <string id="BewXmlScanStopped" text="XML 检查已停止：已检查 {TOTAL} 个文件中的 {DONE} 个，{ERRORS} 个有错误。"/>
    <string id="BewXmlScanDone" text="XML 检查完成：{TOTAL} 个文件，{ERRORS} 个有错误。"/>
+   <string id="javascriptXXintegrityFixConfirm" text="这会修改你的战役。之后请保存到新的存档位，并保留旧存档。要应用修复吗？"/>
+   <string id="BewFixP9" text="把它放回 {SETTLEMENT}"/>
+   <string id="BewFixP9Done" text="{PARTY} 已回到 {SETTLEMENT}"/>
+   <string id="BewFixFailed" text="修复失败：{ERROR}"/>
+   <string id="BewFixNotNow" text="现在无法修复：{REASON}"/>
+   <string id="BewFixAppliedTitle" text="玩家在本次游戏中已修复："/>
+   <string id="BewAdviceFixed" text="你已用 BEW 修复了 {COUNT} 个损坏状态：请保存到新的存档位，保留旧存档，并加载一次新存档确认它可用。"/>
+   <string id="BewFixReasonThread" text="游戏不在此线程上运行"/>
+   <string id="BewFixReasonGone" text="该部队已不存在"/>
+   <string id="BewFixReasonDone" text="它已经回去了"/>
+   <string id="BewFixReasonBattle" text="正在进行战斗"/>
+   <string id="BewFixReasonSiege" text="该定居点正被围攻"/>
+   <string id="BewFixReasonOtherGarrison" text="该定居点已有另一支守军"/>
 
  </strings>
 </base>

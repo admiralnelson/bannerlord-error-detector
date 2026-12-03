@@ -451,6 +451,13 @@ Public Module AiReport
         For Each result In results.Where(Function(r) r.Failure <> "")
             md.Append("- check ").Append(result.Name).Append(" did not finish: ").Append(result.Failure).Append(vbLf)
         Next
+        Dim applied = IntegrityFixes.Applied
+        If applied.Count > 0 Then
+            md.Append("The player already applied these BEW repairs in this session, so the campaign was changed after the error (the findings above are from after them):").Append(vbLf)
+            For Each record In applied
+                md.Append("- ").Append(record.ToString()).Append(vbLf)
+            Next
+        End If
     End Sub
 
     ''' <summary>BEW's verdict on saving now. The reasons are in the game's language.</summary>
@@ -533,6 +540,7 @@ Public Module AiReport
             {"ExceptionType", ex?.GetType().FullName},
             {"Message", ex?.Message},
             {"OccurrenceCount", occurrenceCount},
+            {"IntegrityFixes", IntegrityFixes.Applied},
             {"Context", context}
         }
         write("context.json", JsonConvert.SerializeObject(json, Formatting.Indented))

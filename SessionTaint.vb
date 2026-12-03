@@ -107,6 +107,9 @@ Public Module SessionTaint
         Private Shared Sub Postfix(ByRef __result As MetaData)
             Try
                 If __result IsNot Nothing AndAlso IsTainted Then __result(MetaDataKey) = Describe()
+                ' Repairs from the integrity check: save tools and bug reports can tell the save was changed by BEW.
+                Dim fixed = IntegrityFixes.Describe()
+                If __result IsNot Nothing AndAlso fixed <> "" Then __result(IntegrityFixes.MetaDataKey) = fixed
             Catch ex As Exception
                 Console.WriteLine("BetterExceptionWindow: could not write the taint marker: " & ex.Message)
             End Try

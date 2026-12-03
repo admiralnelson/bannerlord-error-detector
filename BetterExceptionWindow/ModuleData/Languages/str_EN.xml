@@ -326,6 +326,19 @@
    <string id="javascriptXXxmlScanStop" text="The XML check is still running. Stop it now? What it found so far goes into the report."/>
    <string id="BewXmlScanStopped" text="XML check stopped after {DONE} of {TOTAL} files, {ERRORS} with errors."/>
    <string id="BewXmlScanDone" text="XML check done: {TOTAL} files, {ERRORS} with errors."/>
+   <string id="javascriptXXintegrityFixConfirm" text="This changes your campaign. Afterwards save to a new slot and keep your old save. Apply the fix?"/>
+   <string id="BewFixP9" text="Put it back into {SETTLEMENT}"/>
+   <string id="BewFixP9Done" text="{PARTY} is back in {SETTLEMENT}"/>
+   <string id="BewFixFailed" text="The fix failed: {ERROR}"/>
+   <string id="BewFixNotNow" text="cannot be fixed now: {REASON}"/>
+   <string id="BewFixAppliedTitle" text="Fixed by the player in this session:"/>
+   <string id="BewAdviceFixed" text="You repaired {COUNT} broken states with BEW: save to a new slot, keep your old save, and load the new one once to check it."/>
+   <string id="BewFixReasonThread" text="the game is not running on this thread"/>
+   <string id="BewFixReasonGone" text="the party no longer exists"/>
+   <string id="BewFixReasonDone" text="it is already back"/>
+   <string id="BewFixReasonBattle" text="a battle is going on"/>
+   <string id="BewFixReasonSiege" text="the settlement is under siege"/>
+   <string id="BewFixReasonOtherGarrison" text="the settlement has another garrison"/>
 
  </strings>
 </base>

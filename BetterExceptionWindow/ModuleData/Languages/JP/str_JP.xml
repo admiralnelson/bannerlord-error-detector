@@ -316,6 +316,19 @@
   <string id="javascriptXXxmlScanStop" text="XML チェックはまだ実行中です。今すぐ停止しますか？ここまでの結果はレポートに記録されます。"/>
   <string id="BewXmlScanStopped" text="XML チェックを停止しました：{TOTAL} 個中 {DONE} 個のファイルを確認、{ERRORS} 個にエラー。"/>
   <string id="BewXmlScanDone" text="XML チェック完了：{TOTAL} 個のファイル、{ERRORS} 個にエラー。"/>
+  <string id="javascriptXXintegrityFixConfirm" text="キャンペーンが変更されます。その後は新しいスロットにセーブし、古いセーブは残してください。修正を適用しますか？"/>
+  <string id="BewFixP9" text="{SETTLEMENT} に戻す"/>
+  <string id="BewFixP9Done" text="{PARTY} は {SETTLEMENT} に戻りました"/>
+  <string id="BewFixFailed" text="修正に失敗しました：{ERROR}"/>
+  <string id="BewFixNotNow" text="今は修正できません：{REASON}"/>
+  <string id="BewFixAppliedTitle" text="このセッションでプレイヤーが修正したもの："/>
+  <string id="BewAdviceFixed" text="BEW で {COUNT} 個の壊れた状態を修正しました：新しいスロットにセーブし、古いセーブを残し、新しいセーブを一度ロードして確認してください。"/>
+  <string id="BewFixReasonThread" text="ゲームがこのスレッドで動いていません"/>
+  <string id="BewFixReasonGone" text="部隊はもう存在しません"/>
+  <string id="BewFixReasonDone" text="すでに戻っています"/>
+  <string id="BewFixReasonBattle" text="戦闘中です"/>
+  <string id="BewFixReasonSiege" text="拠点が包囲されています"/>
+  <string id="BewFixReasonOtherGarrison" text="拠点には別の守備隊がいます"/>
 
  </strings>
 </base>
