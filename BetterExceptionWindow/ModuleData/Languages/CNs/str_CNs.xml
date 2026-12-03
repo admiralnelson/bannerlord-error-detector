@@ -344,6 +344,10 @@
    <string id="BewFixReasonLeader" text="它是军团的统领"/>
    <string id="BewFixReasonSiegeCamp" text="它在围攻营地中"/>
    <string id="BewFixReasonPlayer" text="这是你自己的部队"/>
+   <string id="BewRuleP10" text="没有统领的军团（读档时和每小时都会崩溃）"/>
+   <string id="BewRuleT3" text="文化没有藏身处的强盗氏族（每个夜间小时都会崩溃）"/>
+   <string id="BewRuleLD1" text="没有氏族的战斗部队（存档无法读取）"/>
+   <string id="BewRuleLD4" text="前往游戏不认识的定居点的领主（读档时和每小时都会崩溃）"/>
 
  </strings>
 </base>

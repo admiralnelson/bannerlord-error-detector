@@ -130,5 +130,29 @@
     "severity": "red",
     "title": "Garrison party outside its settlement",
     "doc": "campaign-state-corruption.md#52-parties-stuck-or-bugged"
+  },
+  {
+    "id": "P10",
+    "severity": "red",
+    "title": "Army without a leader (crash on load and every hour)",
+    "doc": "campaign-state-corruption.md#51-the-save-will-not-load-crash-during-load--verified-code-paths"
+  },
+  {
+    "id": "T3",
+    "severity": "red",
+    "title": "Bandit clan whose culture has no hideout (crash every night hour)",
+    "doc": "campaign-state-corruption.md#54-troops-volunteers-bandits-villagers-caravans-stop-spawning"
+  },
+  {
+    "id": "LD1",
+    "severity": "red",
+    "title": "War party without a clan (the save will not load)",
+    "doc": "campaign-state-corruption.md#51-the-save-will-not-load-crash-during-load--verified-code-paths"
+  },
+  {
+    "id": "LD4",
+    "severity": "red",
+    "title": "Lord heading to a settlement the game does not know (crash on load and every hour)",
+    "doc": "campaign-state-corruption.md#51-the-save-will-not-load-crash-during-load--verified-code-paths"
   }
 ]

@@ -94,10 +94,51 @@ Public Module WorldChecks
             If Not mp.IsActive AndAlso mp IsNot MobileParty.MainParty AndAlso (mp.CurrentSettlement IsNot Nothing OrElse arm IsNot Nothing) Then
                 sink.Add("P4", PartyName(mp), "inactive, but still " & If(arm IsNot Nothing, "in an army", "in " & mp.CurrentSettlement.StringId), mp)
             End If
+            ' LD1: MobileParty.PreAfterLoad initialises the war party component, whose OnInitialize calls
+            ' Clan.OnWarPartyAdded on MobileParty.ActualClan: a war party without a clan throws on every load.
+            If mp.WarPartyComponent IsNot Nothing AndAlso mp.ActualClan Is Nothing Then
+                sink.Add("LD1", PartyName(mp), "a war party (lord, bandit or patrol) with no clan; saving it makes the save fail to load", mp)
+            End If
+        Next
+        CheckTargetSettlements(sink)
+    End Sub
+
+    ''' <summary>
+    ''' LD4: AiVisitSettlementBehavior.RefreshTheTargetingSettlementDictionary runs on load and every hour. It counts the
+    ''' lords heading to each settlement in a dictionary filled from Settlement.All (towns, castles and villages only),
+    ''' so a lord heading to a settlement of its own faction that is not in it throws KeyNotFoundException. Same
+    ''' filter as the game: not inside it already, and on its own or leading its army.
+    ''' </summary>
+    Private Sub CheckTargetSettlements(sink As IntegritySink)
+        Dim known As New HashSet(Of Settlement)(Settlement.All.Where(Function(s) s IsNot Nothing AndAlso (s.IsFortification OrElse s.IsVillage)))
+        For Each lord In MobileParty.AllLordParties
+            If lord Is Nothing Then Continue For
+            Dim target = lord.TargetSettlement
+            If target Is Nothing OrElse known.Contains(target) OrElse lord.CurrentSettlement Is target Then Continue For
+            If lord.Army IsNot Nothing AndAlso lord.AttachedTo IsNot Nothing AndAlso lord.Army.LeaderParty IsNot lord Then Continue For
+            If target.MapFaction IsNot lord.MapFaction Then Continue For
+            sink.Add("LD4", PartyName(lord), "heading to " & PartyChecks.SettlementName(target) & ", which is not a town, castle or village the game knows", lord)
         Next
     End Sub
 
-    ''' <summary>P2 (army stuck dispersing) and P3 (army without a leader).</summary>
+    ''' <summary>
+    ''' T3: BanditSpawnCampaignBehavior.GetInfestedHideoutCount reads _hideouts[clan.Culture], a dictionary built from
+    ''' the cultures of Hideout.All. A bandit clan that spawns around hideouts (land, culture that can have settlements:
+    ''' the game's own IsBanditFaction filter) but whose culture owns no hideout throws KeyNotFoundException on every
+    ''' night hour (HourlyTickClan) and when hideouts are added. Usually a mod's bandit culture.
+    ''' </summary>
+    Public Sub CheckBandits(sink As IntegritySink)
+        Dim cultures As New HashSet(Of TaleWorlds.CampaignSystem.CultureObject)(
+            Hideout.All.Where(Function(h) h?.Settlement?.Culture IsNot Nothing).Select(Function(h) h.Settlement.Culture))
+        For Each bandit In Clan.BanditFactions
+            If bandit Is Nothing OrElse bandit.Culture Is Nothing OrElse Not bandit.IsBanditFaction Then Continue For
+            If bandit.HasNavalNavigationCapability OrElse Not bandit.Culture.CanHaveSettlement Then Continue For
+            If cultures.Contains(bandit.Culture) Then Continue For
+            sink.Add("T3", bandit.StringId, "culture " & bandit.Culture.StringId & " has no hideout on the map", bandit)
+        Next
+    End Sub
+
+    ''' <summary>P2 (army stuck dispersing) and P10 (army without a leader).</summary>
     Public Sub CheckArmies(sink As IntegritySink)
         For Each k In Kingdom.All
             If k Is Nothing Then Continue For
@@ -106,7 +147,9 @@ Public Module WorldChecks
                 Dim name = "army of " & PartyName(arm.LeaderParty) & " (" & k.StringId & ")"
                 ' P2: _armyIsDispersing is saved and only reset at the end of DisperseInternal.
                 If arm.IsDispersing Then sink.Add("P2", name, "dispersing flag still set; it can never be disbanded", arm.LeaderParty)
-                If arm.LeaderParty Is Nothing Then sink.Add("P3", name, "has no leader party", arm)
+                ' P10: AiVisitSettlementBehavior reads Army.LeaderPartyAndAttachedPartiesCount (LeaderParty.AttachedParties)
+                ' for its members on load and every hour.
+                If arm.LeaderParty Is Nothing Then sink.Add("P10", name, "has no leader party; the game reads it on load and every hour", arm)
             Next
         Next
     End Sub

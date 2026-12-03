@@ -338,6 +338,10 @@
   <string id="BewFixReasonLeader" text="軍団を率いています"/>
   <string id="BewFixReasonSiegeCamp" text="包囲陣地にいます"/>
   <string id="BewFixReasonPlayer" text="あなた自身の部隊です"/>
+  <string id="BewRuleP10" text="指揮官のいない軍団（ロード時と毎時クラッシュ）"/>
+  <string id="BewRuleT3" text="文化に隠れ家がない盗賊氏族（夜の毎時クラッシュ）"/>
+  <string id="BewRuleLD1" text="氏族のない戦闘部隊（セーブがロードできない）"/>
+  <string id="BewRuleLD4" text="ゲームが知らない拠点へ向かう領主（ロード時と毎時クラッシュ）"/>
 
  </strings>
 </base>

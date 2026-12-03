@@ -348,6 +348,10 @@
    <string id="BewFixReasonLeader" text="it leads the army"/>
    <string id="BewFixReasonSiegeCamp" text="it is in a siege camp"/>
    <string id="BewFixReasonPlayer" text="it is your own party"/>
+   <string id="BewRuleP10" text="Army without a leader (crash on load and every hour)"/>
+   <string id="BewRuleT3" text="Bandit clan whose culture has no hideout (crash every night hour)"/>
+   <string id="BewRuleLD1" text="War party without a clan (the save will not load)"/>
+   <string id="BewRuleLD4" text="Lord heading to a settlement the game does not know (crash on load and every hour)"/>
 
  </strings>
 </base>

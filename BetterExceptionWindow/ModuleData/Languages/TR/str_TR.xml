@@ -342,6 +342,10 @@
    <string id="BewFixReasonLeader" text="orduyu yönetiyor"/>
    <string id="BewFixReasonSiegeCamp" text="kuşatma kampında"/>
    <string id="BewFixReasonPlayer" text="bu senin kendi birliğin"/>
+   <string id="BewRuleP10" text="Lideri olmayan ordu (yüklemede ve her saat çökme)"/>
+   <string id="BewRuleT3" text="Kültürünün sığınağı olmayan haydut klanı (her gece saatinde çökme)"/>
+   <string id="BewRuleLD1" text="Klanı olmayan savaş birliği (kayıt yüklenmez)"/>
+   <string id="BewRuleLD4" text="Oyunun tanımadığı bir yerleşime giden lord (yüklemede ve her saat çökme)"/>
 
  </strings>
 </base>

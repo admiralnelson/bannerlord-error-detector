@@ -352,6 +352,10 @@
 <string id="BewFixReasonLeader" text="он ведёт армию"/>
 <string id="BewFixReasonSiegeCamp" text="он в осадном лагере"/>
 <string id="BewFixReasonPlayer" text="это ваш собственный отряд"/>
+<string id="BewRuleP10" text="Армия без предводителя (вылет при загрузке и каждый час)"/>
+<string id="BewRuleT3" text="Клан бандитов, у культуры которого нет логова (вылет каждый ночной час)"/>
+<string id="BewRuleLD1" text="Боевой отряд без клана (сохранение не загрузится)"/>
+<string id="BewRuleLD4" text="Лорд идёт к поселению, которого игра не знает (вылет при загрузке и каждый час)"/>
 
  </strings>
 </base>
