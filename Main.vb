@@ -30,6 +30,7 @@ Namespace Global.BetterExceptionWindow
             methodInf.Invoke(Nothing, New Object() {})
         End Sub
         Protected Overrides Sub OnBeforeInitialModuleScreenSetAsRoot()
+            InstallLatePatches()
             InstallBreadcrumbs()
             If DisableBewButterlibException Or IsDebuggedByDnspy Then
                 DisableButterlibFull()

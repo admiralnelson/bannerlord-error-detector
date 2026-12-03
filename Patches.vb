@@ -50,6 +50,23 @@ Public Module Patches
     Public Sub InstallBreadcrumbs()
         If bIsPatched AndAlso harmony_ IsNot Nothing Then Breadcrumbs.Install(harmony_)
     End Sub
+
+    Private latePatchesInstalled As Boolean = False
+    ''' <summary>
+    ''' Patches on game methods whose JIT compilation runs a TaleWorlds static constructor that asks the engine for
+    ''' data (voice types, animation indices): only once the game data is loaded. Called from
+    ''' Main.OnBeforeInitialModuleScreenSetAsRoot. See <see cref="OnMissionOnTickPatch"/>.
+    ''' </summary>
+    Public Sub InstallLatePatches()
+        If Not bIsPatched OrElse harmony_ Is Nothing OrElse latePatchesInstalled Then Exit Sub
+        latePatchesInstalled = True
+        Try
+            Dim finalizer = New HarmonyMethod(AccessTools.Method(GetType(OnMissionOnTickPatch), "Finalizer")) With {.priority = Priority.First}
+            harmony_.Patch(AccessTools.Method(GetType(Mission), "OnTick"), finalizer:=finalizer)
+        Catch ex As Exception
+            Console.WriteLine("BetterExceptionWindow: could not patch Mission.OnTick: " & ex.Message)
+        End Try
+    End Sub
     Public Sub DisableButterlibException()
         If DisableBewButterlibException Then
             If patches IsNot Nothing Then
@@ -206,7 +223,13 @@ Public Module Patches
     ''' skips the end, so continuing past it froze the game for good. When the exception is swallowed here,
     ''' tickCompleted is restored (agents simply skip this one frame).
     ''' </summary>
-    <HarmonyPatch(GetType(Mission), "OnTick")>
+    ''' <remarks>
+    ''' No HarmonyPatch attribute: installed by <see cref="InstallLatePatches"/>, not by PatchAll in OnSubModuleLoad.
+    ''' Mission.OnTick reads SkinVoiceManager.VoiceType.Drown, and VoiceType only has field initializers
+    ''' (beforefieldinit), so JIT-compiling the patched method runs its static constructor right away. Every voice type
+    ''' index is then looked up before voice_definitions.xml is loaded and stays wrong for the session: the character
+    ''' creation voice button crashes the game (access violation) and war cries are silent (BEW v10.0.0).
+    ''' </remarks>
     Public Class OnMissionOnTickPatch
         Private Shared ReadOnly TickCompletedField As FieldInfo = AccessTools.Field(GetType(Mission), "tickCompleted")
 
