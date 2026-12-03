@@ -193,7 +193,21 @@ Public Class ErrorWindow
     ''' <summary>Opening tag of the emergency save box in errorui.htm, coloured by the save advice.</summary>
     Private Const EmergencySaveBox = "<div class='border-blue' id=""emergency-save"">"
     ''' <summary>Emergency save box while the integrity check runs: yellow, like the XML check while it scans.</summary>
-    Private Const SaveBoxBusyStyle = "background-color:lightgoldenrodyellow"
+    Private Shared ReadOnly SaveBoxBusyStyle As String = BoxColorStyle("lightgoldenrodyellow")
+    ''' <summary>
+    ''' Style of a troubleshoot box coloured yellow, green or red: the border follows the background instead of staying
+    ''' dark blue. Same colours as SetBoxColor in errorui.htm.
+    ''' </summary>
+    Private Shared Function BoxColorStyle(background As String) As String
+        Dim border As String
+        Select Case background
+            Case "lightgoldenrodyellow" : border = "darkgoldenrod"
+            Case "darkseagreen", "#dff5d8" : border = "darkgreen"
+            Case "#f8d7d7" : border = "darkred"
+            Case Else : border = ""
+        End Select
+        Return "background-color:" & background & If(border = "", "", "; border-color:" & border)
+    End Function
     Private Shared Function SaveBoxTag(style As String) As String
         Return If(style = "", EmergencySaveBox, EmergencySaveBox.Replace(">", " style='" & style & "'>"))
     End Function
@@ -303,7 +317,7 @@ Public Class ErrorWindow
                     SetTextVariable("NAME", result.Name).SetTextVariable("REASON", result.Failure).ToString()))
             Next
         End If
-        Return "<div class='border-blue' id='integrity-check'" & If(color = "", "", " style='background-color:" & color & "'") & ">" &
+        Return "<div class='border-blue' id='integrity-check'" & If(color = "", "", " style='" & BoxColorStyle(color) & "'") & ">" &
             "<img src='" & icon & "' width='48' /><div class='troubleshoot-desc'>" & body.ToString() & "</div></div>"
     End Function
 
@@ -1117,7 +1131,7 @@ Public Class ErrorWindow
             html = html.Substring(0, start) & result.ToString() & html.Substring(finish + XmlResultEnd.Length)
         End If
         html = Regex.Replace(html, "<div class='border-blue' id='xml-report'[^>]*>",
-            "<div class='border-blue' id='xml-report' style='background-color:" & If(warn, "lightgoldenrodyellow", "darkseagreen") & "'>")
+            "<div class='border-blue' id='xml-report' style='" & BoxColorStyle(If(warn, "lightgoldenrodyellow", "darkseagreen")) & "'>")
     End Sub
     ''' <summary>
     ''' The XML check for the AI report, in English: "" when the player did not run it; while it still runs, what it

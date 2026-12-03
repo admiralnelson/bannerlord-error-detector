@@ -853,7 +853,7 @@
             icon.innerHTML = '';
             desc.innerHTML = '<img id="search-icon" style="vertical-align:middle; float:none" src="https://raw.githubusercontent.com/admiralnelson/bannerlord-error-detector/master/imgs/d5mbp7w-8cfa1771-1632-4206-b381-4ab3fd61e9eb.gif" /><span id="scan-status" style="vertical-align: middle;">{javascriptXXcheckingFile}</span>';
             table.style.display = 'block';
-            xmlReport.style.backgroundColor = 'lightgoldenrodyellow';
+            SetBoxColor(xmlReport, 'lightgoldenrodyellow');
             window.external.ScanAndLintXmls();
         }
 
@@ -898,7 +898,7 @@
                 searchBtn = document.getElementById('btn-validate-xml'),
                 icon = document.getElementById("search-icon"),
                 status = document.getElementById("scan-status");
-            xmlReport.style.backgroundColor = (withError) ? 'lightgoldenrodyellow' : 'darkseagreen';
+            SetBoxColor(xmlReport, (withError) ? 'lightgoldenrodyellow' : 'darkseagreen');
             if (icon) icon.parentNode.removeChild(icon);
             if (status) status.innerText = summary || "{javascriptXXxmlChecksDone}";
             TroubleshootAction.XMLCheck = true;
@@ -1320,7 +1320,7 @@
             if (isRunningInGame() && window.external.IsUnderdebugger()) {
                 dnspyInstallLink.style.display = "none";
                 dnspyReason.innerHTML = "{javascriptXXdnspyNotAvailable}"
-                dnspy.style.backgroundColor = "lightgoldenrodyellow";
+                SetBoxColor(dnspy, "lightgoldenrodyellow");
                 return;
             }
             if (window.external.IsdnSpyAvailable()) {
@@ -1396,7 +1396,7 @@
             dnspyReason.innerHTML = "{javascriptXXerrorInstalling} <br />" + "<pre>" + errorMessage + "</pre>";
             dnspyInstallLink.style.display = "block";
             dnspyProgressBar.style.display = "none";
-            dnspy.style.backgroundColor = "lightgoldenrodyellow";
+            SetBoxColor(dnspy, "lightgoldenrodyellow");
             // A failed update leaves the previous dnSpy untouched, so it can still be used.
             dnspyButton.disabled = !window.external.IsdnSpyAvailable();
         }
@@ -1406,7 +1406,7 @@
                 saveReason = document.getElementById("save-reason"),
                 savegameButton = document.getElementById("savegameButton");
             if (isRunningInGame() && !window.external.IsCampaignRunning()) {
-                emergencySave.style.backgroundColor = "lightgoldenrodyellow";
+                SetBoxColor(emergencySave, "lightgoldenrodyellow");
                 saveReason.innerHTML = "{javascriptXXgameIsNotRunningCampaign}";
                 return;
             }
@@ -1433,7 +1433,7 @@
                 return
             }
             if (!window.external.IsCampaignRunning()) {
-                saveGameAttach.style.backgroundColor = "lightgoldenrodyellow";
+                SetBoxColor(saveGameAttach, "lightgoldenrodyellow");
                 attachSaveMessage.style.display = "block";
                 attachSaveMessage.innerText = "{javascriptXXgameIsNotRunningCampaign}"
                 attachSaveGameButton.disabled = true;
@@ -1453,7 +1453,7 @@
                 attachSaveGameButton.disabled = true;
             } else {
                 alert("{javascriptXXpathDoesntExist}")
-                saveGameAttach.style.backgroundColor = "lightgoldenrodyellow";
+                SetBoxColor(saveGameAttach, "lightgoldenrodyellow");
                 attachSaveMessage.style.display = "block";
                 attachSaveMessage.innerText = "{javascriptXXpathDoesntExist}";
             }
@@ -1621,8 +1621,15 @@
             document.getElementById(id).scrollIntoView();
         }
         // Marks a troubleshoot block as unavailable, like the emergency save block does.
+        // Troubleshoot boxes: the border follows the background (yellow, green or red) instead of staying dark blue.
+        // Keep in step with ErrorWindow.BoxColorStyle, which does the same for the saved report.
+        function SetBoxColor(box, color) {
+            var borders = { "lightgoldenrodyellow": "darkgoldenrod", "darkseagreen": "darkgreen", "#dff5d8": "darkgreen", "#f8d7d7": "darkred" };
+            box.style.backgroundColor = color;
+            box.style.borderColor = borders[color] || "";
+        }
         function DisableTroubleshootOption(blockId, reasonId, reason) {
-            document.getElementById(blockId).style.backgroundColor = "lightgoldenrodyellow";
+            SetBoxColor(document.getElementById(blockId), "lightgoldenrodyellow");
             document.getElementById(reasonId).innerHTML = reason;
         }
         function CheckPauseCampaign() {
