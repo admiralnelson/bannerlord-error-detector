@@ -73,7 +73,7 @@ Public Module IntegrityFixes
     ''' P2: clears Army._armyIsDispersing, the last thing Army.DisperseInternal does. A disperse that was cut off left
     ''' it set, and every later disperse returns at once; once cleared, the game can disband the army the normal way
     ''' (objective finished, leader gone, not enough parties). Only while the leader is still in its own army, so the
-    ''' army is whole enough to go on.
+    ''' army is whole enough to go on. A battle does not matter: only the flag changes.
     ''' </summary>
     Private Function DispersingFix(army As Army, subject As String) As IntegrityFix
         If ArmyIsDispersingField Is Nothing Then Return Nothing
@@ -87,7 +87,9 @@ Public Module IntegrityFixes
                          If Campaign.Current Is Nothing OrElse Not ExceptionContext.IsMainThread Then Return t("{=BewFixReasonThread}the game is not running on this thread")
                          If Not army.IsDispersing Then Return t("{=BewFixReasonAlreadyFixed}it is already fixed")
                          If leader Is Nothing OrElse Not leader.IsActive OrElse leader.Army IsNot army OrElse Not army.Parties.Contains(leader) Then Return t("{=BewFixReasonArmyLeader}the army's leader has left it")
-                         If leader.MapEvent IsNot Nothing Then Return t("{=BewFixReasonBattle}a battle is going on")
+                         ' No battle condition: clearing the flag touches no party, link or map event, and an army that
+                         ' disperses at the end of its battle is the usual way P2 starts (a listener of
+                         ' OnPartyRemovedFromArmy / OnPartyLeftArmy throws inside DisperseInternal).
                          Return ""
                      End Function,
             .Apply = Function()
